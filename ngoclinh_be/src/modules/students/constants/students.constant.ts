@@ -1,0 +1,17 @@
+export enum StudentStatus {
+  ACTIVE = 'ACTIVE',
+  PAUSED = 'PAUSED',
+  STOPPED = 'STOPPED',
+}
+
+export enum StudentSortBy {
+  CREATED_AT = 'created_at',
+  FULL_NAME = 'full_name',
+}
+
+export const STUDENT_ERROR_CODE = {
+  NOT_FOUND: 'STUDENT_NOT_FOUND',
+  VERSION_CONFLICT: 'STUDENT_VERSION_CONFLICT',
+  DUPLICATE_STATUS_DATE: 'STUDENT_DUPLICATE_STATUS_DATE',
+  FEE_RANGE_OVERLAP: 'STUDENT_FEE_RANGE_OVERLAP',
+} as const;

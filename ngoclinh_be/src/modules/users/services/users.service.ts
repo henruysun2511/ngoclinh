@@ -1,0 +1,232 @@
+import { Injectable } from '@nestjs/common';
+import { DataSource, EntityManager } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+import { UserRole } from '../../../common/enums/user-role.enum';
+import { PaginatedResponse } from '../../../common/response/paginated-response';
+import { User } from '../entities/user.entity';
+import {
+  UserRepository,
+  ProfileChanges,
+} from '../repositories/user.repository';
+import { UserMapper } from '../mapper/user.mapper';
+import {
+  AuditAction,
+  AuditModuleName,
+} from '../../audit/constants/audit.constant';
+import { AuditService } from '../../audit/services/audit.service';
+import { UpdateProfileDto } from '../dto/request/update-profile.dto';
+import { ProfileDto } from '../dto/response/profile.dto';
+import { UserQueryDto } from '../dto/request/user-query.dto';
+import { UserAdminDto, UserListDto } from '../dto/response/user-admin.dto';
+import { CreateUserDto } from '../dto/request/create-user.dto';
+import { UpdateUserRoleDto } from '../dto/request/update-user-role.dto';
+import { UpdateUserStatusDto } from '../dto/request/update-user-status.dto';
+import {
+  AdminAccessDeniedException,
+  EmptyProfileUpdateException,
+  LastActiveAdminException,
+  ProfileVersionConflictException,
+  UserEmailAlreadyExistsException,
+  UserNotFoundException,
+  UserUsernameAlreadyExistsException,
+  UserVersionConflictException,
+} from '../exceptions/user.exception';
+import { PASSWORD_HASH_ROUNDS } from '../../auth/constants/auth.constant';
+import {
+  InvalidSessionException,
+  PasswordConfirmationException,
+} from '../../auth/exceptions/auth.exception';
+
+@Injectable()
+export class UsersService {
+  constructor(
+    private readonly users: UserRepository,
+    private readonly mapper: UserMapper,
+    private readonly dataSource: DataSource,
+    private readonly auditService: AuditService,
+  ) {}
+
+  async profile(id: string): Promise<ProfileDto> {
+    const user = await this.users.findById(id);
+    if (!user?.is_active) throw new InvalidSessionException();
+    return this.mapper.toProfile(user);
+  }
+
+  async updateProfile(id: string, dto: UpdateProfileDto): Promise<ProfileDto> {
+    const changes: ProfileChanges = {};
+    if (dto.full_name !== undefined) changes.full_name = dto.full_name;
+    if (dto.phone !== undefined) changes.phone = dto.phone;
+    if (dto.contact_email !== undefined)
+      changes.contact_email = dto.contact_email;
+    if (dto.avatar_url !== undefined) changes.avatar_url = dto.avatar_url;
+    if (dto.avatar_key !== undefined) changes.avatar_key = dto.avatar_key;
+    if (!Object.keys(changes).length) throw new EmptyProfileUpdateException();
+
+    // A single conditional UPDATE atomically checks and increments row_version.
+    const updated = await this.users.updateProfile(
+      id,
+      dto.row_version,
+      changes,
+    );
+    if (!updated) throw new ProfileVersionConflictException();
+    return this.mapper.toProfile(updated);
+  }
+
+  async findAll(query: UserQueryDto): Promise<UserListDto> {
+    const [users, total] = await this.users.findListForAdmin(query);
+    return PaginatedResponse.of(
+      users.map((user) => this.mapper.toAdminResponse(user)),
+      total,
+      query.page,
+      query.page_size,
+    );
+  }
+
+  async findOne(id: string): Promise<UserAdminDto> {
+    const user = await this.users.findById(id);
+    if (!user) throw new UserNotFoundException();
+    return this.mapper.toAdminResponse(user);
+  }
+
+  private async requireAdmin(
+    actorId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    const actor = await this.users.findForUpdate(actorId, manager);
+    if (!actor?.is_active || actor.role !== UserRole.ADMIN)
+      throw new AdminAccessDeniedException();
+  }
+
+  async create(actorId: string, dto: CreateUserDto): Promise<UserAdminDto> {
+    if (dto.password !== dto.confirm_password)
+      throw new PasswordConfirmationException();
+    const hash = await bcrypt.hash(dto.password, PASSWORD_HASH_ROUNDS);
+    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
+      await this.users.lockAdministration(manager);
+      await this.requireAdmin(actorId, manager);
+      if (await this.users.findByEmail(dto.login_email, manager))
+        throw new UserEmailAlreadyExistsException();
+      if (
+        dto.username &&
+        (await this.users.findByUsername(dto.username, manager))
+      )
+        throw new UserUsernameAlreadyExistsException();
+      const user = this.users.create(
+        {
+          login_email: dto.login_email,
+          username: dto.username ?? null,
+          full_name: dto.full_name,
+          password_hash: hash,
+          role: dto.role,
+          is_active: true,
+          phone: null,
+          contact_email: null,
+          avatar_key: null,
+        },
+        manager,
+      );
+      const savedUser = await this.users.save(user, manager);
+      await this.auditService.record(
+        {
+          actor_id: actorId,
+          module: AuditModuleName.USERS,
+          action: AuditAction.CREATE,
+          entity_type: 'user',
+          entity_id: savedUser.id,
+          summary: `Tạo tài khoản ${savedUser.full_name} (${savedUser.role})`,
+          after_data: {
+            full_name: savedUser.full_name,
+            username: savedUser.username,
+            role: savedUser.role,
+            is_active: savedUser.is_active,
+          },
+        },
+        manager,
+      );
+      return this.mapper.toAdminResponse(savedUser);
+    });
+  }
+
+  changeRole(
+    actorId: string,
+    id: string,
+    dto: UpdateUserRoleDto,
+  ): Promise<UserAdminDto> {
+    return this.changeAccess(actorId, id, dto.row_version, { role: dto.role });
+  }
+
+  changeStatus(
+    actorId: string,
+    id: string,
+    dto: UpdateUserStatusDto,
+  ): Promise<UserAdminDto> {
+    return this.changeAccess(actorId, id, dto.row_version, {
+      is_active: dto.is_active,
+    });
+  }
+
+  private async changeAccess(
+    actorId: string,
+    id: string,
+    version: number,
+    changes: Partial<Pick<User, 'role' | 'is_active'>>,
+  ): Promise<UserAdminDto> {
+    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
+      // Serialize admin mutations before locking users: concurrent demotions cannot both remove the last admin.
+      await this.users.lockAdministration(manager);
+      await this.requireAdmin(actorId, manager);
+      const target = await this.users.findForUpdate(id, manager);
+      if (!target) throw new UserNotFoundException();
+      if (target.row_version !== version)
+        throw new UserVersionConflictException();
+      const nextRole = changes.role ?? target.role;
+      const nextActive = changes.is_active ?? target.is_active;
+      if (target.role === nextRole && target.is_active === nextActive)
+        return this.mapper.toAdminResponse(target);
+      if (
+        target.role === UserRole.ADMIN &&
+        target.is_active &&
+        (nextRole !== UserRole.ADMIN || !nextActive)
+      ) {
+        if ((await this.users.countActiveAdmins(manager)) <= 1)
+          throw new LastActiveAdminException();
+      }
+      const updated = await this.users.updateAccess(
+        id,
+        version,
+        changes,
+        manager,
+      );
+      if (!updated) throw new UserVersionConflictException();
+      await this.users.revokeCredentials(id, manager);
+      await this.auditService.record(
+        {
+          actor_id: actorId,
+          module: AuditModuleName.USERS,
+          action: AuditAction.STATUS_CHANGE,
+          entity_type: 'user',
+          entity_id: updated.id,
+          summary: `Cập nhật quyền/trạng thái tài khoản ${updated.full_name}`,
+          before_data: {
+            role: target.role,
+            is_active: target.is_active,
+          },
+          after_data: {
+            role: updated.role,
+            is_active: updated.is_active,
+          },
+        },
+        manager,
+      );
+      return this.mapper.toAdminResponse(updated);
+    });
+  }
+
+  async listActiveTutorIds(): Promise<string[]> {
+    const rows = await this.dataSource.getRepository(User).find({
+      where: { is_active: true, role: UserRole.TUTOR },
+      select: ['id'],
+    });
+    return rows.map((r) => r.id);
+  }
+}

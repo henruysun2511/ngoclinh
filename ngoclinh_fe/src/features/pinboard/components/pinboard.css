@@ -1,0 +1,1411 @@
+.pinboard .board-shell {
+  border: 1px solid #ded4e4;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 3px 4px 0 #ede5ef;
+}
+.pinboard .toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.pinboard .toolbar .sep {
+  width: 1px;
+  height: 24px;
+  background: var(--line);
+  margin: 0 2px;
+}
+.pinboard .toolbar .spacer {
+  flex: 1;
+}
+.pinboard .toolbar .label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.pinboard .toolbar select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px;
+  background: white;
+  max-width: 150px;
+  font-size: 12px;
+}
+.pinboard .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 245px;
+  min-height: 640px;
+}
+.pinboard .workspace.hide-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pinboard .workspace.hide-panel .inspector {
+  display: none;
+}
+.pinboard .viewport {
+  position: relative;
+  overflow: auto;
+  min-width: 0;
+  height: 646px;
+  background: #f7f4ee;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d6cad4 transparent;
+}
+.pinboard .stage {
+  position: relative;
+  margin: 0;
+  min-width: 100%;
+  min-height: 100%;
+  background-color: #fcfaf5;
+  background-image: radial-gradient(
+    #d8d1c6 calc(0.8px * var(--pb-zoom, 1)),
+    transparent calc(0.8px * var(--pb-zoom, 1))
+  );
+  background-size: calc(21px * var(--pb-zoom, 1))
+    calc(21px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='white'] {
+  background: #fff;
+}
+.pinboard .stage[data-bg='grid'] {
+  background-color: #faf9fd;
+  background-image: linear-gradient(#e7e0ed 1px, transparent 1px),
+    linear-gradient(90deg, #e7e0ed 1px, transparent 1px);
+  background-size: calc(26px * var(--pb-zoom, 1))
+    calc(26px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='cork'] {
+  background-color: #e8caa0;
+  background-image: radial-gradient(#b58d633d 1px, transparent 1px),
+    radial-gradient(#f8e4b8 1px, transparent 1px);
+  background-size:
+    calc(11px * var(--pb-zoom, 1)) calc(13px * var(--pb-zoom, 1)),
+    calc(19px * var(--pb-zoom, 1)) calc(17px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='mint'] {
+  background-color: #e9f4ef;
+  background-image: radial-gradient(#acc8bc 1px, transparent 1px);
+  background-size: calc(21px * var(--pb-zoom, 1))
+    calc(21px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='pink'] {
+  background-color: #f9edf1;
+  background-image: radial-gradient(#dbbdcd 1px, transparent 1px);
+  background-size: calc(21px * var(--pb-zoom, 1))
+    calc(21px * var(--pb-zoom, 1));
+}
+.pinboard .board {
+  min-width: 1120px;
+  min-height: 790px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  overflow: hidden;
+  background-color: #fcfaf5;
+  background-image: radial-gradient(#d8d1c6 0.8px, transparent 0.8px);
+  background-size: 21px 21px;
+  isolation: isolate;
+  touch-action: pan-x pan-y;
+}
+.pinboard .board[data-bg='white'] {
+  background: #fff;
+}
+.pinboard .board[data-bg='grid'] {
+  background-color: #faf9fd;
+  background-image: linear-gradient(#e7e0ed 1px, transparent 1px),
+    linear-gradient(90deg, #e7e0ed 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.pinboard .board[data-bg='cork'] {
+  background-color: #e8caa0;
+  background-image: radial-gradient(#b58d633d 1px, transparent 1px),
+    radial-gradient(#f8e4b8 1px, transparent 1px);
+  background-size:
+    11px 13px,
+    19px 17px;
+}
+.pinboard .board[data-bg='mint'] {
+  background-color: #e9f4ef;
+  background-image: radial-gradient(#acc8bc 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .board[data-bg='pink'] {
+  background-color: #f9edf1;
+  background-image: radial-gradient(#dbbdcd 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .board-caption {
+  position: absolute;
+  left: 34px;
+  top: 24px;
+  color: #7b736e;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  pointer-events: none;
+}
+.pinboard .board-caption span {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #a39a92;
+  margin-left: 7px;
+}
+.pinboard .board-hint {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  color: #9f958d;
+  font-size: 11px;
+  pointer-events: none;
+}
+.pinboard .item {
+  position: absolute;
+  transform: rotate(var(--rot));
+  transform-origin: center center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  min-width: 100px;
+  filter: drop-shadow(3px 6px 5px #36284422);
+}
+.pinboard .item:active {
+  cursor: grabbing;
+}
+.pinboard .item.selected:after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1.5px dashed #9b6da9;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.pinboard .item .paper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--paper);
+  padding: 27px 18px 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 -1px 0 #0000000a;
+}
+.pinboard .paper:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #fff5, transparent 55%, #00000003);
+  pointer-events: none;
+}
+.pinboard .item.note .paper,
+.pinboard .item.list .paper {
+  border: 1px solid #00000012;
+  border-radius: 2px 2px 4px 2px;
+}
+.pinboard .item.note .paper.lined,
+.pinboard .item.list .paper.lined {
+  background-image: repeating-linear-gradient(
+    transparent 0 24px,
+    #655e7020 24px 25px
+  );
+  background-position: 0 48px;
+}
+.pinboard .item.note .paper.grid,
+.pinboard .item.list .paper.grid {
+  background-image: linear-gradient(#655e7015 1px, transparent 1px),
+    linear-gradient(90deg, #655e7015 1px, transparent 1px);
+  background-size: 19px 19px;
+}
+.pinboard .item.note .paper.torn,
+.pinboard .item.list .paper.torn {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 96%,
+    96% 99%,
+    92% 96%,
+    88% 100%,
+    84% 96%,
+    80% 99%,
+    76% 96%,
+    72% 100%,
+    68% 96%,
+    64% 99%,
+    60% 96%,
+    56% 100%,
+    52% 96%,
+    48% 99%,
+    44% 96%,
+    40% 100%,
+    36% 96%,
+    32% 99%,
+    28% 96%,
+    24% 100%,
+    20% 96%,
+    16% 99%,
+    12% 96%,
+    8% 100%,
+    4% 96%,
+    0 99%
+  );
+}
+.pinboard .item.note .paper.punched,
+.pinboard .item.list .paper.punched {
+  padding-left: 34px;
+  background-image:
+    radial-gradient(circle at 15px 16px, #2d2540 0 4.5px, transparent 5px),
+    linear-gradient(90deg, transparent 0 24px, #2d254022 24px 25.5px, transparent 25.5px),
+    repeating-linear-gradient(transparent 0 24px, #655e7020 24px 25px);
+  background-size:
+    26px 32px,
+    100% 100%,
+    100% 100%;
+  background-repeat: repeat-y, no-repeat, repeat;
+  background-position:
+    0 12px,
+    0 0,
+    0 48px;
+}
+.pinboard .item.note .paper.heart,
+.pinboard .item.list .paper.heart {
+  padding: 40px 32px 38px;
+  border: none;
+  text-align: center;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 93 C16 70 2 50 2 29 C2 13 15 3 29 3 C39 3 46 9 50 16 C54 9 61 3 71 3 C85 3 98 13 98 29 C98 50 84 70 50 93 Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.pinboard .item.note .paper.cloud,
+.pinboard .item.list .paper.cloud {
+  padding: 36px 26px 24px;
+  border: none;
+  text-align: center;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90' preserveAspectRatio='none'%3E%3Cpath d='M25 84 H96 C109 84 118 73 118 60 C118 49 110 40 99 38 C98 21 84 8 67 8 C56 8 46 14 41 23 C37 20 32 18 26 18 C13 18 4 28 4 41 C4 44 5 47 6 50 C2 54 1 60 1 65 C1 76 11 84 25 84 Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.pinboard .item.note .paper.scroll,
+.pinboard .item.list .paper.scroll {
+  padding: 36px 22px 30px;
+  border-radius: 10px;
+  border: 2px solid #2d2540;
+  background-image:
+    linear-gradient(180deg, #00000014 0, transparent 14px),
+    linear-gradient(0deg, #00000014 0, transparent 14px);
+}
+.pinboard .item.note .paper.scroll::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  background: var(--paper);
+  border-bottom: 2px solid #2d2540;
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 -3px 0 #00000012;
+  pointer-events: none;
+}
+.pinboard .item.note .paper.bookmark,
+.pinboard .item.list .paper.bookmark {
+  padding: 38px 18px 34px;
+  border: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+}
+.pinboard .item.note .paper.bookmark::before,
+.pinboard .item.list .paper.bookmark::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #fcfaf5;
+  border: 2px solid #2d2540;
+  pointer-events: none;
+}
+.pinboard .item.note .paper.bubble,
+.pinboard .item.list .paper.bubble {
+  padding: 22px 18px 36px;
+  border: none;
+  clip-path: polygon(
+    0 8px,
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 26px),
+    calc(100% - 8px) calc(100% - 18px),
+    28% calc(100% - 18px),
+    12% 100%,
+    16% calc(100% - 18px),
+    8px calc(100% - 18px),
+    0 calc(100% - 26px)
+  );
+}
+.pinboard .item.note .paper.envelope,
+.pinboard .item.list .paper.envelope {
+  padding: 48px 18px 18px;
+  border: 2px solid #2d2540;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(155deg, transparent 49.4%, #2d254045 49.5%, #2d254045 50.5%, transparent 50.6%),
+    linear-gradient(205deg, transparent 49.4%, #2d254045 49.5%, #2d254045 50.5%, transparent 50.6%);
+  background-size: 50% 64px, 50% 64px;
+  background-position: left top, right top;
+  background-repeat: no-repeat;
+}
+.pinboard .item.note .paper.envelope::before,
+.pinboard .item.list .paper.envelope::before {
+  content: '♥';
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #e88ec6;
+  border: 2px solid #2d2540;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+.pinboard .note-title {
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.28;
+  letter-spacing: -0.6px;
+  margin: 0 0 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pinboard .note-text {
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex: 1;
+  overflow: hidden;
+}
+.pinboard .note-text.hand {
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 17px;
+  line-height: 1.48;
+}
+.pinboard .note-date {
+  font-size: 10px;
+  color: #5d566e9c;
+  margin-top: 9px;
+}
+.pinboard .checkline {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  margin-bottom: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pinboard .checkline input {
+  accent-color: #6a927e;
+  margin: 4px 0 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+.pinboard .checkline.done span {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.pinboard .item.photo .paper {
+  padding: 12px 12px 17px;
+  border: 1px solid #e9e4dc;
+  border-radius: 2px;
+}
+.pinboard .item.photo .paper[data-frame]:not([data-frame='classic']):not([data-frame='cream']):not([data-frame='blush']):not([data-frame='mint']):not([data-frame='lavender']):not([data-frame='sky']):not([data-frame='midnight']):not([data-frame='film']) .photo-caption {
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='classic'] {
+  background-color: #fffefb;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='cream'] {
+  background-color: #fbf3dc;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='blush'] {
+  background-color: #fce4ec;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='mint'] {
+  background-color: #e3f6f0;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='lavender'] {
+  background-color: #efe6fa;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='sky'] {
+  background-color: #e3f2fd;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='floral'] {
+  background-color: #faf6ef;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23dba7b1' opacity='.82'%3E%3Ccircle cx='18' cy='16' r='6'/%3E%3Ccircle cx='26' cy='19' r='5.5'/%3E%3Ccircle cx='22' cy='26' r='5.5'/%3E%3Ccircle cx='14' cy='23' r='5.5'/%3E%3Ccircle cx='46' cy='42' r='6'/%3E%3Ccircle cx='54' cy='46' r='5.5'/%3E%3Ccircle cx='49' cy='53' r='5.5'/%3E%3Ccircle cx='41' cy='49' r='5.5'/%3E%3C/g%3E%3Ccircle cx='20' cy='21' r='2.8' fill='%23593a2b'/%3E%3Ccircle cx='48' cy='47' r='2.8' fill='%23593a2b'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='daisy'] {
+  background-color: #fffaf0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23f6c964' opacity='.85'%3E%3Ccircle cx='16' cy='12' r='4'/%3E%3Ccircle cx='22' cy='16' r='4'/%3E%3Ccircle cx='16' cy='20' r='4'/%3E%3Ccircle cx='10' cy='16' r='4'/%3E%3Ccircle cx='42' cy='38' r='4'/%3E%3Ccircle cx='48' cy='42' r='4'/%3E%3Ccircle cx='42' cy='46' r='4'/%3E%3Ccircle cx='36' cy='42' r='4'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d97742'/%3E%3Ccircle cx='42' cy='42' r='3' fill='%23d97742'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='dots-pink'] {
+  background-color: #fff6f9;
+  background-image: radial-gradient(#e88ec6 2.5px, transparent 2.5px);
+  background-size: 16px 16px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='dots-gold'] {
+  background-color: #fffdf5;
+  background-image: radial-gradient(#f6c964 2.5px, transparent 2.5px);
+  background-size: 16px 16px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='gingham-pink'] {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgba(232, 142, 198, 0.28) 50%, transparent 50%),
+    linear-gradient(rgba(232, 142, 198, 0.28) 50%, transparent 50%);
+  background-size: 18px 18px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='gingham-blue'] {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgba(141, 157, 225, 0.28) 50%, transparent 50%),
+    linear-gradient(rgba(141, 157, 225, 0.28) 50%, transparent 50%);
+  background-size: 18px 18px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='stripe-pastel'] {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #fbd3e8 0 8px,
+    #fff0a9 8px 16px,
+    #d6eee0 16px 24px,
+    #dbe9ff 24px 32px
+  );
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='hearts'] {
+  background-color: #fff5f8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 27s-8-5.2-8-10.5C10 13.4 12.6 11 15.2 11c1.5 0 2.8.8 2.8 2 0-1.2 1.3-2 2.8-2 2.6 0 5.2 2.4 5.2 5.5C26 21.8 18 27 18 27Z' fill='%23e88ec6' opacity='.65'/%3E%3C/svg%3E");
+  background-size: 36px 36px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='stars'] {
+  background-color: #f6f3ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 7l2.5 6.4 6.8.5-5.2 4.4 1.6 6.7L18 21.4 12.3 25l1.6-6.7-5.2-4.4 6.8-.5Z' fill='%23f6c964' stroke='%23c4972b' stroke-width='.8'/%3E%3C/svg%3E");
+  background-size: 36px 36px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='kraft'] {
+  background-color: #d8b892;
+  background-image:
+    radial-gradient(rgba(120, 82, 44, 0.16) 1px, transparent 1px),
+    radial-gradient(rgba(255, 240, 215, 0.25) 1px, transparent 1px);
+  background-size: 12px 12px, 18px 18px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='grid-note'] {
+  background-color: #fcfcff;
+  background-image:
+    linear-gradient(#cfd8f0 1px, transparent 1px),
+    linear-gradient(90deg, #cfd8f0 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='terrazzo'] {
+  background-color: #f9f6f0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpolygon points='8,12 16,8 14,18' fill='%23e88ec6'/%3E%3Cpolygon points='30,10 38,14 32,20' fill='%2369dfe1'/%3E%3Cpolygon points='18,30 26,28 22,38' fill='%23f6c964'/%3E%3Cpolygon points='36,34 44,32 41,42' fill='%238d9de1'/%3E%3C/svg%3E");
+  background-size: 48px 48px;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='midnight'] {
+  background-color: #262136;
+  background-image:
+    radial-gradient(#f6c964 1.5px, transparent 1.5px),
+    radial-gradient(#ffffff99 1px, transparent 1px);
+  background-size: 28px 28px, 19px 19px;
+  background-position: 0 0, 9px 11px;
+  color: #fff;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='midnight'] .photo-caption,
+.pinboard :is(.item.photo .paper, button)[data-frame='film'] .photo-caption {
+  color: #fff;
+}
+.pinboard :is(.item.photo .paper, button)[data-frame='film'] {
+  background-color: #1f1c24;
+  background-image:
+    radial-gradient(#fff 3px, transparent 3.5px),
+    radial-gradient(#fff 3px, transparent 3.5px);
+  background-size: 100% 18px, 100% 18px;
+  background-position: -48% 6px, 148% 6px;
+  color: #fff;
+}
+.pinboard .item.art .paper {
+  background: transparent;
+  padding: 6px;
+  border: none;
+  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pinboard .item.art .paper:after {
+  display: none;
+}
+.pinboard .art-caption {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2d2540;
+  text-align: center;
+  line-height: 1.2;
+}
+.pinboard .list-summary {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5d566eb8;
+}
+.pinboard .item.event .paper {
+  padding: 0;
+  border: 2px solid #2d2540;
+  border-radius: 6px;
+}
+.pinboard .event-header {
+  background: var(--att, #e88ec6);
+  color: #2d2540;
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 2px solid #2d2540;
+}
+.pinboard .event-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  text-align: center;
+}
+.pinboard .event-day {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #2d2540;
+}
+.pinboard .event-weekday {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5d566e;
+  margin-top: 2px;
+}
+.pinboard .event-divider {
+  width: 100%;
+  height: 1px;
+  background: #2d254020;
+  margin: 10px 0 8px;
+}
+.pinboard .event-note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2d2540;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pinboard .item.goal .paper {
+  padding: 16px 18px;
+  border: 2px solid #2d2540;
+  border-radius: 6px;
+  justify-content: center;
+  gap: 8px;
+}
+.pinboard .goal-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #2d2540;
+}
+.pinboard .goal-metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pinboard .goal-metric {
+  font-size: 20px;
+  font-weight: 900;
+  color: #2d2540;
+}
+.pinboard .goal-step-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+.pinboard .goal-step-btn {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #2d2540;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pinboard .goal-step-btn:hover {
+  background: #f6c964;
+}
+.pinboard .goal-track {
+  width: 100%;
+  height: 13px;
+  border: 1.5px solid #2d2540;
+  border-radius: 3px;
+  background: #fff;
+  overflow: hidden;
+}
+.pinboard .goal-fill {
+  height: 100%;
+  background: #77d4d8;
+  transition: width 150ms ease;
+}
+.pinboard .goal-percent {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5d566e;
+}
+.pinboard .item.quote .paper {
+  padding: 20px 20px 16px;
+  border: 1.5px solid #2d254026;
+  border-radius: 4px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.pinboard .quote-mark {
+  font-size: 32px;
+  line-height: 0.8;
+  font-weight: 900;
+  color: #2d2540;
+  opacity: 0.75;
+}
+.pinboard .quote-text {
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2d2540;
+  overflow-wrap: anywhere;
+}
+.pinboard .quote-text.hand {
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 16px;
+}
+.pinboard .quote-author {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5d566ec4;
+  margin-top: 2px;
+}
+.pinboard .item.habit .paper {
+  padding: 16px 18px;
+  border: 2px solid #2d2540;
+  border-radius: 6px;
+  justify-content: center;
+  gap: 10px;
+}
+.pinboard .habit-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #2d2540;
+}
+.pinboard .habit-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.pinboard .habit-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5d566e;
+}
+.pinboard .habit-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1.5px solid #2d2540;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+  color: #2d2540;
+}
+.pinboard .habit-box.checked {
+  background: #8be0df;
+}
+.pinboard .habit-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2d2540;
+}
+.pinboard .photo-image {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+  background: #deded5;
+  display: block;
+}
+.pinboard .photo-caption {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.3;
+  margin: 11px 0 0;
+  white-space: pre-wrap;
+  overflow: hidden;
+  max-height: 45px;
+  overflow-wrap: anywhere;
+}
+.pinboard .attachment {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  width: 96px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(1px 2px 1px #332a3e20);
+}
+.pinboard .attachment svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pinboard .attachment.none {
+  display: none;
+}
+.pinboard .attachment.tape,
+.pinboard .attachment.stripe,
+.pinboard .attachment.dots,
+.pinboard .attachment.plaid,
+.pinboard .attachment.kraft,
+.pinboard .attachment.clear {
+  width: 96px;
+  height: 29px;
+  top: -12px;
+  transform: translateX(-50%) rotate(-7deg);
+  background: var(--att);
+  opacity: 0.82;
+  clip-path: polygon(
+    2% 0,
+    98% 0,
+    96% 14%,
+    100% 29%,
+    97% 43%,
+    100% 62%,
+    96% 75%,
+    99% 100%,
+    1% 100%,
+    4% 82%,
+    0 68%,
+    3% 51%,
+    0 32%,
+    4% 15%
+  );
+}
+.pinboard .attachment.stripe {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--att) 0 7px,
+    #ffffffbd 7px 11px
+  );
+}
+.pinboard .attachment.dots {
+  background-color: var(--att);
+  background-image: radial-gradient(#fff 1.5px, transparent 2px);
+  background-size: 9px 9px;
+}
+.pinboard .attachment.plaid {
+  background-color: var(--att);
+  background-image: repeating-linear-gradient(
+      90deg,
+      #ffffff80 0 5px,
+      transparent 5px 12px
+    ),
+    repeating-linear-gradient(0deg, #ffffff70 0 5px, transparent 5px 12px);
+}
+.pinboard .attachment.kraft {
+  background: #cda97b;
+}
+.pinboard .attachment.clear {
+  background: #f7edc8;
+  opacity: 0.58;
+  border: 1px solid #d6cbab;
+}
+.pinboard .attachment.corners {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  transform: none;
+  filter: none;
+}
+.pinboard .attachment.corners:before,
+.pinboard .attachment.corners:after {
+  content: '';
+  position: absolute;
+  background: var(--att);
+  opacity: 0.78;
+  width: 64px;
+  height: 23px;
+  transform: rotate(-43deg);
+  left: -18px;
+  top: 4px;
+}
+.pinboard .attachment.corners:after {
+  left: auto;
+  top: auto;
+  right: -18px;
+  bottom: 4px;
+}
+.pinboard .attachment.pin,
+.pinboard .attachment.heart,
+.pinboard .attachment.star,
+.pinboard .attachment.magnet {
+  width: 38px;
+  height: 40px;
+  top: -18px;
+}
+.pinboard .attachment.clip,
+.pinboard .attachment.binder {
+  width: 39px;
+  height: 50px;
+  top: -20px;
+  left: 78%;
+}
+.pinboard .attachment.woodclip {
+  width: 26px;
+  height: 44px;
+  top: -24px;
+  left: 50%;
+}
+.pinboard .item.string .paper {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+.pinboard .item.string .paper:after {
+  display: none;
+}
+.pinboard .draw-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fcfaf5;
+  flex-wrap: wrap;
+}
+.pinboard .draw-color {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid #2d2540;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.pinboard .draw-color.active {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2d2540;
+}
+.pinboard .board-draw-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 500;
+  pointer-events: none;
+}
+.pinboard .board-draw-layer.active {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.pinboard .board-draw-layer.eraser {
+  cursor: cell;
+}
+.pinboard .board-list-card[data-bg='dots'] {
+  background-color: #fcfaf5;
+  background-image: radial-gradient(#d8d1c6 0.8px, transparent 0.8px);
+  background-size: 21px 21px;
+}
+.pinboard .board-list-card[data-bg='white'] {
+  background-color: #ffffff;
+}
+.pinboard .board-list-card[data-bg='grid'] {
+  background-color: #faf9fd;
+  background-image: linear-gradient(#e7e0ed 1px, transparent 1px),
+    linear-gradient(90deg, #e7e0ed 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.pinboard .board-list-card[data-bg='cork'] {
+  background-color: #e8caa0;
+  background-image: radial-gradient(#b58d633d 1px, transparent 1px),
+    radial-gradient(#f8e4b8 1px, transparent 1px);
+  background-size: 11px 13px, 19px 17px;
+}
+.pinboard .board-list-card[data-bg='mint'] {
+  background-color: #e9f4ef;
+  background-image: radial-gradient(#acc8bc 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .board-list-card[data-bg='pink'] {
+  background-color: #f9edf1;
+  background-image: radial-gradient(#dbbdcd 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .item.reminder .paper,
+.pinboard .item.student_note .paper,
+.pinboard .item.session_pin .paper,
+.pinboard .item.debt_pin .paper,
+.pinboard .item.task_pin .paper {
+  padding: 16px 16px 14px;
+  border: 2px solid #2d2540;
+  border-radius: 8px;
+  gap: 8px;
+}
+.pinboard .smart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #2d254033;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #2d2540;
+}
+.pinboard .smart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  width: fit-content;
+  border: 1.5px solid #2d2540;
+  border-radius: 999px;
+  background: #fff;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2d2540;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pinboard .smart-big {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #2d2540;
+}
+.pinboard .smart-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #c9468f;
+  text-decoration: underline;
+}
+.pinboard .attachment.bow {
+  width: 75px;
+  height: 53px;
+  top: -29px;
+}
+.pinboard .resize {
+  position: absolute;
+  bottom: -9px;
+  right: -9px;
+  width: 17px;
+  height: 17px;
+  background: #fff;
+  border: 1.5px solid #9b6da9;
+  border-radius: 3px;
+  cursor: nwse-resize;
+  z-index: 5;
+  touch-action: none;
+  display: none;
+}
+.pinboard .selected .resize {
+  display: block;
+}
+.pinboard .inspector {
+  padding: 17px 15px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+  background: #fff;
+  overflow: auto;
+  height: 646px;
+}
+.pinboard .inspector-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.pinboard .inspector h2 {
+  font-size: 14px;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+.pinboard .inspector .tiny {
+  font-size: 10px;
+  color: #9c8da6;
+}
+.pinboard .inspector label.field {
+  display: block;
+  color: #70657c;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 14px 0 6px;
+}
+.pinboard .inspector input[type='text'],
+.pinboard .inspector input[type='number'],
+.pinboard .inspector input[type='datetime-local'],
+.pinboard .inspector textarea,
+.pinboard .inspector select {
+  display: block;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid #e4dce7;
+  border-radius: 7px;
+  background: #fdfcfe;
+  font-size: 12px;
+  resize: vertical;
+}
+.pinboard .inspector textarea {
+  min-height: 70px;
+}
+.pinboard .swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+.pinboard .swatch {
+  height: 25px;
+  border: 1px solid #00000012;
+  border-radius: 5px;
+  padding: 0;
+  position: relative;
+}
+.pinboard .swatch.active {
+  outline: 1.5px solid #9b6da9;
+  outline-offset: 2px;
+}
+.pinboard .swatch.custom {
+  background: conic-gradient(#e88ec6, #f6c964, #69dfe1, #a99fe7, #e88ec6);
+}
+.pinboard .swatch.custom input {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+}
+.pinboard .att-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.pinboard .att-choice {
+  border: 1px solid #eee5ee;
+  border-radius: 6px;
+  min-width: 0;
+  background: #fcfafc;
+  padding: 4px 1px 5px;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.pinboard .att-choice.active {
+  background: #f7e8f3;
+  border-color: #c99ac0;
+}
+.pinboard .att-choice .mini {
+  height: 20px;
+  width: 32px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.pinboard .att-choice .attachment {
+  transform: translateX(-50%) scale(0.47);
+  top: -11px;
+  left: 50%;
+}
+.pinboard .att-choice .attachment.tape,
+.pinboard .att-choice .attachment.stripe,
+.pinboard .att-choice .attachment.dots,
+.pinboard .att-choice .attachment.plaid,
+.pinboard .att-choice .attachment.kraft,
+.pinboard .att-choice .attachment.clear {
+  top: -4px;
+  transform: translateX(-50%) scale(0.35);
+}
+.pinboard .att-choice .attachment.corners {
+  top: 0;
+  width: 40px;
+  height: 26px;
+  transform: translateX(-50%) scale(0.45);
+}
+.pinboard .att-choice .attachment.bow {
+  top: -17px;
+}
+.pinboard .att-choice .attachment.none {
+  display: block;
+  filter: none;
+}
+.pinboard .att-choice .attachment.none:after {
+  content: '—';
+  position: absolute;
+  top: 4px;
+  left: 34px;
+  color: #8e8295;
+  font-size: 24px;
+}
+.pinboard .att-choice small {
+  font-size: 9px;
+  white-space: nowrap;
+  color: #6f637b;
+}
+.pinboard .controlrow {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.pinboard .controlrow input[type='range'] {
+  width: 100%;
+  accent-color: #aa73a6;
+  min-width: 0;
+}
+.pinboard .controlrow output {
+  min-width: 31px;
+  font-size: 11px;
+  text-align: right;
+}
+.pinboard .actionrow {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.pinboard .actionrow .btn {
+  min-height: 30px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+.pinboard .inspector-empty {
+  padding: 25px 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pinboard .inspector-empty strong {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.pinboard .bottomline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.pinboard .zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pinboard .zoom button {
+  font-size: 15px;
+  padding: 2px 9px;
+  border-radius: 5px;
+  background: #f8f4f9;
+}
+.pinboard .zoom b {
+  min-width: 48px;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 600;
+}
+.pinboard {
+  --line: #e8e1eb;
+  --ink: #2d2540;
+  --muted: #80778d;
+  min-width: 0;
+}
+.pinboard .workspace {
+  grid-template-columns: minmax(0, 1fr) 260px;
+}
+.pinboard .workspace.hide-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pinboard .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #ddd3e2;
+  border-radius: 6px;
+  background: white;
+  padding: 7px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pinboard .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pinboard .btn.primary {
+  background: #f6c964;
+  border-color: #2d2540;
+  box-shadow: 2px 2px #e88ec6;
+}
+.pinboard .btn.danger {
+  color: #ad4763;
+  background: #fff3f5;
+}
+.pinboard button:focus-visible,
+.pinboard input:focus-visible,
+.pinboard textarea:focus-visible,
+.pinboard select:focus-visible,
+.pinboard .item:focus-visible {
+  outline: 2px solid #a55b9b;
+  outline-offset: 3px;
+}
+.pinboard .note-text.hand,
+.pinboard .photo-caption {
+  font-family: var(--font-handwriting), 'Patrick Hand', cursive;
+}
+.pinboard .board-empty {
+  left: 0;
+  right: 0;
+  top: 280px;
+}
+.pinboard .board-empty b,
+.pinboard .board-empty span {
+  display: block;
+}
+.pinboard .note-text {
+  overflow: auto;
+  user-select: text;
+}
+.pinboard .item.art svg,
+.pinboard .item.string svg,
+.pinboard .attachment svg {
+  width: 100%;
+  height: 100%;
+}
+.pinboard .toolbar svg,
+.pinboard .actionrow svg {
+  width: 16px;
+  height: 16px;
+}
+.pinboard .toolbar button {
+  white-space: nowrap;
+}
+.pinboard .field {
+  display: block;
+}
+@media (max-width: 1000px) {
+  .pinboard .workspace {
+    position: relative;
+    display: block;
+  }
+  .pinboard .inspector {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: min(270px, 90%);
+    z-index: 20;
+    box-shadow: -7px 0 22px #40304720;
+  }
+  .pinboard .closepanel {
+    display: inline-flex;
+  }
+  .pinboard .toolbar .label {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .pinboard .board-empty {
+    left: 24px;
+    right: auto;
+    top: 150px;
+    max-width: 350px;
+  }
+  .pinboard .toolbar {
+    gap: 6px;
+    padding: 10px;
+  }
+  .pinboard .toolbar .btn {
+    font-size: 11px;
+  }
+  .pinboard .bottomline {
+    flex-wrap: wrap;
+  }
+  .pinboard .viewport {
+    height: 580px;
+  }
+  .pinboard .workspace {
+    min-height: 580px;
+  }
+  .pinboard .board-hint {
+    display: none;
+  }
+}

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chương trình học – MGTA</title>
+<meta name="claude:search" content="Trang chương trình học tiếng Anh của lớp MGTA cho học sinh lớp 6 đến 9. Chọn lớp để xem lịch học Zoom và các card bài tập theo từng Unit. Trang chi tiết bài tập có thông tin đề, bảng xếp hạng học sinh và khu bình luận. Giao diện giống phiếu bài tập chấm bằng bút đỏ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Patrick+Hand&display=swap">
+<style>
+:root{--bg:#fffdfc;--card:#fff;--ink:#2d2540;--mute:#5d566e;--grid:rgba(232,142,198,.16);--red:#e63950;--pink:#e88ec6;--pinkd:#c9468f;--mint:#69dfe1;--yel:#f6c964;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:400 17px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}a{color:inherit}
+.hand{font-family:"Patrick Hand","Be Vietnam Pro",cursive;font-weight:400;letter-spacing:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.btn{display:inline-block;padding:12px 22px;border:2px solid var(--ink);border-radius:6px;font:700 16px "Be Vietnam Pro",sans-serif;text-decoration:none;background:var(--yel);color:var(--ink);box-shadow:4px 4px 0 var(--pink);transition:transform .15s,box-shadow .15s;cursor:pointer}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--pink)}
+.btn.alt{background:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pinkd);outline-offset:3px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:2px solid var(--ink)}
+header .wrap{display:flex;align-items:center;gap:22px;min-height:64px}
+.logo{font-weight:800;font-size:24px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:30px;height:30px;background:var(--pink);border:2px solid var(--ink);border-radius:50% 50% 50% 4px;transform:rotate(-8deg)}
+header nav{margin-left:auto;display:flex;gap:20px;align-items:center;font-weight:500;font-size:15px}
+header nav a{text-decoration:none}header nav a.btn{padding:8px 16px;font-size:15px;box-shadow:3px 3px 0 var(--pink)}
+.tag{display:inline-block;background:var(--yel);border:2px solid var(--ink);padding:0 11px;font-size:13px;font-weight:700;line-height:1.7}
+/* banner */
+.ban{padding:70px 0 0;border-bottom:2px solid var(--ink)}
+.ban .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end}
+.ban .tx{padding-bottom:64px}
+.ban h1{font-size:clamp(42px,7vw,84px)}
+.ban .sub{display:block;font-size:28px;color:var(--pinkd);margin-top:10px}
+.ban p.l{margin-top:18px;max-width:50ch;color:var(--mute)}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;font-weight:700;font-size:15px}
+.facts li::before{content:"";display:inline-block;width:10px;height:10px;background:var(--yel);border:2px solid var(--ink);margin-right:9px}
+.stairs{position:relative;display:flex;align-items:flex-end;width:100%;max-width:460px;justify-self:end}
+.stairs div{flex:1;margin-left:-2px;border:2px solid var(--ink);border-bottom:0;background:#fff;padding:12px;font-weight:800;font-size:20px;line-height:1.1}
+.stairs div:first-of-type{margin-left:0;height:110px}.stairs div:nth-of-type(2){height:160px}.stairs div:nth-of-type(3){height:210px}
+.stairs div:nth-of-type(4){height:260px;background:var(--pink)}
+.stairs small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.3}
+.stairs div:nth-of-type(4) small{color:var(--ink)}
+.stairs .fl{position:absolute;right:-4px;top:-62px;background:var(--yel);border:2px solid var(--ink);padding:4px 14px;font-size:21px;transform:rotate(3deg);box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+/* layout */
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;padding:56px 0 80px;align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 86px)}
+.side h2{font-size:22px;margin-bottom:16px}
+.cls{display:flex;flex-direction:column;gap:14px}
+.cl{display:flex;align-items:center;gap:14px;text-decoration:none;background:#fff;border:2px solid var(--ink);padding:12px 16px;transition:transform .15s}
+.cl i{font-style:normal;flex:none;width:46px;height:46px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:#fff}
+.cl b{display:block;font-size:18px;line-height:1.2}.cl small{color:var(--mute);font-size:13.5px}
+.cl:hover{transform:translateX(4px)}
+.cl.on{background:var(--pink);box-shadow:5px 5px 0 var(--ink);transform:translateX(8px)}
+.cl.on i{background:#fff}.cl.on small{color:var(--ink)}
+.ch{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.ch h2{font-size:clamp(32px,5vw,52px)}
+.tabs{display:flex;gap:0}
+.tabs button{font:700 16px "Be Vietnam Pro",sans-serif;padding:10px 22px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;margin-right:-2px}
+.tabs button[aria-selected="true"]{background:var(--yel);box-shadow:3px 3px 0 var(--ink);position:relative}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:34px 28px}
+.as{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--c);transition:transform .18s;position:relative}
+.as:nth-child(even){transform:rotate(.7deg)}.as:nth-child(odd){transform:rotate(-.5deg)}
+.as:hover{transform:rotate(0) translateY(-6px)}
+.as .top{background:var(--c);border-bottom:2px solid var(--ink);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.as .lv{font-size:13px;background:#fff;border:2px solid var(--ink);padding:0 10px;line-height:1.6}
+.as .bd{padding:18px 20px;flex:1}.as h3{font-size:20px;line-height:1.25;margin-bottom:6px}
+.as .f{color:var(--mute);font-size:15px}
+.st{display:flex;gap:16px;margin:16px 0 0;padding:12px 0 0;border-top:2px dashed var(--grid);font-size:14px;font-weight:500}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.tg span{font-size:13px;color:var(--pinkd);font-weight:700}
+.as .ft{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:2px solid var(--ink);font-weight:700;font-size:15px}
+.as .avg{font-size:22px;color:var(--red);transform:rotate(-6deg)}
+.zs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.z{background:#fff;border:2px solid var(--ink);padding:26px;box-shadow:6px 6px 0 var(--c)}
+.z h3{font-size:22px;margin:10px 0 4px}.z .tm{font-size:34px;font-weight:800;margin:10px 0}.z p{color:var(--mute);font-size:15px}
+.zn{margin-top:26px;background:#fff3cf;border:2px dashed var(--ink);padding:16px 20px;font-size:15px}
+/* detail */
+.bc{padding:30px 0 6px;font-size:14.5px;color:var(--mute)}.bc a{text-decoration:none;border-bottom:2px solid var(--mint);color:var(--ink);font-weight:500}.bc span{margin:0 8px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;padding:14px 0 80px}
+.info{background:#fff;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--c)}
+.info .hd{background:var(--c);border-bottom:2px solid var(--ink);padding:30px 30px 26px}
+.info h1{font-size:clamp(28px,4.4vw,46px);margin:12px 0 6px}
+.info .bd{padding:28px 30px}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:26px}
+.mg div{border:2px solid var(--ink);padding:10px 14px;text-align:center}
+.mg b{display:block;font-size:26px;line-height:1.1}.mg small{font-size:13px;color:var(--mute)}
+.info h2{font-size:21px;margin:26px 0 10px}
+.info ul{list-style:none;padding:0;margin:0}.info li{position:relative;padding:5px 0 5px 32px}
+.info li::before{content:"✓";position:absolute;left:3px;color:var(--pinkd);font-weight:800}
+.tip{margin:24px 0 0;background:#fff3cf;border:2px solid var(--ink);padding:14px 20px;transform:rotate(-.8deg);box-shadow:4px 4px 0 var(--mint);font-size:22px;line-height:1.3}
+.go{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:14px;padding:12px 16px;background:#e4fafa;border:2px solid var(--ink);font-size:15px;display:none}
+.lb{background:#fff;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--mint);position:sticky;top:calc(env(safe-area-inset-top,0px) + 86px)}
+.lb h2{font-size:22px;padding:16px 20px;border-bottom:2px solid var(--ink);background:var(--yel)}
+.pod{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;padding:22px 16px 0;text-align:center;font-size:13px}
+.pod .av{margin:0 auto 6px}
+.pod .bl{border:2px solid var(--ink);border-bottom:0;margin-top:8px;display:grid;place-items:center;font-size:30px;font-weight:800}
+.pod .p1 .bl{height:86px;background:var(--yel)}.pod .p2 .bl{height:62px;background:var(--mint)}.pod .p3 .bl{height:44px;background:var(--pink)}
+.pod b{display:block;line-height:1.2;font-size:13.5px}
+.rk{margin:0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.rk li{display:grid;grid-template-columns:26px 34px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px dashed var(--grid);font-size:14.5px}
+.rk li:last-child{border:0}.rk small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
+.rk .no{font-weight:800;color:var(--mute)}.rk .sc{font-weight:800;font-size:17px;color:var(--red)}
+.av{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--c);flex:none}
+.me{padding:14px 16px;border-top:2px solid var(--ink);background:#fff3cf;font-size:14px}
+.cm{margin-top:40px;background:#fff;border:2px solid var(--ink);padding:26px 30px;box-shadow:6px 6px 0 var(--pink);grid-column:1}
+.cm h2{font-size:24px;margin-bottom:18px}
+.cm form{display:grid;gap:10px;margin-bottom:26px}
+.cm input,.cm textarea{width:100%;border:2px solid var(--ink);padding:11px 14px;font:400 16px "Be Vietnam Pro",sans-serif;color:var(--ink);background:#fff;resize:vertical}
+.cm form .r{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cmt{display:flex;gap:14px;padding:16px 0;border-top:2px dashed var(--grid)}
+.cmt .av{width:42px;height:42px;font-size:15px}.cmt p{margin:4px 0 8px}.cmt small{color:var(--mute)}
+.cmt b{font-size:15.5px}
+.lk{border:2px solid var(--ink);background:#fff;padding:2px 12px;font:700 13px "Be Vietnam Pro",sans-serif;cursor:pointer;color:var(--ink)}
+.lk[aria-pressed="true"]{background:var(--pink)}
+.err{color:var(--red);font-size:14px;min-height:20px}
+footer{background:var(--pink);border-top:2px solid var(--ink);padding:26px 0 32px;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:900px){.ban .wrap,.lay,.dl{grid-template-columns:1fr}.ban .tx{padding-bottom:36px}.stairs{max-width:100%}.stairs div:first-of-type{height:70px}.stairs div:nth-of-type(2){height:100px}.stairs div:nth-of-type(3){height:130px}.stairs div:nth-of-type(4){height:160px}.stairs div{font-size:17px;padding:10px 8px}.stairs .fl{top:-52px}.side{position:static}.cls{flex-direction:row;overflow-x:auto;padding:4px 8px 12px 2px}.cl{flex:none}.cl.on{transform:none}.lb{position:static}.lay{gap:28px}header nav a:not(.btn){display:none}.cm{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="#lop-6"><i></i>MGTA</a><nav><a href="#lop-6">Chương trình học</a><a class="btn" href="tel:0399978686">Học thử miễn phí</a></nav></div></header>
+<main id="app"></main>
+<footer><div class="wrap"><span>© 2026 MGTA – Chương trình học tiếng Anh cho học sinh cấp 2</span><span>Zalo: 03.999.78686</span></div></footer>
+<script>
+var COL={6:"var(--mint)",7:"var(--mint)",8:"var(--mint)",9:"var(--mint)"};
+var LV=["Dễ","Vừa","Khó"];
+var G={
+6:{z:[["Ca tối Thứ 3 và Thứ 6","19:30 – 21:00","Lớp 6, 5 đến 7 học sinh"],["Ca tăng cường Chủ nhật","16:30 – 18:00","Ôn tập miễn phí trước kì thi"]],
+u:[["Unit 1","My New School","Thì hiện tại đơn",30,20,["Grammar","Unit1"],1,"Thêm s/es sau chủ ngữ ngôi thứ ba số ít."],["Unit 2","My House","Giới từ chỉ nơi chốn",25,15,["Vocabulary","Reading"],1,"in, on, under, next to: nhìn tranh rồi mới chọn giới từ."],["Unit 3","My Friends","Thì hiện tại tiếp diễn",30,20,["Grammar","Unit3"],2,"Dấu hiệu now, at the moment đi với am/is/are + V-ing."],["Unit 4","My Neighbourhood","So sánh hơn của tính từ",35,20,["Grammar","Unit4"],2,"Tính từ ngắn thêm er, tính từ dài dùng more."]]},
+7:{z:[["Ca tối Thứ 2 và Thứ 5","19:30 – 21:00","Lớp 7, 5 đến 7 học sinh"],["Ca tăng cường Chủ nhật","16:30 – 18:00","Ôn tập miễn phí trước kì thi"]],
+u:[["Unit 1","Hobbies","Động từ chỉ sở thích + V-ing",25,15,["Vocabulary","Unit1"],1,"like, love, hate đi với danh động từ."],["Unit 2","Healthy Living","Lời khuyên với should",30,20,["Grammar","Speaking"],2,"should + V nguyên mẫu, không chia thêm."],["Unit 3","Community Service","Thì quá khứ đơn",35,20,["Grammar","Unit3"],2,"Động từ bất quy tắc cần học theo bảng."],["Unit 4","Music and Arts","So sánh bằng as…as",30,20,["Grammar","Reading"],3,"Chỉ dùng tính từ nguyên mẫu ở giữa as…as."]]},
+8:{z:[["Ca tối Thứ 4 và Thứ 7","19:30 – 21:00","Lớp 8, 5 đến 7 học sinh"],["Ca tăng cường Chủ nhật","16:30 – 18:00","Ôn tập miễn phí trước kì thi"]],
+u:[["Unit 1","Leisure Time","Động từ chỉ sở thích",25,15,["Vocabulary","Unit1"],1,"Phân biệt like + V-ing và would like + to V."],["Unit 2","Life in the Countryside","So sánh hơn",30,20,["Grammar","Reading"],2,"Gạch dưới than thì chọn đúng dạng so sánh."],["Unit 3","Peoples of Viet Nam","Câu hỏi với từ để hỏi",35,20,["Grammar","Unit3"],2,"Wh-word + trợ động từ + chủ ngữ + động từ."],["Unit 4","Our Customs and Traditions","should, shouldn't, have to",35,20,["Grammar","Speaking"],3,"have to nói về điều bắt buộc, should là lời khuyên."]]},
+9:{z:[["Ca tối Thứ 3 và Thứ 6","20:00 – 21:30","Lớp 9, 5 đến 7 học sinh"],["Ca tăng cường Chủ nhật","16:30 – 18:00","Ôn tập miễn phí trước kì thi"]],
+u:[["Unit 1","Local Environment","Câu bị động",35,20,["Grammar","Unit1"],2,"be + V3, đổi tân ngữ lên làm chủ ngữ."],["Unit 2","City Life","Tính từ và so sánh",30,20,["Vocabulary","Reading"],2,"Chú ý tính từ bất quy tắc: good, better, best."],["Unit 3","Teen Stress and Pressure","Câu điều kiện loại 1",40,25,["Grammar","Unit3"],3,"If + hiện tại đơn, will + V nguyên mẫu."],["Unit 4","Life in the Past","used to + V",30,20,["Grammar","Speaking"],2,"Chỉ thói quen trong quá khứ, nay không còn."]]}};
+var N=["Minh Anh","Bảo Ngọc","Gia Huy","Khánh Linh","Đức Anh","Thảo My","Hoàng Nam","Phương Vy","Tuấn Kiệt","Ngọc Hân","Quang Minh","Mai Chi"];
+var CT=["Câu 7 mình chưa hiểu lắm, cô giải thích lại giúp mình ạ.","Bài này hay, mình được điểm cao hơn lần trước nhiều!","Mẹo: nhớ dấu hiệu nhận biết trước khi làm thì đỡ nhầm hơn.","Làm xong mới thấy mình hổng phần này, mai ôn lại thôi.","Cảm ơn cô, đề bám sát bài trên lớp luôn."];
+var AG=["2 ngày trước","hôm qua","3 giờ trước","1 tuần trước","5 giờ trước"];
+var st={tab:"bt"},app=document.getElementById("app"),mine={};
+function rnd(s){var x=0;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return function(){x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ini(n){var w=n.trim().split(/\s+/);return(w[w.length-1][0]||"?").toUpperCase()}
+function colr(i){return["var(--mint)","var(--pink)","var(--yel)"][i%3]}
+function fm(n){return n.toFixed(1).replace(".",",")}
+function board(id,m){var r=rnd(id),s0=Math.floor(r()*12),a=[];for(var i=0;i<8;i++){a.push({n:N[(s0+i*5)%12],s:Math.max(4,9.9-i*.55-r()*.25),t:Math.round(m*(.45+r()*.4)),k:i})}return{a:a,c:170+Math.floor(r()*300),avg:6.5+r()*1.8}}
+function head(on){return ''}
+function cls(g){return '<div class="side"><h2>Danh sách lớp</h2><div class="cls">'+[6,7,8,9].map(function(x){return '<a class="cl'+(x==g?' on':'')+'" href="#lop-'+x+'"><i>'+x+'</i><div><b>Lớp '+x+'</b><small>'+G[x].u.length+' bài tập, 2 ca học</small></div></a>'}).join("")+'</div></div>'}
+function home(g){
+ var d=G[g],c=COL[g];
+ var cards=d.u.map(function(u,i){var b=board("bt-"+g+"-"+(i+1),u[3]);return '<a class="as" style="--c:'+c+'" href="#bt-'+g+'-'+(i+1)+'"><div class="top"><span>'+u[0]+'</span><span class="lv">'+LV[u[6]-1]+'</span></div><div class="bd"><h3>'+u[0]+": "+u[1]+'</h3><p class="f">'+u[2]+'</p><div class="st"><span>'+u[3]+' phút</span><span>'+u[4]+' câu hỏi</span><span>Lớp '+g+'</span></div><div class="tg">'+u[5].map(function(t){return '<span>#'+t+'</span>'}).join("")+'</div></div><div class="ft"><span>Xem chi tiết</span><span class="avg hand">TB '+fm(b.avg)+'</span></div></a>'}).join("");
+ var zs=d.z.map(function(z,i){return '<div class="z" style="--c:'+(i?'var(--pink)':'var(--mint)')+'"><span class="tag">'+(i?'Miễn phí':'Học chính')+'</span><h3>'+z[0]+'</h3><div class="tm hand">'+z[1]+'</div><p>'+z[2]+'</p></div>'}).join("");
+ app.innerHTML='<div class="ban"><div class="wrap"><div class="tx"><h1>Chương trình học</h1><span class="sub hand">Từ mất gốc đến vững nền, từng lớp một.</span><p class="l">Khóa học dành cho học sinh cấp hai bị hổng kiến thức, củng cố lại nền tảng từ căn bản nhất với ngữ pháp, từ vựng và kĩ năng làm bài, dễ hiểu và phù hợp mọi trình độ.</p><ul class="facts"><li>4 khối lớp</li><li>Bám sát SGK Global Success</li><li>Kiểm tra mỗi tháng</li></ul></div><div class="stairs" aria-hidden="true"><span class="fl hand">Mục tiêu 6,7+</span><div>Lớp 6<small>Lấy lại nền</small></div><div>Lớp 7<small>Chắc ngữ pháp</small></div><div>Lớp 8<small>Mở rộng từ vựng</small></div><div>Lớp 9<small>Tự tin thi</small></div></div></div></div><div class="wrap lay">'+cls(g)+'<div><div class="ch"><h2>Lớp '+g+'</h2><div class="tabs" role="tablist"><button role="tab" aria-selected="'+(st.tab=="bt")+'" data-t="bt">Bài tập</button><button role="tab" aria-selected="'+(st.tab=="zm")+'" data-t="zm">Học Zoom</button></div></div>'+(st.tab=="bt"?'<div class="cards">'+cards+'</div>':'<div class="zs">'+zs+'</div><p class="zn">Phụ huynh liên hệ trước để đặt lịch buổi tăng cường. Học qua Zoom, nhóm nhỏ tối đa 7 học sinh.</p>')+'</div></div>';
+ app.querySelector(".tabs").onclick=function(e){var b=e.target.closest("button");if(b){st.tab=b.dataset.t;home(g)}};
+}
+function cms(id){var r=rnd(id+"c"),l=[];for(var i=0;i<3;i++){l.push({n:N[Math.floor(r()*12)],t:CT[Math.floor(r()*5)],w:AG[i+Math.floor(r()*2)],k:2+Math.floor(r()*9),l:0})}return l}
+function save(id){try{localStorage.setItem("mgta-c-"+id,JSON.stringify(mine[id]))}catch(e){}}
+function load(id){if(mine[id])return;try{mine[id]=JSON.parse(localStorage.getItem("mgta-c-"+id)||"[]")}catch(e){mine[id]=[]}}
+function detail(g,i){
+ var u=G[g].u[i-1],id="bt-"+g+"-"+i,c=COL[g],b=board(id,u[3]);load(id);
+ var pod=[1,0,2].map(function(k){var p=b.a[k];return '<div class="p'+(k+1)+'"><div class="av" style="--c:'+colr(k)+'">'+ini(p.n)+'</div><b>'+p.n+'</b>'+fm(p.s)+' điểm<div class="bl hand">'+(k+1)+'</div></div>'}).join("");
+ var rk=b.a.slice(3).map(function(p,k){return '<li><span class="no">'+(k+4)+'</span><span class="av" style="--c:'+colr(k+3)+'">'+ini(p.n)+'</span><span>'+p.n+'<small>'+p.t+' phút</small></span><span class="sc hand">'+fm(p.s)+'</span></li>'}).join("");
+ var base=cms(id);
+ app.innerHTML='<div class="wrap"><div class="bc"><a href="#lop-'+g+'">Chương trình học</a><span>/</span><a href="#lop-'+g+'">Lớp '+g+'</a><span>/</span>'+u[0]+'</div><div class="dl"><div><div class="info" style="--c:'+c+'"><div class="hd"><span class="tag" style="background:#fff">'+LV[u[6]-1]+'</span><h1>'+u[0]+": "+u[1]+'</h1><p>'+u[2]+'</p></div><div class="bd"><div class="mg"><div><b>'+u[3]+'</b><small>phút</small></div><div><b>'+u[4]+'</b><small>câu hỏi</small></div><div><b>10</b><small>thang điểm</small></div><div><b>'+b.c+'</b><small>lượt làm</small></div></div><h2>Nội dung bài tập</h2><p>Ôn tập “'+u[2].toLowerCase()+'” trong ngữ cảnh chủ đề '+u[1]+', gồm '+u[4]+' câu trắc nghiệm theo SGK Global Success lớp '+g+'.</p><h2>Em sẽ luyện được</h2><ul><li>Nhận biết dấu hiệu và cấu trúc của “'+u[2].toLowerCase()+'”</li><li>Từ vựng chủ đề '+u[1]+'</li><li>Cách làm bài đúng thời gian, ít mất điểm oan</li></ul><div class="tip hand">Cần nhớ: '+u[7]+'</div><h2>Lưu ý khi làm bài</h2><ul><li>Đọc kĩ đề, gạch chân từ khóa trước khi chọn</li><li>Câu chưa chắc thì đánh dấu, quay lại sau</li><li>Hoàn thành trong '+u[3]+' phút để lên bảng xếp hạng</li></ul><div class="go"><button class="btn" id="start">Bắt đầu làm bài</button><a class="btn alt" href="#lop-'+g+'">Quay lại danh sách</a></div><div class="msg" id="msg">Đây là bản giao diện mẫu, phần làm bài trực tuyến sẽ mở khi trang được nối với hệ thống học tập của MGTA.</div></div></div><div class="cm"><h2>Bình luận (<span id="cn"></span>)</h2><form id="f"><input id="nm" maxlength="40" placeholder="Tên của em" aria-label="Tên của em"><textarea id="tx" rows="3" maxlength="400" placeholder="Em muốn hỏi hoặc chia sẻ điều gì về bài này?" aria-label="Nội dung bình luận"></textarea><div class="r"><button class="btn" type="submit">Gửi bình luận</button><span class="err" id="er"></span></div></form><div id="cl"></div></div></div><aside class="lb"><h2>Bảng xếp hạng</h2><div class="pod">'+pod+'</div><ol class="rk">'+rk+'</ol><div class="me hand" style="font-size:19px">Em chưa làm bài này. Làm bài để có tên trên bảng nhé!</div></aside></div></div>';
+ document.getElementById("start").onclick=function(){document.getElementById("msg").style.display="block"};
+ function draw(){var all=mine[id].concat(base);document.getElementById("cn").textContent=all.length;document.getElementById("cl").innerHTML=all.map(function(m,k){return '<div class="cmt"><span class="av" style="--c:'+colr(k)+'">'+ini(m.n)+'</span><div><b>'+esc(m.n)+'</b> <small>'+m.w+'</small><p>'+esc(m.t)+'</p><button class="lk" aria-pressed="'+!!m.l+'" data-k="'+k+'">Hữu ích '+(m.k+(m.l?1:0))+'</button></div></div>'}).join("");}
+ mine[id].forEach(function(m){m.k=m.k||0});
+ document.getElementById("cl").onclick=function(e){var b=e.target.closest(".lk");if(!b)return;var all=mine[id].concat(base),m=all[+b.dataset.k];m.l=m.l?0:1;save(id);draw()};
+ document.getElementById("f").onsubmit=function(e){e.preventDefault();var n=document.getElementById("nm").value.trim(),t=document.getElementById("tx").value.trim(),er=document.getElementById("er");if(!n||!t){er.textContent="Em nhập tên và nội dung bình luận nhé.";return}er.textContent="";mine[id].unshift({n:n,t:t,w:"vừa xong",k:0,l:0});save(id);document.getElementById("tx").value="";draw()};
+ draw();
+}
+function route(){
+ var h=location.hash.slice(1),m;
+ if(m=h.match(/^bt-([6-9])-([1-4])$/)){detail(+m[1],+m[2]);document.title="Chi tiết bài tập – MGTA"}
+ else{m=h.match(/^lop-([6-9])$/);home(m?+m[1]:6);document.title="Chương trình học – MGTA"}
+ window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>

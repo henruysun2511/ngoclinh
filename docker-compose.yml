@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  # ── 1. Cơ sở dữ liệu PostgreSQL ──────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: ngoclinh_postgres
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      POSTGRES_DB: ${DB_NAME:-ngoclinh}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:?Set DB_PASS before starting services}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ngoclinh_net
+
+  # ── 2. Tự động Backup PostgreSQL (hằng ngày, nén .sql.gz) ────────────────
+  postgres_backup:
+    image: prodrigestivill/postgres-backup-local:15-alpine
+    container_name: ngoclinh_postgres_backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${DB_NAME:-ngoclinh}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:?Set DB_PASS before starting services}
+      SCHEDULE: "@daily"
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 6
+      HEALTHCHECK_PORT: 8080
+    volumes:
+      - ./backups/postgres:/backups
+    networks:
+      - ngoclinh_net
+
+  # ── 3. Dịch vụ lưu trữ Object Storage MinIO (S3 Tự Lưu Trữ) ─────────────
+  minio:
+    image: minio/minio:latest
+    container_name: ngoclinh_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-admin_minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?Set S3_SECRET_KEY before starting MinIO}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - ngoclinh_net
+
+  # ── 4. Backend API (NestJS) ──────────────────────────────────────────────
+  api:
+    build:
+      context: ./ngoclinh_be
+      dockerfile: Dockerfile
+    container_name: ngoclinh_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      TZ: Asia/Ho_Chi_Minh
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-ngoclinh}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS:?Set DB_PASS before starting services}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET before starting the API}
+      JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-15m}
+      JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
+      AUTH_RESET_EXPIRES: ${AUTH_RESET_EXPIRES:-15m}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-s3}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-admin_minio}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Set S3_SECRET_KEY before starting MinIO}
+      S3_BUCKET_PUBLIC: ngoclinh-public
+      S3_BUCKET_PRIVATE: ngoclinh-private
+      S3_FORCE_PATH_STYLE: "true"
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:9000/ngoclinh-public}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@ngoclinh.vn}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - ngoclinh_net
+
+volumes:
+  pgdata:
+    name: ngoclinh_pgdata
+  minio_data:
+    name: ngoclinh_minio_data
+
+networks:
+  ngoclinh_net:
+    driver: bridge

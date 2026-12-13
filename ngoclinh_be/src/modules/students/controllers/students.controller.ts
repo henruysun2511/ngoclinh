@@ -1,0 +1,198 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { Roles } from '../../../common/decorators/roles.decorator';
+import { BaseQueryDto } from '../../../common/dto/base-query.dto';
+import { UserRole } from '../../../common/enums/user-role.enum';
+import { ApiResponse } from '../../../common/response/api-response';
+import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
+import {
+  CreateStudentDto,
+  CreateStudentFeeRateDto,
+  CreateStudentStatusDto,
+  DuplicateCheckDto,
+  StudentQueryDto,
+  UpdateStudentDto,
+} from '../dto/request/students.dto';
+import { StudentsService } from '../services/students.service';
+
+@ApiTags('Students (STU)')
+@Controller({ path: 'students', version: '1' })
+export class StudentsController {
+  constructor(private readonly students: StudentsService) {}
+
+  @Get()
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Danh sách học sinh có tìm kiếm, lọc trạng thái và phân trang',
+    bearerAuth: true,
+  })
+  async findAll(
+    @CurrentUser('id') userId: string,
+    @Query() query: StudentQueryDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.findAll(userId, query),
+      'Lấy danh sách học sinh thành công',
+    );
+  }
+
+  @Post('duplicate-check')
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Kiểm tra cảnh báo hồ sơ học sinh tương tự',
+    bodyType: DuplicateCheckDto,
+    bearerAuth: true,
+  })
+  async duplicateCheck(
+    @CurrentUser('id') userId: string,
+    @Body() dto: DuplicateCheckDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.duplicateCheck(userId, dto),
+      'Kiểm tra trùng lặp thành công',
+    );
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Thêm học sinh mới',
+    bodyType: CreateStudentDto,
+    status: 201,
+    bearerAuth: true,
+  })
+  async create(
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateStudentDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.create(userId, dto),
+      'Thêm học sinh thành công',
+      HttpStatus.CREATED,
+    );
+  }
+
+  @Get(':id')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Xem chi tiết hồ sơ học sinh',
+    bearerAuth: true,
+  })
+  async findOne(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return ApiResponse.success(
+      await this.students.findOne(userId, id),
+      'Lấy hồ sơ học sinh thành công',
+    );
+  }
+
+  @Patch(':id')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Cập nhật hồ sơ học sinh',
+    bodyType: UpdateStudentDto,
+    bearerAuth: true,
+  })
+  async update(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateStudentDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.update(userId, id, dto),
+      'Cập nhật học sinh thành công',
+    );
+  }
+
+  @Get(':id/status-history')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Xem lịch sử trạng thái học sinh',
+    bearerAuth: true,
+  })
+  async getStatusHistory(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: BaseQueryDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.getStatusHistory(userId, id, query),
+      'Lấy lịch sử trạng thái thành công',
+    );
+  }
+
+  @Post(':id/status-history')
+  @HttpCode(HttpStatus.CREATED)
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Ghi nhận thay đổi trạng thái học sinh',
+    bodyType: CreateStudentStatusDto,
+    status: 201,
+    bearerAuth: true,
+  })
+  async addStatusHistory(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateStudentStatusDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.addStatusHistory(userId, id, dto),
+      'Cập nhật trạng thái học sinh thành công',
+      HttpStatus.CREATED,
+    );
+  }
+
+  @Get(':id/fee-rates')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Xem lịch sử mức học phí của học sinh',
+    bearerAuth: true,
+  })
+  async getFeeRates(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: BaseQueryDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.getFeeRates(userId, id, query),
+      'Lấy lịch sử mức phí thành công',
+    );
+  }
+
+  @Post(':id/fee-rates')
+  @HttpCode(HttpStatus.CREATED)
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Thiết lập mức học phí mới cho học sinh',
+    bodyType: CreateStudentFeeRateDto,
+    status: 201,
+    bearerAuth: true,
+  })
+  async addFeeRate(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateStudentFeeRateDto,
+  ) {
+    return ApiResponse.success(
+      await this.students.addFeeRate(userId, id, dto),
+      'Thiết lập mức học phí thành công',
+      HttpStatus.CREATED,
+    );
+  }
+}

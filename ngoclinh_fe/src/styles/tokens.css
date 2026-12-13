@@ -1,0 +1,40 @@
+/* Nguồn: ngoclinh_ui/Quản trị lớp – MGTA.html. Chỉ sử dụng nền sáng. */
+:root {
+  color-scheme: light;
+  --background: #fffdfc;
+  --foreground: #2d2540;
+  --card: #ffffff;
+  --muted: #f5f0f6;
+  --muted-foreground: #5d566e;
+  --border: #2d2540;
+  --primary: #f6c964;
+  --primary-foreground: #2d2540;
+  --pink: #e88ec6;
+  --pink-strong: #c9468f;
+  --mint: #69dfe1;
+  --destructive: #e63950;
+  --destructive-foreground: #ffffff;
+  --grid: rgb(232 142 198 / 16%);
+  --ring: #c9468f;
+  --sidebar: #e88ec6;
+  --border-width: 2px;
+  --radius: 6px;
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 72px;
+  --content-width: 1510px;
+  --grid-size: 28px;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-handwriting: 'Patrick Hand', 'Be Vietnam Pro', cursive;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --shadow-button: 3px 3px 0 var(--pink);
+  --shadow-pink: 6px 6px 0 var(--pink);
+  --shadow-mint: 6px 6px 0 var(--mint);
+  --shadow-yellow: 6px 6px 0 var(--primary);
+  --shadow-ink: 4px 4px 0 var(--border);
+}
