@@ -81,10 +81,7 @@ export function MiniBroadcastGroup({
         }
       : {
           left: 0,
-          bottom:
-            !contained && direction === 'RIGHT_TO_LEFT'
-              ? 'min(168px, max(24px, 100cqh - 144px))'
-              : '24px',
+          bottom: '20px',
         }),
   };
 
