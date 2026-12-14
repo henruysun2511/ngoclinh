@@ -115,4 +115,20 @@ export const pinboardService = {
       )
     ).data.data;
   },
+  async uploadAudio(file: File) {
+    const data = new FormData();
+    data.append('file', file);
+    return (
+      await apiClient.post<
+        ApiResponse<{ id: string; url: string; name: string }>
+      >('/pinboard/audio', data)
+    ).data.data;
+  },
+  async deleteImage(id: string) {
+    return (
+      await apiClient.delete<ApiResponse<{ deleted: boolean; id: string }>>(
+        `/pinboard/images/${id}`,
+      )
+    ).data.data;
+  },
 };

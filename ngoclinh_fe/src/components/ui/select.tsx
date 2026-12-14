@@ -81,7 +81,7 @@ export function SelectDropdown({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-2 max-h-60 w-full overflow-y-auto rounded-sm border-2 border-border bg-white py-1 shadow-[5px_5px_0_var(--pink)]"
+          className="absolute z-50 mt-2 max-h-60 w-full overflow-x-hidden overflow-y-auto rounded-sm border-2 border-border bg-white py-1 shadow-[5px_5px_0_var(--pink)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {options.map((option) => {
             const isSelected = option.value === value;

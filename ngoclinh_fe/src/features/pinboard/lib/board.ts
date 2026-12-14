@@ -29,11 +29,21 @@ export const attachmentColors = [
 export const backgrounds = {
   dots: 'Kem chấm bi',
   white: 'Whiteboard',
-  grid: 'Giấy ô ly',
+  grid: 'Ô ly tím nhạt',
+  grid_white: 'Giấy ô ly trắng',
+  lined_cream: 'Giấy kẻ ngang kem',
   cork: 'Bảng bần',
+  kraft: 'Giấy Kraft nâu',
+  linen: 'Vải Linen kem',
+  wood: 'Gỗ sáng ấm',
   mint: 'Xanh mint',
   pink: 'Hồng phấn',
-};
+  lavender: 'Tím Lavender',
+  butter: 'Vàng bơ dịu',
+  sky: 'Xanh trời pastel',
+  gingham: 'Caro hồng pastel',
+  chalkboard: 'Bảng đen phấn',
+} as const;
 export const paperStyles = {
   plain: 'Sticky note',
   lined: 'Kẻ dòng',
@@ -47,6 +57,124 @@ export const paperStyles = {
   bubble: 'Bong bóng thoại',
   envelope: 'Phong bì bí mật',
 } as const;
+export const musicStyles = {
+  cassette: 'Băng cassette',
+  vinyl: 'Đĩa vinyl',
+  music_box: 'Hộp nhạc',
+  radio: 'Radio mini',
+} as const;
+export type MusicStyleId = keyof typeof musicStyles;
+
+export const botanicalTapes = {
+  washi_beige: 'Băng keo giấy kem',
+  washi_pink: 'Washi hồng chấm bi',
+  washi_mint: 'Washi xanh kẻ sọc',
+  kraft_cross: 'Băng keo dán chéo X',
+  twine_tie: 'Dây thừng buộc nơ',
+  wax_seal: 'Dấu sáp giữ cành',
+  none: 'Không dán',
+} as const;
+export type BotanicalTapeId = keyof typeof botanicalTapes;
+
+export const stamps = {
+  love_mail: 'Love Mail',
+  air_post: 'Air Mail',
+  cherry_blossom: 'Hoa Anh Đào',
+  sakura_cat: 'Mèo Mùa Xuân',
+  coffee_time: 'Giờ Cà Phê',
+  starry_night: 'Đêm Đầy Sao',
+  moon_phase: 'Trăng Khuyết',
+  rainbow_day: 'Cầu Vồng',
+  study_hard: 'Chăm Chỉ',
+  book_club: 'Mọt Sách',
+  daisy_garden: 'Cúc Họa Mi',
+  rose_letter: 'Thư Hoa Hồng',
+  lavender_hill: 'Đồi Oải Hương',
+  sunny_day: 'Ngày Nắng',
+  ocean_wave: 'Sóng Biển',
+  mountain_peak: 'Đỉnh Núi Mây',
+  lighthouse: 'Hải Đăng',
+  vintage_camera: 'Ảnh Kỷ Niệm',
+  music_note: 'Giai Điệu',
+  heart_seal: 'Trái Tim Hồng',
+  golden_crown: 'Ngôi Sao Vàng',
+  graduation_cap: 'Tốt Nghiệp',
+  clover_luck: 'Cỏ Bốn Lá',
+  autumn_leaf: 'Lá Phong Thu',
+  tea_party: 'Trà Chiều',
+  bakery_cake: 'Bánh Ngọt',
+  butterfly: 'Cánh Bướm',
+  city_tram: 'Tàu Điện Cổ',
+  post_owl: 'Cú Đưa Thư',
+  thank_you: 'Thank You ♡',
+} as const;
+export type StampId = keyof typeof stamps;
+
+export const botanicals = {
+  lavender: 'Oải hương khô',
+  rose: 'Hoa hồng ép',
+  daisy: 'Cúc họa mi',
+  sunflower: 'Hướng dương nhỏ',
+  sakura: 'Hoa anh đào ép',
+  babys_breath: 'Hoa bi trắng',
+  chamomile: 'Cúc La Mã',
+  tulip: 'Hoa tulip khô',
+  hydrangea: 'Cẩm tú cầu',
+  lotus: 'Hoa sen ép',
+  eucalyptus: 'Cành khuynh diệp',
+  fern: 'Lá dương xỉ ép',
+  ginkgo: 'Lá bạch quả vàng',
+  maple: 'Lá phong đỏ',
+  olive: 'Cành ô-liu',
+  monstera: 'Lá trầu bà',
+  clover: 'Cỏ bốn lá',
+  wheat: 'Bông lúa mạch',
+  pine: 'Cành thông nhỏ',
+  bouquet: 'Bó hoa khô mini',
+} as const;
+export type BotanicalId = keyof typeof botanicals;
+
+export const envelopeStyles = {
+  love: 'Thư tình',
+  classic: 'Thư cổ điển',
+  pastel: 'Thư pastel',
+  floral: 'Thư hoa',
+  airmail: 'Thư hàng không',
+  secret: 'Thư bí mật',
+} as const;
+export type EnvelopeStyleId = keyof typeof envelopeStyles;
+
+export const envelopeSeals = {
+  wax: 'Dấu sáp',
+  ribbon: 'Nơ lụa',
+  stamp: 'Tem bưu điện',
+  flower: 'Hoa khô',
+  twine: 'Dây thừng',
+  heart_clip: 'Kẹp trái tim',
+} as const;
+export type EnvelopeSealId = keyof typeof envelopeSeals;
+
+export const envelopeStyleDefaults: Record<
+  EnvelopeStyleId,
+  { color: string; seal: EnvelopeSealId; paper: string }
+> = {
+  love: { color: '#f3d1e4', seal: 'heart_clip', paper: '#fffdfc' },
+  classic: { color: '#d7c097', seal: 'wax', paper: '#fdf8ec' },
+  pastel: { color: '#e4dcf2', seal: 'ribbon', paper: '#ffffff' },
+  floral: { color: '#fcf7e4', seal: 'flower', paper: '#fffef7' },
+  airmail: { color: '#ffffff', seal: 'stamp', paper: '#ffffff' },
+  secret: { color: '#453e52', seal: 'wax', paper: '#faf6ee' },
+};
+
+export const letterPaperColors = [
+  '#fffdfc',
+  '#fdf8ec',
+  '#fff1f7',
+  '#eef9f7',
+  '#f3effc',
+  '#fff9d9',
+] as const;
+
 export const photoFrames = {
   classic: 'Trắng cổ điển',
   cream: 'Kem bơ',
@@ -81,6 +209,16 @@ export const stateArts = {
   star: 'Ngôi sao cười',
   book: 'Sổ tay mở',
   flower: 'Bông hoa nhỏ',
+  heart: 'Trái tim hồng',
+  moon: 'Trăng lưỡi liềm',
+  rainbow: 'Cầu vồng',
+  pencil: 'Bút chì vàng',
+  graduation: 'Mũ tốt nghiệp',
+  clock: 'Đồng hồ báo thức',
+  gift: 'Hộp quà',
+  camera: 'Máy ảnh',
+  music: 'Nốt nhạc',
+  trophy: 'Cúp chiến thắng',
 } as const;
 export type StateArtId = keyof typeof stateArts;
 export const repeatRules = {
@@ -135,6 +273,11 @@ const itemSchema = z.object({
     'note',
     'list',
     'photo',
+    'envelope',
+    'calendar',
+    'botanical',
+    'stamp',
+    'music',
     'art',
     'event',
     'goal',
@@ -178,6 +321,16 @@ const itemSchema = z.object({
       'star',
       'book',
       'flower',
+      'heart',
+      'moon',
+      'rainbow',
+      'pencil',
+      'graduation',
+      'clock',
+      'gift',
+      'camera',
+      'music',
+      'trophy',
     ])
     .optional(),
   font: z.enum(['normal', 'hand']),
@@ -219,6 +372,33 @@ const itemSchema = z.object({
   student_id: z.uuid().nullable().optional(),
   lesson_id: z.uuid().nullable().optional(),
   task_id: z.uuid().nullable().optional(),
+  envelope_style: z
+    .enum(
+      Object.keys(envelopeStyles) as [EnvelopeStyleId, ...EnvelopeStyleId[]],
+    )
+    .optional(),
+  envelope_seal: z
+    .enum(Object.keys(envelopeSeals) as [EnvelopeSealId, ...EnvelopeSealId[]])
+    .optional(),
+  letter_paper_color: color.optional(),
+  letter_sealed: z.boolean().optional(),
+  botanical_kind: z
+    .enum(Object.keys(botanicals) as [BotanicalId, ...BotanicalId[]])
+    .optional(),
+  botanical_tape: z
+    .enum(
+      Object.keys(botanicalTapes) as [BotanicalTapeId, ...BotanicalTapeId[]],
+    )
+    .optional(),
+  stamp_kind: z
+    .enum(Object.keys(stamps) as [StampId, ...StampId[]])
+    .optional(),
+  music_style: z
+    .enum(Object.keys(musicStyles) as [MusicStyleId, ...MusicStyleId[]])
+    .optional(),
+  audio_url: z.string().max(2048).optional(),
+  audio_id: z.uuid().nullable().optional(),
+  audio_name: z.string().max(160).optional(),
 });
 export type BoardItem = z.infer<typeof itemSchema>;
 export const strokeColors = [
@@ -247,11 +427,54 @@ const strokeSchema = z.object({
   points: z.array(pointSchema).min(1).max(500),
 });
 export type BoardStroke = z.infer<typeof strokeSchema>;
+export const connectionStyles = {
+  classic_red: 'Dây chỉ đỏ cổ điển',
+  pastel_yarn: 'Dây len pastel',
+  vintage_rope: 'Dây thừng vintage',
+  ribbon: 'Dây ruy băng',
+  dashed: 'Đường nét đứt',
+  led: 'Dây đèn trang trí',
+  arrow: 'Mũi tên liên kết',
+} as const;
+export type ConnectionStyleId = keyof typeof connectionStyles;
+export const connectionColors = [
+  '#d62839',
+  '#e63950',
+  '#e88ec6',
+  '#c9468f',
+  '#f6c964',
+  '#76bdab',
+  '#69dfe1',
+  '#8d9de1',
+  '#c4a17d',
+  '#2d2540',
+] as const;
+
+const connectionSchema = z.object({
+  id: z.uuid(),
+  from_id: z.uuid(),
+  to_id: z.uuid(),
+  style: z.enum(
+    Object.keys(connectionStyles) as [ConnectionStyleId, ...ConnectionStyleId[]],
+  ),
+  color,
+  width: z.number().finite().min(1).max(12),
+  curve: z.number().finite().min(-180).max(180),
+  label: z.string().max(120).optional(),
+});
+export type BoardConnection = z.infer<typeof connectionSchema>;
+
 export const boardSchema = z
   .object({
-    bg: z.enum(['dots', 'white', 'grid', 'cork', 'mint', 'pink']),
+    bg: z.enum(
+      Object.keys(backgrounds) as [
+        keyof typeof backgrounds,
+        ...(keyof typeof backgrounds)[],
+      ],
+    ),
     items: z.array(itemSchema).max(150),
     strokes: z.array(strokeSchema).max(300).optional(),
+    connections: z.array(connectionSchema).max(300).optional(),
   })
   .superRefine((board, ctx) => {
     if (new Set(board.items.map((i) => i.id)).size !== board.items.length)
@@ -362,6 +585,60 @@ export function makeItem(
                           attachment: 'pin',
                           title: 'Học phí cần xử lý',
                         }
+                      : type === 'envelope'
+                        ? {
+                            w: 256,
+                            h: 176,
+                            color: '#f3d1e4',
+                            attachment: 'none',
+                            font: 'hand',
+                            title: 'Gửi cô Linh,',
+                            text: 'Mong rằng mỗi ngày đi dạy\nđều mang đến cho cô\nnhững niềm vui nhỏ bé.\n\nĐừng quên dành thời gian\nchăm sóc bản thân nhé!',
+                            date: 'Thương mến ♡',
+                            caption: 'With love ♡',
+                            envelope_style: 'love',
+                            envelope_seal: 'heart_clip',
+                            letter_paper_color: '#fffdfc',
+                            letter_sealed: true,
+                          }
+                      : type === 'music'
+                        ? {
+                            w: 228,
+                            h: 184,
+                            color: '#f3d1e4',
+                            attachment: 'none',
+                            title: 'Giai điệu yêu thích',
+                            music_style: 'cassette',
+                            audio_url: '',
+                            audio_id: null,
+                            audio_name: '',
+                          }
+                      : type === 'stamp'
+                        ? {
+                            w: 148,
+                            h: 172,
+                            color: '#ffffff',
+                            attachment: 'none',
+                            stamp_kind: 'love_mail',
+                          }
+                      : type === 'botanical'
+                        ? {
+                            w: 168,
+                            h: 204,
+                            color: '#ffffff',
+                            attachment: 'none',
+                            botanical_kind: 'lavender',
+                            botanical_tape: 'washi_beige',
+                          }
+                      : type === 'calendar'
+                        ? {
+                            w: 204,
+                            h: 232,
+                            color: '#e88ec6',
+                            attachment: 'none',
+                            event_date: todayIso,
+                            text: 'Một ngày thật nhiều niềm vui ♡',
+                          }
                       : type === 'task_pin'
                         ? {
                             w: 255,

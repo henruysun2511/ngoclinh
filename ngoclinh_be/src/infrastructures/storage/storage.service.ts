@@ -125,6 +125,36 @@ export class StorageService implements OnModuleInit {
     }
   }
 
+  async uploadAudio(
+    file: Express.Multer.File,
+    userId: string,
+  ): Promise<UploadResult> {
+    this.ensureCloudinaryDriver();
+    return this.uploadToCloudinary(file, `ngoclinh/audio/${userId}`, 'upload', {
+      public_id: randomUUID(),
+      overwrite: false,
+      resource_type: 'video',
+    });
+  }
+
+  async deleteAudio(key: string): Promise<void> {
+    this.ensureCloudinaryDriver();
+    const result = await cloudinary.uploader.destroy(key, {
+      resource_type: 'video',
+      type: 'upload',
+      invalidate: true,
+    });
+    if (!result || !['ok', 'not found'].includes(result.result)) {
+      await cloudinary.uploader
+        .destroy(key, {
+          resource_type: 'raw',
+          type: 'upload',
+          invalidate: true,
+        })
+        .catch(() => undefined);
+    }
+  }
+
   private ensureCloudinaryDriver(): void {
     if (AppConfig.STORAGE_DRIVER !== 'cloudinary') {
       throw new ServiceUnavailableException(

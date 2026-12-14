@@ -1,6 +1,5 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Photos use storage URLs and imported compressed data URLs. */
-import Link from 'next/link';
 import {
   useEffect,
   useRef,
@@ -12,20 +11,23 @@ import {
   ArrowUpRight,
   Bell,
   BellRing,
+  Calendar,
   CalendarCheck2,
   CalendarDays,
   Check,
   Circle,
-  Clock,
   Download,
   Eraser,
+  Flower2,
   Highlighter,
   ImagePlus,
+  Link2,
   ListTodo,
+  Mail,
   Maximize,
   MousePointer,
+  Music,
   Pencil,
-  Pin,
   Plus,
   Quote,
   Redo2,
@@ -34,6 +36,7 @@ import {
   Sparkles,
   Spline,
   Square,
+  Stamp,
   Target,
   Trash2,
   Undo2,
@@ -70,7 +73,24 @@ import {
 } from '../services/pinboard.service';
 import { useProfile } from '@/features/users/queries/useProfileQuery';
 import {
+  ConnectionInspector,
+  PinboardConnectionsLayer,
+} from './pinboard-connections';
+import { EnvelopeLetterModal } from './pinboard-envelope';
+import { BotanicalSvg } from './pinboard-botanical';
+import { MusicDeviceSvg } from './pinboard-music';
+import { StampSvg } from './pinboard-stamp';
+import { shiftCalendarYmd } from './pinboard-calendar';
+import {
+  hitTestStroke,
+  renderStrokeElement,
+  type DrawTool,
+} from './pinboard-drawing';
+import { getStringYAt } from './pinboard-hanging-string';
+import { PinboardItemContent } from './pinboard-item-content';
+import {
   backgrounds,
+  botanicals,
   BOARD_MAX_H,
   BOARD_MAX_W,
   BOARD_MIN_H,
@@ -78,763 +98,24 @@ import {
   clamp,
   loadPhoto,
   makeItem,
+  musicStyles,
   parseBoard,
-  repeatRules,
+  stamps,
   stateArts,
   strokeColors,
   type Board,
+  type BoardConnection,
   type BoardItem,
   type BoardStroke,
+  type BotanicalId,
+  type MusicStyleId,
+  type StampId,
   type StateArtId,
 } from '../lib/board';
-import {
-  HABIT_DAYS,
-  SESSION_STATUS_LABELS,
-  TASK_STATUS_LABELS,
-} from '../constant/pinboard.constant';
-import { formatRemindDisplay, parseEventDate } from '../utils/pinboard.utils';
+import { HABIT_DAYS } from '../constant/pinboard.constant';
 import { PinboardBoardsList } from './pinboard-boards-list';
 import { Decoration, PinboardEditor } from './pinboard-editor';
 import './pinboard.css';
-
-function EventCardContent({ entry }: { entry: BoardItem }) {
-  const ev = parseEventDate(entry.event_date);
-  return (
-    <>
-      <div className="event-header">{ev.month}</div>
-      <div className="event-body">
-        <div className="event-day">{ev.day}</div>
-        <div className="event-weekday">{ev.weekday}</div>
-        <div className="event-divider" />
-        <div className="event-note">{entry.text || 'Thêm mô tả sự kiện'}</div>
-      </div>
-    </>
-  );
-}
-
-function GoalCardContent({
-  entry,
-  onAdjust,
-}: {
-  entry: BoardItem;
-  onAdjust: (id: string, delta: number) => void;
-}) {
-  const cur = entry.goal_current ?? 0;
-  const target = Math.max(1, entry.goal_target ?? 1);
-  const pct = Math.min(100, Math.round((cur / target) * 100));
-  return (
-    <>
-      <div className="goal-title">✦ {entry.title || 'MỤC TIÊU'}</div>
-      <div className="goal-metric-row">
-        <div className="goal-metric">
-          {cur} / {target} {entry.goal_unit || 'buổi'}
-        </div>
-        <div
-          className="goal-step-btns"
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <button
-            type="button"
-            className="goal-step-btn"
-            aria-label="Giảm 1"
-            onClick={() => onAdjust(entry.id, -1)}
-          >
-            -
-          </button>
-          <button
-            type="button"
-            className="goal-step-btn"
-            aria-label="Tăng 1"
-            onClick={() => onAdjust(entry.id, 1)}
-          >
-            +
-          </button>
-        </div>
-      </div>
-      <div className="goal-track">
-        <div className="goal-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="goal-percent">Đã hoàn thành {pct}%</div>
-    </>
-  );
-}
-
-function getStringYAt(str: BoardItem, cx: number): number {
-  const sag =
-    str.string_curve === 'straight'
-      ? 0
-      : Math.min(44, Math.max(16, str.h - 26));
-  const t = clamp((cx - str.x) / Math.max(1, str.w), 0, 1);
-  return str.y + 18 + 2 * t * (1 - t) * sag;
-}
-
-function pointOnCurve(
-  t: number,
-  startX: number,
-  endX: number,
-  w: number,
-  baseY: number,
-  ctrlY: number,
-) {
-  const x =
-    (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * (w / 2) + t * t * endX;
-  const y =
-    (1 - t) * (1 - t) * baseY + 2 * (1 - t) * t * ctrlY + t * t * baseY;
-  const dx = 2 * (1 - t) * (w / 2 - startX) + 2 * t * (endX - w / 2);
-  const dy = 2 * (1 - t) * (ctrlY - baseY) + 2 * t * (baseY - ctrlY);
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-  return { x, y, angle };
-}
-
-function StringCardContent({ entry }: { entry: BoardItem }) {
-  const w = Math.max(145, entry.w);
-  const h = Math.max(36, entry.h);
-  const sag =
-    entry.string_curve === 'straight'
-      ? 0
-      : Math.min(44, Math.max(16, h - 26));
-  const startX = 16;
-  const endX = w - 16;
-  const baseY = 18;
-  const ctrlY = baseY + sag * 2;
-  const d =
-    sag === 0
-      ? `M ${startX} ${baseY} L ${endX} ${baseY}`
-      : `M ${startX} ${baseY} Q ${w / 2} ${ctrlY} ${endX} ${baseY}`;
-  const shadowD =
-    sag === 0
-      ? `M ${startX} ${baseY + 5} L ${endX} ${baseY + 5}`
-      : `M ${startX} ${baseY + 5} Q ${w / 2} ${ctrlY + 5} ${endX} ${baseY + 5}`;
-  const style = entry.string_style ?? 'rope';
-  const ribbonColor = entry.attColor || '#e88ec6';
-  const itemCount = Math.max(6, Math.min(14, Math.floor(w / 46)));
-  const flagPalette = ['#f6c964', '#e88ec6', '#69dfe1', '#d6eee0'];
-
-  const renderEndAnchor = (cx: number) => {
-    if (style === 'ribbon') {
-      return (
-        <g transform={`translate(${cx}, ${baseY})`}>
-          <path
-            d="M0 0 C-10 -8 -14 2 -4 4 C-12 8 -6 14 0 5 C6 14 12 8 4 4 C14 2 10 -8 0 0 Z"
-            fill={ribbonColor}
-            stroke="#2d2540"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          <circle
-            cx="0"
-            cy="1"
-            r="3"
-            fill={ribbonColor}
-            stroke="#2d2540"
-            strokeWidth="1.4"
-          />
-        </g>
-      );
-    }
-    return (
-      <g transform={`translate(${cx}, ${baseY})`}>
-        <circle cx="1.5" cy="2" r="6" fill="#2d254025" />
-        <circle
-          cx="0"
-          cy="0"
-          r="6"
-          fill="#d9a46b"
-          stroke="#2d2540"
-          strokeWidth="1.5"
-        />
-        <circle cx="-1.5" cy="-1.5" r="2" fill="#fff5e0" opacity="0.7" />
-      </g>
-    );
-  };
-
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      className="h-full w-full overflow-visible"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id={`led-glow-${entry.id}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff7a8" stopOpacity="0.95" />
-          <stop offset="55%" stopColor="#f6c964" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#f6c964" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <path
-        d={shadowD}
-        fill="none"
-        stroke="#2d25401c"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-
-      {style === 'rope' && (
-        <>
-          <path
-            d={d}
-            fill="none"
-            stroke="#3f2f42"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-          />
-          <path
-            d={d}
-            fill="none"
-            stroke="#b8844c"
-            strokeWidth="5.2"
-            strokeLinecap="round"
-          />
-          <path
-            d={d}
-            fill="none"
-            stroke="#e8c796"
-            strokeWidth="2.8"
-            strokeDasharray="5 5"
-            strokeLinecap="round"
-          />
-          <path
-            d={d}
-            fill="none"
-            stroke="#8a5d2e"
-            strokeWidth="1.4"
-            strokeDasharray="2 8"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {style === 'ribbon' && (
-        <>
-          <path
-            d={d}
-            fill="none"
-            stroke="#2d2540"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-          <path
-            d={d}
-            fill="none"
-            stroke={ribbonColor}
-            strokeWidth="7.2"
-            strokeLinecap="round"
-          />
-          <path
-            d={d}
-            fill="none"
-            stroke="#ffffff99"
-            strokeWidth="1.6"
-            strokeDasharray="10 6"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {style === 'led' && (
-        <>
-          <path
-            d={d}
-            fill="none"
-            stroke="#2d2540"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-          {Array.from({ length: itemCount }, (_, idx) => {
-            const t = (idx + 0.5) / itemCount;
-            const { x: bx, y: by } = pointOnCurve(
-              t,
-              startX,
-              endX,
-              w,
-              baseY,
-              ctrlY,
-            );
-            return (
-              <g key={idx}>
-                <circle
-                  cx={bx}
-                  cy={by + 11}
-                  r="13"
-                  fill={`url(#led-glow-${entry.id})`}
-                />
-                <rect
-                  x={bx - 2.5}
-                  y={by + 1}
-                  width="5"
-                  height="4.5"
-                  rx="1"
-                  fill="#5d566e"
-                  stroke="#2d2540"
-                  strokeWidth="1"
-                />
-                <ellipse
-                  cx={bx}
-                  cy={by + 10}
-                  rx="4.2"
-                  ry="5.2"
-                  fill="#fff9c4"
-                  stroke="#2d2540"
-                  strokeWidth="1.2"
-                />
-                <circle cx={bx - 1.2} cy={by + 8.5} r="1.2" fill="#ffffff" />
-              </g>
-            );
-          })}
-        </>
-      )}
-
-      {style === 'bunting' && (
-        <>
-          <path
-            d={d}
-            fill="none"
-            stroke="#2d2540"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          {Array.from({ length: itemCount }, (_, idx) => {
-            const t = (idx + 0.5) / itemCount;
-            const { x: fx, y: fy, angle } = pointOnCurve(
-              t,
-              startX,
-              endX,
-              w,
-              baseY,
-              ctrlY,
-            );
-            const flagColor = flagPalette[idx % flagPalette.length];
-            return (
-              <g
-                key={idx}
-                transform={`translate(${fx}, ${fy}) rotate(${angle})`}
-              >
-                <polygon
-                  points="-10,1 10,1 0,20"
-                  fill={flagColor}
-                  stroke="#2d2540"
-                  strokeWidth="1.4"
-                  strokeLinejoin="round"
-                />
-              </g>
-            );
-          })}
-        </>
-      )}
-
-      {style === 'vine' && (
-        <>
-          <path
-            d={d}
-            fill="none"
-            stroke="#3f6e58"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          {Array.from({ length: itemCount }, (_, idx) => {
-            const t = (idx + 0.5) / itemCount;
-            const { x: lx, y: ly, angle } = pointOnCurve(
-              t,
-              startX,
-              endX,
-              w,
-              baseY,
-              ctrlY,
-            );
-            const flip = idx % 2 === 0 ? 1 : -1;
-            const leafFill = idx % 2 === 0 ? '#76bdab' : '#9ad8c6';
-            return (
-              <g
-                key={idx}
-                transform={`translate(${lx}, ${ly}) rotate(${angle + flip * 32})`}
-              >
-                <path
-                  d={`M0 0 C6 ${flip * 2} 11 ${flip * 10} 0 ${flip * 15} C-7 ${flip * 10} -5 ${flip * 3} 0 0 Z`}
-                  fill={leafFill}
-                  stroke="#2d2540"
-                  strokeWidth="1.2"
-                />
-              </g>
-            );
-          })}
-        </>
-      )}
-
-      {style === 'hearts' && (
-        <>
-          <path
-            d={d}
-            fill="none"
-            stroke="#c9468f"
-            strokeWidth="2.4"
-            strokeDasharray="4 3"
-            strokeLinecap="round"
-          />
-          {Array.from({ length: itemCount }, (_, idx) => {
-            const t = (idx + 0.5) / itemCount;
-            const { x: hx, y: hy } = pointOnCurve(
-              t,
-              startX,
-              endX,
-              w,
-              baseY,
-              ctrlY,
-            );
-            const heartFill = idx % 2 === 0 ? '#e88ec6' : '#fbd3e8';
-            return (
-              <g key={idx} transform={`translate(${hx}, ${hy + 1})`}>
-                <line
-                  x1="0"
-                  y1="-1"
-                  x2="0"
-                  y2="4"
-                  stroke="#2d2540"
-                  strokeWidth="1.2"
-                />
-                <path
-                  d="M0 15 C-7 10 -8 4 -4 3 C-2 2.5 0 4 0 5.5 C0 4 2 2.5 4 3 C8 4 7 10 0 15 Z"
-                  fill={heartFill}
-                  stroke="#2d2540"
-                  strokeWidth="1.2"
-                  strokeLinejoin="round"
-                />
-              </g>
-            );
-          })}
-        </>
-      )}
-
-      {renderEndAnchor(startX)}
-      {renderEndAnchor(endX)}
-    </svg>
-  );
-}
-
-type DrawTool =
-  | 'select'
-  | 'pen'
-  | 'highlighter'
-  | 'arrow'
-  | 'rect'
-  | 'circle'
-  | 'eraser';
-
-function pointsToSvgPath(pts: { x: number; y: number }[]): string {
-  if (pts.length === 0) return '';
-  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y} L ${pts[0].x + 0.1} ${pts[0].y}`;
-  let d = `M ${pts[0].x} ${pts[0].y}`;
-  for (let i = 1; i < pts.length; i += 1) {
-    d += ` L ${pts[i].x} ${pts[i].y}`;
-  }
-  return d;
-}
-
-function hitTestStroke(
-  stroke: BoardStroke,
-  pt: { x: number; y: number },
-): boolean {
-  const threshold = Math.max(14, stroke.width / 2 + 8);
-  const pts = stroke.points;
-  if (pts.length === 0) return false;
-  if (stroke.tool === 'rect' || stroke.tool === 'circle') {
-    const p0 = pts[0];
-    const p1 = pts[pts.length - 1];
-    const minX = Math.min(p0.x, p1.x);
-    const maxX = Math.max(p0.x, p1.x);
-    const minY = Math.min(p0.y, p1.y);
-    const maxY = Math.max(p0.y, p1.y);
-    return (
-      pt.x >= minX - threshold &&
-      pt.x <= maxX + threshold &&
-      pt.y >= minY - threshold &&
-      pt.y <= maxY + threshold
-    );
-  }
-  if (stroke.tool === 'arrow') {
-    const p0 = pts[0];
-    const p1 = pts[pts.length - 1];
-    const dx = p1.x - p0.x;
-    const dy = p1.y - p0.y;
-    const lenSq = dx * dx + dy * dy;
-    if (lenSq === 0) return Math.hypot(pt.x - p0.x, pt.y - p0.y) <= threshold;
-    const t = clamp(
-      ((pt.x - p0.x) * dx + (pt.y - p0.y) * dy) / lenSq,
-      0,
-      1,
-    );
-    const projX = p0.x + t * dx;
-    const projY = p0.y + t * dy;
-    return Math.hypot(pt.x - projX, pt.y - projY) <= threshold;
-  }
-  return pts.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) <= threshold);
-}
-
-function renderStrokeElement(stroke: BoardStroke) {
-  const pts = stroke.points;
-  if (pts.length === 0) return null;
-  const p0 = pts[0];
-  const p1 = pts[pts.length - 1];
-
-  if (stroke.tool === 'pen' || stroke.tool === 'highlighter') {
-    const isHi = stroke.tool === 'highlighter';
-    return (
-      <path
-        key={stroke.id}
-        d={pointsToSvgPath(pts)}
-        fill="none"
-        stroke={stroke.color}
-        strokeWidth={stroke.width}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={isHi ? 0.42 : 1}
-        style={isHi ? { mixBlendMode: 'multiply' } : undefined}
-      />
-    );
-  }
-
-  if (stroke.tool === 'arrow') {
-    const angle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
-    const headLen = Math.max(12, stroke.width * 3.2);
-    const ax1 = p1.x - headLen * Math.cos(angle - Math.PI / 6);
-    const ay1 = p1.y - headLen * Math.sin(angle - Math.PI / 6);
-    const ax2 = p1.x - headLen * Math.cos(angle + Math.PI / 6);
-    const ay2 = p1.y - headLen * Math.sin(angle + Math.PI / 6);
-    return (
-      <g
-        key={stroke.id}
-        stroke={stroke.color}
-        strokeWidth={stroke.width}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      >
-        <line x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y} />
-        <path d={`M ${ax1} ${ay1} L ${p1.x} ${p1.y} L ${ax2} ${ay2}`} />
-      </g>
-    );
-  }
-
-  if (stroke.tool === 'rect') {
-    return (
-      <rect
-        key={stroke.id}
-        x={Math.min(p0.x, p1.x)}
-        y={Math.min(p0.y, p1.y)}
-        width={Math.max(2, Math.abs(p1.x - p0.x))}
-        height={Math.max(2, Math.abs(p1.y - p0.y))}
-        rx="8"
-        fill="none"
-        stroke={stroke.color}
-        strokeWidth={stroke.width}
-      />
-    );
-  }
-
-  return (
-    <ellipse
-      key={stroke.id}
-      cx={(p0.x + p1.x) / 2}
-      cy={(p0.y + p1.y) / 2}
-      rx={Math.max(2, Math.abs(p1.x - p0.x) / 2)}
-      ry={Math.max(2, Math.abs(p1.y - p0.y) / 2)}
-      fill="none"
-      stroke={stroke.color}
-      strokeWidth={stroke.width}
-    />
-  );
-}
-
-function SmartCardContent({
-  entry,
-  context,
-}: {
-  entry: BoardItem;
-  context?: PinboardContext;
-}) {
-  if (entry.type === 'reminder') {
-    const repeatLabel =
-      entry.repeat_rule && entry.repeat_rule !== 'none'
-        ? repeatRules[entry.repeat_rule]
-        : null;
-    return (
-      <>
-        <div className="smart-head">
-          <span className="inline-flex items-center gap-1">
-            <Pin className="size-3.5 shrink-0" aria-hidden="true" />
-            {entry.title || 'Nhắc việc'}
-          </span>
-          {repeatLabel && <span className="smart-pill">{repeatLabel}</span>}
-        </div>
-        <div className="note-text">
-          {entry.text || 'Nhập nội dung cần nhắc nhở…'}
-        </div>
-        <div className="smart-pill">
-          <Clock className="size-3 shrink-0" aria-hidden="true" />
-          {formatRemindDisplay(entry.remind_at)}
-        </div>
-      </>
-    );
-  }
-
-  if (entry.type === 'student_note') {
-    const student = context?.students.find((s) => s.id === entry.student_id);
-    return (
-      <>
-        <div className="smart-head">
-          <span className="inline-flex items-center gap-1">
-            <UserRound className="size-3.5 shrink-0" aria-hidden="true" />
-            Ghi chú học sinh
-          </span>
-        </div>
-        <div className="note-text">
-          {entry.text || 'Ghi chú nhanh về tình hình học tập…'}
-        </div>
-        <Link
-          href={student ? `/students/${student.id}` : '/students'}
-          className="smart-pill hover:bg-primary/40"
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <span>{student ? student.full_name : 'Chọn học sinh'}</span>
-          <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
-        </Link>
-      </>
-    );
-  }
-
-  if (entry.type === 'session_pin') {
-    const nowMs = new Date().getTime();
-    const upcoming = context?.sessions.find(
-      (s) => new Date(s.start_at).getTime() >= nowMs,
-    );
-    const lesson =
-      (entry.lesson_id
-        ? context?.sessions.find((s) => s.id === entry.lesson_id)
-        : undefined) ??
-      upcoming ??
-      context?.sessions[0];
-    const start = lesson ? new Date(lesson.start_at) : null;
-    return (
-      <>
-        <div className="smart-head">
-          <span className="inline-flex items-center gap-1">
-            <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
-            Lịch học tiếp theo
-          </span>
-          {lesson && (
-            <span className="smart-pill">
-              {SESSION_STATUS_LABELS[lesson.status] ?? lesson.status}
-            </span>
-          )}
-        </div>
-        {lesson && start ? (
-          <>
-            <div className="smart-big">
-              {start.toLocaleTimeString('vi-VN', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </div>
-            <div className="text-xs font-bold text-foreground">
-              {lesson.student_name} ·{' '}
-              {start.toLocaleDateString('vi-VN', {
-                day: '2-digit',
-                month: '2-digit',
-              })}
-            </div>
-          </>
-        ) : (
-          <div className="note-text">Chưa có buổi học sắp tới</div>
-        )}
-        <Link
-          href="/sessions"
-          className="smart-link"
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <span>Tự cập nhật từ lịch dạy</span>
-          <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
-        </Link>
-      </>
-    );
-  }
-
-  if (entry.type === 'debt_pin') {
-    const selectedDebt = entry.student_id
-      ? context?.debts.find((d) => d.student_id === entry.student_id)
-      : context?.debts[0];
-    const selectedStudent = entry.student_id
-      ? context?.students.find((s) => s.id === entry.student_id)
-      : undefined;
-    const amount = selectedDebt?.remaining_amount ?? 0;
-    const label = selectedDebt
-      ? `Học sinh ${selectedDebt.student_name} còn nợ`
-      : selectedStudent
-        ? `${selectedStudent.full_name} đã hoàn thành học phí`
-        : 'Không có công nợ tồn đọng';
-    return (
-      <>
-        <div className="smart-head">
-          <span className="inline-flex items-center gap-1">
-            <Wallet className="size-3.5 shrink-0" aria-hidden="true" />
-            Học phí cần xử lý
-          </span>
-        </div>
-        <div className="smart-big">
-          {new Intl.NumberFormat('vi-VN').format(amount)}đ
-        </div>
-        <div className="text-xs font-semibold text-muted-foreground">
-          {label}
-        </div>
-        <Link
-          href="/payments"
-          className="smart-link"
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <span>Liên kết trang Công nợ</span>
-          <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
-        </Link>
-      </>
-    );
-  }
-
-  const task =
-    (entry.task_id
-      ? context?.tasks.find((t) => t.id === entry.task_id)
-      : undefined) ??
-    context?.tasks.find((t) => t.status !== 'DONE') ??
-    context?.tasks[0];
-  return (
-    <>
-      <div className="smart-head">
-        <span className="inline-flex items-center gap-1">
-          <ListTodo className="size-3.5 shrink-0" aria-hidden="true" />
-          Công việc cần làm
-        </span>
-        {task && (
-          <span className="smart-pill">
-            {TASK_STATUS_LABELS[task.status] ?? task.status}
-          </span>
-        )}
-      </div>
-      <div className="note-text font-bold">
-        {task ? task.title : 'Chưa có công việc nào'}
-      </div>
-      {task?.student_name && (
-        <div className="text-xs text-muted-foreground">
-          Học sinh: {task.student_name}
-        </div>
-      )}
-      <Link
-        href="/tasks"
-        className="smart-link"
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <span>Mở Sổ công việc</span>
-        <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
-      </Link>
-    </>
-  );
-}
 
 export function PinboardView() {
   const { data: user } = useProfile();
@@ -934,7 +215,7 @@ function Pinboard({
     usePinboardAutosave(snapshot);
   const [selected, setSelected] = useState<string | null>(null);
   const [panel, setPanel] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.8);
   const undo = useRef<Board[]>([]),
     redo = useRef<Board[]>([]);
   const [historyAvailability, setHistoryAvailability] = useState({
@@ -949,18 +230,63 @@ function Pinboard({
   }
   const viewport = useRef<HTMLDivElement>(null),
     photoInput = useRef<HTMLInputElement>(null),
+    audioInput = useRef<HTMLInputElement>(null),
+    audioRef = useRef<HTMLAudioElement>(null),
     importInput = useRef<HTMLInputElement>(null);
   const replaceId = useRef<string | null>(null);
+  const audioTargetId = useRef<string | null>(null);
   const [restore, setRestore] = useState<Board | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+  const [uploadingPhotoId, setUploadingPhotoId] = useState<string | null>(null);
+  const [playingMusicId, setPlayingMusicId] = useState<string | null>(null);
+  const [activeMusicId, setActiveMusicId] = useState<string | null>(null);
+  const [musicProgress, setMusicProgress] = useState(0);
+  const [musicTime, setMusicTime] = useState<{
+    current: number;
+    duration: number;
+  }>({ current: 0, duration: 0 });
   const [restoring, setRestoring] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [artMenuOpen, setArtMenuOpen] = useState(false);
+  const [botanicalMenuOpen, setBotanicalMenuOpen] = useState(false);
+  const [stampMenuOpen, setStampMenuOpen] = useState(false);
+  const [musicMenuOpen, setMusicMenuOpen] = useState(false);
   const [smartMenuOpen, setSmartMenuOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
   const [drawTool, setDrawTool] = useState<DrawTool>('select');
   const [drawColor, setDrawColor] = useState<string>(strokeColors[0]);
   const [draftStroke, setDraftStroke] = useState<BoardStroke | null>(null);
+  const [connectMode, setConnectMode] = useState(false);
+  const [connectFromId, setConnectFromId] = useState<string | null>(null);
+  const [selectedConnectionId, setSelectedConnectionId] = useState<
+    string | null
+  >(null);
+  const [openedEnvelope, setOpenedEnvelope] = useState<{
+    id: string;
+    edit: boolean;
+  } | null>(null);
+  const [tearingCalendar, setTearingCalendar] = useState<{
+    id: string;
+    prevDate: string;
+  } | null>(null);
+  const openedEnvelopeItem = openedEnvelope
+    ? board.items.find((i) => i.id === openedEnvelope.id)
+    : undefined;
+  const selectedConnection =
+    (board.connections ?? []).find((c) => c.id === selectedConnectionId) ??
+    null;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setConnectMode(false);
+        setConnectFromId(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const drawingRef = useRef<{
     pointer: number;
     stroke: BoardStroke | null;
@@ -1103,19 +429,50 @@ function Pinboard({
             : it,
         );
       }
+      if (
+        (current.type === 'photo' || current.type === 'envelope') &&
+        current.image_id &&
+        !entries.some((it) => it.image_id === current.image_id)
+      ) {
+        void pinboardService.deleteImage(current.image_id).catch(() => undefined);
+      }
+      if (current.type === 'music') {
+        if (
+          (playingMusicId === current.id || activeMusicId === current.id) &&
+          audioRef.current
+        ) {
+          audioRef.current.pause();
+          setPlayingMusicId(null);
+          setActiveMusicId(null);
+          setMusicProgress(0);
+          setMusicTime({ current: 0, duration: 0 });
+        }
+        if (
+          current.audio_id &&
+          !entries.some((it) => it.audio_id === current.audio_id)
+        ) {
+          void pinboardService.deleteImage(current.audio_id).catch(() => undefined);
+        }
+      }
       setSelected(null);
-      toast.success('Đã xóa. Có thể hoàn tác.');
+      toast.success('Đã xóa.');
     }
-    update({ ...boardRef.current, items: entries });
+    const nextConnections =
+      a === 'delete'
+        ? (boardRef.current.connections ?? []).filter(
+            (c) => c.from_id !== current.id && c.to_id !== current.id,
+          )
+        : boardRef.current.connections;
+    update({
+      ...boardRef.current,
+      items: entries,
+      connections: nextConnections,
+    });
   }
   useEffect(() => {
-    const element = viewport.current;
-    if (!element) return;
-    setZoom(
-      window.matchMedia('(max-width: 600px)').matches
-        ? 0.78
-        : clamp(element.clientWidth / 1120, 0.25, 1),
-    );
+    if (window.matchMedia('(max-width: 600px)').matches) {
+      setZoom(0.78);
+    }
   }, []);
   async function photo(
     file: File,
@@ -1124,6 +481,7 @@ function Pinboard({
   ) {
     try {
       setUploading(true);
+      setUploadingPhotoId(target);
       const compressed = await loadPhoto(file);
       const blob = await (await fetch(compressed)).blob();
       const uploaded = await pinboardService.upload(
@@ -1132,14 +490,27 @@ function Pinboard({
       const image = uploaded.url,
         image_id = uploaded.id;
       if (target) {
-        if (!boardRef.current.items.some((i) => i.id === target)) return;
+        const currentTarget = boardRef.current.items.find((i) => i.id === target);
+        if (!currentTarget) {
+          void pinboardService.deleteImage(image_id).catch(() => undefined);
+          return;
+        }
+        const oldImageId = currentTarget.image_id;
         record();
+        const nextItems = boardRef.current.items.map((i) =>
+          i.id === target ? { ...i, image, image_id } : i,
+        );
         update({
           ...boardRef.current,
-          items: boardRef.current.items.map((i) =>
-            i.id === target ? { ...i, image, image_id } : i,
-          ),
+          items: nextItems,
         });
+        if (
+          oldImageId &&
+          oldImageId !== image_id &&
+          !nextItems.some((i) => i.image_id === oldImageId)
+        ) {
+          void pinboardService.deleteImage(oldImageId).catch(() => undefined);
+        }
       } else
         add('photo', {
           image,
@@ -1152,11 +523,130 @@ function Pinboard({
       toast.error(extractErrorMessage(error, 'Không thể tải ảnh.'));
     } finally {
       setUploading(false);
+      setUploadingPhotoId(null);
     }
   }
-  function pointerDown(e: PointerEvent<HTMLElement>, entry: BoardItem) {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('label,input'))
+  async function handleAudioPick(file: File, targetId: string) {
+    try {
+      setUploadingAudio(true);
+      const uploaded = await pinboardService.uploadAudio(file);
+      const currentTarget = boardRef.current.items.find((i) => i.id === targetId);
+      if (!currentTarget) {
+        void pinboardService.deleteImage(uploaded.id).catch(() => undefined);
+        return;
+      }
+      const oldAudioId = currentTarget.audio_id;
+      record();
+      const nextItems = boardRef.current.items.map((i) =>
+        i.id === targetId
+          ? {
+              ...i,
+              audio_url: uploaded.url,
+              audio_id: uploaded.id,
+              audio_name: uploaded.name,
+            }
+          : i,
+      );
+      update({ ...boardRef.current, items: nextItems });
+      if (
+        oldAudioId &&
+        oldAudioId !== uploaded.id &&
+        !nextItems.some((i) => i.audio_id === oldAudioId)
+      ) {
+        void pinboardService.deleteImage(oldAudioId).catch(() => undefined);
+      }
+      toast.success('Đã tải file nhạc lên.');
+    } catch (error) {
+      toast.error(extractErrorMessage(error, 'Không thể tải file nhạc.'));
+    } finally {
+      setUploadingAudio(false);
+    }
+  }
+  function toggleMusicPlayback(entry: BoardItem) {
+    if (!entry.audio_url) {
+      setSelected(entry.id);
+      setPanel(true);
+      toast.info('Hãy chọn file nhạc từ máy trong hộp editor bên phải.');
       return;
+    }
+    const audioEl = audioRef.current;
+    if (!audioEl) return;
+    if (playingMusicId === entry.id) {
+      audioEl.pause();
+      setPlayingMusicId(null);
+      return;
+    }
+    if (audioEl.src !== entry.audio_url) {
+      audioEl.src = entry.audio_url;
+      setMusicProgress(0);
+      setMusicTime({ current: 0, duration: 0 });
+    }
+    setActiveMusicId(entry.id);
+    void audioEl
+      .play()
+      .then(() => {
+        setPlayingMusicId(entry.id);
+      })
+      .catch(() => {
+        toast.error('Không thể phát file âm thanh này.');
+      });
+  }
+  function seekMusic(id: string, ratio: number) {
+    const audioEl = audioRef.current;
+    if (
+      !audioEl ||
+      activeMusicId !== id ||
+      !Number.isFinite(audioEl.duration) ||
+      audioEl.duration <= 0
+    ) {
+      return;
+    }
+    const clamped = Math.min(1, Math.max(0, ratio));
+    const nextTime = clamped * audioEl.duration;
+    audioEl.currentTime = nextTime;
+    setMusicProgress(clamped * 100);
+    setMusicTime({ current: nextTime, duration: audioEl.duration });
+  }
+  function pointerDown(e: PointerEvent<HTMLElement>, entry: BoardItem) {
+    if (connectMode && e.button === 0) {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!connectFromId) {
+        setConnectFromId(entry.id);
+        setSelected(entry.id);
+        setSelectedConnectionId(null);
+      } else if (connectFromId === entry.id) {
+        setConnectFromId(null);
+      } else {
+        record();
+        const newConn: BoardConnection = {
+          id: crypto.randomUUID(),
+          from_id: connectFromId,
+          to_id: entry.id,
+          style: 'classic_red',
+          color: '#d62839',
+          width: 3,
+          curve: 36,
+          label: '',
+        };
+        update({
+          ...boardRef.current,
+          connections: [...(boardRef.current.connections ?? []), newConn],
+        });
+        setConnectFromId(null);
+        setSelected(null);
+        setPanel(false);
+        setSelectedConnectionId(newConn.id);
+        toast.success('Đã nối dây liên kết.');
+      }
+      return;
+    }
+    if (
+      e.button !== 0 ||
+      (e.target as HTMLElement).closest('label,input,.photo-placeholder')
+    )
+      return;
+    setSelectedConnectionId(null);
     setSelected(entry.id);
     e.currentTarget.focus();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -1296,7 +786,32 @@ function Pinboard({
         }
       }
     }
-    if (!d.started && window.matchMedia('(max-width:1000px)').matches) {
+    if (!d.started && !d.resize && d.item.type === 'calendar' && !connectMode) {
+      const currentYmd =
+        d.item.event_date || new Date().toISOString().slice(0, 10);
+      const [yy, mm, dd] = currentYmd.split('-').map(Number);
+      const nextYmd = new Date(
+        Date.UTC(yy, (mm || 1) - 1, (dd || 1) + 1),
+      )
+        .toISOString()
+        .slice(0, 10);
+      setTearingCalendar({ id: d.item.id, prevDate: currentYmd });
+      window.setTimeout(() => {
+        setTearingCalendar((curState) =>
+          curState?.id === d.item.id ? null : curState,
+        );
+      }, 430);
+      record();
+      update({
+        ...boardRef.current,
+        items: boardRef.current.items.map((it) =>
+          it.id === d.item.id ? { ...it, event_date: nextYmd } : it,
+        ),
+      });
+    } else if (!d.started && !d.resize && d.item.type === 'music' && !connectMode) {
+      const latest = boardRef.current.items.find((it) => it.id === d.item.id);
+      if (latest) toggleMusicPlayback(latest);
+    } else if (!d.started && window.matchMedia('(max-width:1000px)').matches) {
       setPanel(true);
     }
     drag.current = null;
@@ -1603,14 +1118,47 @@ function Pinboard({
             Dây treo
           </button>
           <button
+            type="button"
+            className={`btn ${connectMode ? 'active' : ''}`}
+            onClick={() => {
+              setConnectMode((v) => !v);
+              setConnectFromId(null);
+              setDrawTool('select');
+              setDrawOpen(false);
+            }}
+          >
+            <Link2 />
+            Nối dây
+          </button>
+          <button
             className="btn"
             onClick={() => {
-              replaceId.current = null;
-              photoInput.current?.click();
+              add('photo', {
+                image: '',
+                image_id: null,
+                caption: 'Khoảnh khắc của mình',
+                attachment: 'bow',
+              });
             }}
           >
             <ImagePlus />
             Ảnh Polaroid
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => add('envelope')}
+          >
+            <Mail />
+            Phong bì
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => add('calendar')}
+          >
+            <Calendar />
+            Lịch xé
           </button>
           <div className="relative">
             <button
@@ -1619,6 +1167,7 @@ function Pinboard({
               aria-expanded={artMenuOpen}
               onClick={() => {
                 setArtMenuOpen((v) => !v);
+                setBotanicalMenuOpen(false);
                 setSmartMenuOpen(false);
               }}
             >
@@ -1643,6 +1192,180 @@ function Pinboard({
                         }}
                       >
                         <StateArt kind={kind} className="h-12 w-full" />
+                        <span>{label}</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={botanicalMenuOpen}
+              onClick={() => {
+                setBotanicalMenuOpen((v) => !v);
+                setArtMenuOpen(false);
+                setStampMenuOpen(false);
+                setSmartMenuOpen(false);
+              }}
+            >
+              <Flower2 />
+              Hoa khô
+            </button>
+            {botanicalMenuOpen && (
+              <div className="absolute top-full left-0 z-40 mt-2 max-h-80 w-72 overflow-y-auto rounded-lg border-2 border-border bg-card p-2.5 shadow-paper-ink">
+                <p className="mb-2 text-xs font-extrabold">
+                  Chọn hoa ép & lá cây (20 loại)
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(Object.entries(botanicals) as [BotanicalId, string][]).map(
+                    ([kind, label]) => (
+                      <button
+                        type="button"
+                        key={kind}
+                        className="flex flex-col items-center gap-1 rounded-md border border-[#ded4e4] bg-white p-1.5 text-[11px] font-bold hover:border-border hover:bg-pink/20"
+                        onClick={() => {
+                          add('botanical', { botanical_kind: kind });
+                          setBotanicalMenuOpen(false);
+                        }}
+                      >
+                        <BotanicalSvg kind={kind} className="h-12 w-full" />
+                        <span>{label}</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={musicMenuOpen}
+              onClick={() => {
+                setMusicMenuOpen((v) => !v);
+                setStampMenuOpen(false);
+                setArtMenuOpen(false);
+                setBotanicalMenuOpen(false);
+                setSmartMenuOpen(false);
+              }}
+            >
+              <Music />
+              Phát nhạc
+            </button>
+            {musicMenuOpen && (
+              <div className="absolute top-full left-0 z-40 mt-2 w-72 rounded-lg border-2 border-border bg-card p-2.5 shadow-paper-ink">
+                <p className="mb-2 text-xs font-extrabold">
+                  Chọn loại phát nhạc
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(Object.entries(musicStyles) as [MusicStyleId, string][]).map(
+                    ([styleId, label]) => (
+                      <button
+                        type="button"
+                        key={styleId}
+                        className="flex flex-col items-center gap-1 rounded-md border border-[#ded4e4] bg-white p-1.5 text-[11px] font-bold hover:border-border hover:bg-pink/20"
+                        onClick={() => {
+                          add('music', {
+                            music_style: styleId,
+                            color: styleId === 'radio' ? '#a5d6a7' : '#f3d1e4',
+                          });
+                          setMusicMenuOpen(false);
+                        }}
+                      >
+                        <MusicDeviceSvg
+                          styleId={styleId}
+                          color={styleId === 'radio' ? '#a5d6a7' : '#f3d1e4'}
+                          className="h-12 w-full"
+                        />
+                        <span>{label}</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={stampMenuOpen}
+              onClick={() => {
+                setStampMenuOpen((v) => !v);
+                setMusicMenuOpen(false);
+                setArtMenuOpen(false);
+                setBotanicalMenuOpen(false);
+                setSmartMenuOpen(false);
+              }}
+            >
+              <Stamp />
+              Tem thư
+            </button>
+            {stampMenuOpen && (
+              <div className="absolute top-full left-0 z-40 mt-2 max-h-80 w-80 overflow-y-auto rounded-lg border-2 border-border bg-card p-2.5 shadow-paper-ink">
+                <p className="mb-2 text-xs font-extrabold">
+                  Chọn tem bưu điện (30 loại)
+                </p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(Object.entries(stamps) as [StampId, string][]).map(
+                    ([kind, label]) => (
+                      <button
+                        type="button"
+                        key={kind}
+                        className="flex flex-col items-center gap-1 rounded-md border border-[#ded4e4] bg-white p-1.5 text-[10px] font-bold hover:border-border hover:bg-primary/25"
+                        onClick={() => {
+                          add('stamp', { stamp_kind: kind });
+                          setStampMenuOpen(false);
+                        }}
+                      >
+                        <StampSvg kind={kind} className="h-12 w-full" />
+                        <span className="line-clamp-1">{label}</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={botanicalMenuOpen}
+              onClick={() => {
+                setBotanicalMenuOpen((v) => !v);
+                setMusicMenuOpen(false);
+                setStampMenuOpen(false);
+                setArtMenuOpen(false);
+                setSmartMenuOpen(false);
+              }}
+            >
+              <Flower2 />
+              Hoa khô
+            </button>
+            {botanicalMenuOpen && (
+              <div className="absolute top-full left-0 z-40 mt-2 max-h-80 w-72 overflow-y-auto rounded-lg border-2 border-border bg-card p-2.5 shadow-paper-ink">
+                <p className="mb-2 text-xs font-extrabold">
+                  Chọn hoa ép & lá cây (20 loại)
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(Object.entries(botanicals) as [BotanicalId, string][]).map(
+                    ([kind, label]) => (
+                      <button
+                        type="button"
+                        key={kind}
+                        className="flex flex-col items-center gap-1 rounded-md border border-[#ded4e4] bg-white p-1.5 text-[11px] font-bold hover:border-border hover:bg-pink/20"
+                        onClick={() => {
+                          add('botanical', { botanical_kind: kind });
+                          setBotanicalMenuOpen(false);
+                        }}
+                      >
+                        <BotanicalSvg kind={kind} className="h-12 w-full" />
                         <span>{label}</span>
                       </button>
                     ),
@@ -1733,7 +1456,7 @@ function Pinboard({
           <span className="spacer" />
           <SelectDropdown
             value={board.bg}
-            className="w-[160px]"
+            className="w-[210px]"
             onChange={(val) => {
               record();
               update({
@@ -1858,7 +1581,7 @@ function Pinboard({
             )}
           </div>
         )}
-        <div className={`workspace ${panel ? '' : 'hide-panel'}`}>
+        <div className={`workspace ${panel || selectedConnection ? '' : 'hide-panel'}`}>
           <div
             ref={viewport}
             className="viewport"
@@ -1900,14 +1623,46 @@ function Pinboard({
                   transform: `scale(${zoom})`,
                 }}
                 onPointerDown={(e) => {
-                  if (!(e.target as HTMLElement).closest('.item'))
+                  if (!(e.target as HTMLElement).closest('.item')) {
                     setSelected(null);
+                    setSelectedConnectionId(null);
+                    if (connectMode) {
+                      if (connectFromId) {
+                        setConnectFromId(null);
+                      } else {
+                        setConnectMode(false);
+                      }
+                    }
+                  }
                 }}
               >
                 <div className="board-caption">
                   {snapshot.title || 'Góc của mình'}
                 </div>
-                <div className="board-hint">Kéo thả để sắp xếp ✧</div>
+                <div className="board-hint">
+                  {connectMode ? (
+                    <span className="inline-flex items-center gap-2">
+                      <span>
+                        {connectFromId
+                          ? 'Bấm vào ghi chú/ảnh thứ hai để nối'
+                          : 'Bấm vào ghi chú/ảnh thứ nhất'}
+                      </span>
+                      <button
+                        type="button"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => {
+                          setConnectMode(false);
+                          setConnectFromId(null);
+                        }}
+                        className="pointer-events-auto rounded border border-border bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#b81d38] hover:bg-[#ffe5ea]"
+                      >
+                        Hủy nối dây
+                      </button>
+                    </span>
+                  ) : (
+                    'Kéo thả để sắp xếp ✧'
+                  )}
+                </div>
                 {board.items.map((entry) => (
                   <article
                     key={entry.id}
@@ -1919,7 +1674,11 @@ function Pinboard({
                         : entry.title || 'Giấy ghi chú'
                     }
                     data-item-id={entry.id}
-                    className={`item ${entry.type} ${selected === entry.id ? 'selected' : ''}`}
+                    className={`item ${entry.type} ${selected === entry.id ? 'selected' : ''} ${
+                      connectFromId === entry.id
+                        ? 'ring-4 ring-[#d62839] ring-offset-2'
+                        : ''
+                    }`}
                     style={
                       {
                         left: entry.x,
@@ -1939,7 +1698,12 @@ function Pinboard({
                     onLostPointerCapture={finishPointer}
                     onDoubleClick={() => {
                       setSelected(entry.id);
-                      setPanel(true);
+                      if (entry.type === 'envelope') {
+                        patch({ letter_sealed: false });
+                        setOpenedEnvelope({ id: entry.id, edit: false });
+                      } else {
+                        setPanel(true);
+                      }
                     }}
                     onKeyDown={(e) => {
                       if ((e.target as HTMLElement).closest('input,button'))
@@ -1989,147 +1753,94 @@ function Pinboard({
                           : undefined
                       }
                     >
-                      {entry.type === 'reminder' ||
-                      entry.type === 'student_note' ||
-                      entry.type === 'session_pin' ||
-                      entry.type === 'debt_pin' ||
-                      entry.type === 'task_pin' ? (
-                        <SmartCardContent entry={entry} context={context} />
-                      ) : entry.type === 'string' ? (
-                        <StringCardContent entry={entry} />
-                      ) : entry.type === 'event' ? (
-                        <EventCardContent entry={entry} />
-                      ) : entry.type === 'goal' ? (
-                        <GoalCardContent entry={entry} onAdjust={adjustGoal} />
-                      ) : entry.type === 'quote' ? (
-                        <>
-                          <div className="quote-mark">“</div>
-                          <div
-                            className={`quote-text ${entry.font === 'hand' ? 'hand' : ''}`}
-                          >
-                            {entry.text || 'Viết câu nói truyền cảm hứng…'}
-                          </div>
-                          {entry.date && (
-                            <div className="quote-author">♡ {entry.date}</div>
-                          )}
-                        </>
-                      ) : entry.type === 'habit' ? (
-                        <>
-                          <div className="habit-title">
-                            {entry.title || 'HABIT TRACKER'}
-                          </div>
-                          <div
-                            className="habit-days"
-                            onPointerDown={(e) => e.stopPropagation()}
-                          >
-                            {HABIT_DAYS.map((dayLabel, dayIdx) => {
-                              const checked = Boolean(
-                                entry.habit_days?.[dayIdx],
+                      <PinboardItemContent
+                        entry={entry}
+                        context={context}
+                        uploadingPhotoId={uploadingPhotoId}
+                        playingMusicId={playingMusicId}
+                        activeMusicId={activeMusicId}
+                        musicProgress={musicProgress}
+                        musicTime={musicTime}
+                        tearingPrevDate={
+                          tearingCalendar?.id === entry.id
+                            ? tearingCalendar.prevDate
+                            : null
+                        }
+                        onAdjustGoal={adjustGoal}
+                        onToggleHabitDay={toggleHabitDay}
+                        onToggleCheck={(id, checkIdx) => {
+                          record();
+                          update({
+                            ...boardRef.current,
+                            items: boardRef.current.items.map((i) =>
+                              i.id === id
+                                ? {
+                                    ...i,
+                                    checks: i.checks.map((check, k) =>
+                                      k === checkIdx
+                                        ? { ...check, done: !check.done }
+                                        : check,
+                                    ),
+                                  }
+                                : i,
+                            ),
+                          });
+                        }}
+                        onStepCalendarDay={(id, delta) => {
+                          const targetCal = boardRef.current.items.find(
+                            (it) => it.id === id,
+                          );
+                          if (!targetCal) return;
+                          const curYmd =
+                            targetCal.event_date ||
+                            new Date().toISOString().slice(0, 10);
+                          if (delta > 0) {
+                            setTearingCalendar({ id, prevDate: curYmd });
+                            window.setTimeout(() => {
+                              setTearingCalendar((curState) =>
+                                curState?.id === id ? null : curState,
                               );
-                              return (
-                                <div key={dayLabel} className="habit-day">
-                                  <span>{dayLabel}</span>
-                                  <button
-                                    type="button"
-                                    aria-pressed={checked}
-                                    aria-label={`${dayLabel} ${checked ? 'đã xong' : 'chưa xong'}`}
-                                    className={`habit-box ${checked ? 'checked' : ''}`}
-                                    onClick={() =>
-                                      toggleHabitDay(entry.id, dayIdx)
-                                    }
-                                  >
-                                    {checked ? '✓' : ''}
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </div>
-                          <div className="habit-label">
-                            {entry.text || 'Thói quen mỗi ngày'}
-                          </div>
-                        </>
-                      ) : entry.type === 'art' ? (
-                        <>
-                          <StateArt
-                            kind={entry.art ?? 'empty'}
-                            className="min-h-0 w-full flex-1"
-                          />
-                          {entry.caption && (
-                            <div className="art-caption">{entry.caption}</div>
-                          )}
-                        </>
-                      ) : entry.type === 'photo' ? (
-                        <>
-                          <img
-                            className="photo-image"
-                            src={entry.image}
-                            alt={entry.caption || 'Ảnh Polaroid'}
-                            draggable={false}
-                          />
-                          <div className="photo-caption">{entry.caption}</div>
-                        </>
-                      ) : (
-                        <>
-                          <h3 className="note-title">
-                            {entry.title || 'Giấy ghi chú'}
-                          </h3>
-                          <div
-                            className={`note-text ${entry.font === 'hand' ? 'hand' : ''}`}
-                          >
-                            {entry.type === 'list'
-                              ? entry.checks.map((c, j) => (
-                                  <label
-                                    key={j}
-                                    className={`checkline ${c.done ? 'done' : ''}`}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={c.done}
-                                      onChange={() => {
-                                        record();
-                                        update({
-                                          ...boardRef.current,
-                                          items: boardRef.current.items.map(
-                                            (i) =>
-                                              i.id === entry.id
-                                                ? {
-                                                    ...i,
-                                                    checks: i.checks.map(
-                                                      (check, k) =>
-                                                        k === j
-                                                          ? {
-                                                              ...check,
-                                                              done: !check.done,
-                                                            }
-                                                          : check,
-                                                    ),
-                                                  }
-                                                : i,
-                                          ),
-                                        });
-                                      }}
-                                    />
-                                    <span>{c.text}</span>
-                                  </label>
-                                ))
-                              : entry.text || 'Viết một điều bạn muốn nhớ…'}
-                          </div>
-                          {entry.type === 'list' && entry.checks.length > 0 && (
-                            <div className="list-summary">
-                              {entry.checks.filter((c) => c.done).length}/
-                              {entry.checks.length} hoàn thành
-                            </div>
-                          )}
-                          {entry.date && (
-                            <div className="note-date">{entry.date}</div>
-                          )}
-                        </>
-                      )}
+                            }, 430);
+                          }
+                          record();
+                          update({
+                            ...boardRef.current,
+                            items: boardRef.current.items.map((it) =>
+                              it.id === id
+                                ? {
+                                    ...it,
+                                    event_date: shiftCalendarYmd(curYmd, delta),
+                                  }
+                                : it,
+                            ),
+                          });
+                        }}
+                        onOpenEnvelope={(id) => {
+                          setSelected(id);
+                          update({
+                            ...boardRef.current,
+                            items: boardRef.current.items.map((it) =>
+                              it.id === id
+                                ? { ...it, letter_sealed: false }
+                                : it,
+                            ),
+                          });
+                          setOpenedEnvelope({ id, edit: false });
+                        }}
+                        onSeekMusic={seekMusic}
+                        onPickPhoto={(id) => {
+                          setSelected(id);
+                          replaceId.current = id;
+                          photoInput.current?.click();
+                        }}
+                      />
                     </div>
-                    <Decoration
-                      type={entry.attachment}
-                      color={entry.attColor}
-                    />
+                    {entry.type !== 'botanical' && (
+                      <Decoration
+                        type={entry.attachment}
+                        color={entry.attColor}
+                      />
+                    )}
                     <button
                       type="button"
                       className="resize"
@@ -2137,6 +1848,31 @@ function Pinboard({
                     />
                   </article>
                 ))}
+                <PinboardConnectionsLayer
+                  width={boardWidth}
+                  height={boardHeight}
+                  items={board.items}
+                  connections={board.connections ?? []}
+                  selectedId={selectedConnectionId}
+                  onSelect={(id) => {
+                    setSelected(null);
+                    setPanel(false);
+                    setSelectedConnectionId(id);
+                  }}
+                  onDelete={(id) => {
+                    record();
+                    update({
+                      ...boardRef.current,
+                      connections: (boardRef.current.connections ?? []).filter(
+                        (c) => c.id !== id,
+                      ),
+                    });
+                    if (selectedConnectionId === id) {
+                      setSelectedConnectionId(null);
+                    }
+                    toast.success('Đã xóa dây liên kết.');
+                  }}
+                />
                 <svg
                   viewBox={`0 0 ${boardWidth} ${boardHeight}`}
                   className={`board-draw-layer ${drawTool !== 'select' ? 'active' : ''} ${drawTool === 'eraser' ? 'eraser' : ''}`}
@@ -2166,19 +1902,82 @@ function Pinboard({
               </div>
             )}
           </div>
-          {panel && (
-            <PinboardEditor
-              item={item}
-              context={context}
-              patch={patch}
-              action={action}
-              beginEdit={record}
-              close={() => setPanel(false)}
-              replacePhoto={() => {
-                replaceId.current = selected;
-                photoInput.current?.click();
+          {selectedConnection ? (
+            <ConnectionInspector
+              connection={selectedConnection}
+              onChange={(patchConn) => {
+                update({
+                  ...boardRef.current,
+                  connections: (boardRef.current.connections ?? []).map((c) =>
+                    c.id === selectedConnection.id ? { ...c, ...patchConn } : c,
+                  ),
+                });
               }}
+              onDelete={() => {
+                record();
+                update({
+                  ...boardRef.current,
+                  connections: (boardRef.current.connections ?? []).filter(
+                    (c) => c.id !== selectedConnection.id,
+                  ),
+                });
+                setSelectedConnectionId(null);
+                toast.success('Đã xóa dây liên kết.');
+              }}
+              onClose={() => setSelectedConnectionId(null)}
             />
+          ) : (
+            panel && (
+              <PinboardEditor
+                item={item}
+                context={context}
+                patch={patch}
+                action={action}
+                beginEdit={record}
+                close={() => setPanel(false)}
+                replacePhoto={() => {
+                  replaceId.current = selected;
+                  photoInput.current?.click();
+                }}
+                openEnvelope={(edit) => {
+                  if (!item) return;
+                  if (!edit) {
+                    patch({ letter_sealed: false });
+                  }
+                  setOpenedEnvelope({ id: item.id, edit });
+                }}
+                uploadingAudio={uploadingAudio}
+                onPickAudio={() => {
+                  if (!selected) return;
+                  audioTargetId.current = selected;
+                  audioInput.current?.click();
+                }}
+                onRemoveAudio={() => {
+                  if (!item || item.type !== 'music') return;
+                  if (
+                    (playingMusicId === item.id || activeMusicId === item.id) &&
+                    audioRef.current
+                  ) {
+                    audioRef.current.pause();
+                    setPlayingMusicId(null);
+                    setActiveMusicId(null);
+                    setMusicProgress(0);
+                    setMusicTime({ current: 0, duration: 0 });
+                  }
+                  const oldId = item.audio_id;
+                  record();
+                  patch({ audio_url: '', audio_id: null, audio_name: '' });
+                  if (
+                    oldId &&
+                    !boardRef.current.items.some(
+                      (it) => it.id !== item.id && it.audio_id === oldId,
+                    )
+                  ) {
+                    void pinboardService.deleteImage(oldId).catch(() => undefined);
+                  }
+                }}
+              />
+            )
           )}
         </div>
         <div className="bottomline">
@@ -2286,6 +2085,78 @@ function Pinboard({
       >
         Bản sao có {restore?.items.length ?? 0} tờ giấy và ảnh.
       </Dialog>
+      <input
+        ref={audioInput}
+        type="file"
+        accept="audio/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f && audioTargetId.current) {
+            void handleAudioPick(f, audioTargetId.current);
+          }
+        }}
+      />
+      <audio
+        ref={audioRef}
+        hidden
+        onLoadedMetadata={() => {
+          const el = audioRef.current;
+          if (!el || !Number.isFinite(el.duration) || el.duration <= 0) return;
+          setMusicTime({
+            current: el.currentTime,
+            duration: el.duration,
+          });
+        }}
+        onTimeUpdate={() => {
+          const el = audioRef.current;
+          if (!el || !Number.isFinite(el.duration) || el.duration <= 0) return;
+          setMusicProgress((el.currentTime / el.duration) * 100);
+          setMusicTime({
+            current: el.currentTime,
+            duration: el.duration,
+          });
+        }}
+        onEnded={() => {
+          setPlayingMusicId(null);
+          setActiveMusicId(null);
+          setMusicProgress(0);
+          setMusicTime({ current: 0, duration: 0 });
+        }}
+      />
+      {openedEnvelopeItem && (
+        <EnvelopeLetterModal
+          item={openedEnvelopeItem}
+          startInEdit={openedEnvelope?.edit ?? false}
+          onPatch={(changes) => {
+            update({
+              ...boardRef.current,
+              items: boardRef.current.items.map((it) =>
+                it.id === openedEnvelopeItem.id ? { ...it, ...changes } : it,
+              ),
+            });
+          }}
+          onUploadImage={async (file) => {
+            const compressed = await loadPhoto(file);
+            const blob = await (await fetch(compressed)).blob();
+            return pinboardService.upload(
+              new File([blob], 'letter-photo.jpg', { type: 'image/jpeg' }),
+            );
+          }}
+          onRemoveImage={(imageId) => {
+            if (
+              !boardRef.current.items.some(
+                (it) =>
+                  it.id !== openedEnvelopeItem.id && it.image_id === imageId,
+              )
+            ) {
+              void pinboardService.deleteImage(imageId).catch(() => undefined);
+            }
+          }}
+          onClose={() => setOpenedEnvelope(null)}
+        />
+      )}
     </div>
   );
 }

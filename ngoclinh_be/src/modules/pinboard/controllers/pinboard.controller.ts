@@ -119,4 +119,31 @@ export class PinboardController {
       'Đã tải ảnh lên',
     );
   }
+  @Post('audio')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 15 * 1024 * 1024, files: 1 },
+    }),
+  )
+  async uploadAudio(
+    @CurrentUser('id') userId: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return ApiResponse.success(
+      await this.pinboard.uploadAudio(userId, file),
+      'Đã tải file nhạc lên',
+    );
+  }
+  @Delete('images/:id')
+  @SwaggerDoc({ summary: 'Xóa ảnh Polaroid khỏi Cloudinary và hệ thống' })
+  async deleteImage(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return ApiResponse.success(
+      await this.pinboard.deleteImage(userId, id),
+      'Đã xóa ảnh Polaroid',
+    );
+  }
 }

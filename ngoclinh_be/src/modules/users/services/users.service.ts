@@ -20,6 +20,7 @@ import { ProfileDto } from '../dto/response/profile.dto';
 import { UserQueryDto } from '../dto/request/user-query.dto';
 import { UserAdminDto, UserListDto } from '../dto/response/user-admin.dto';
 import { CreateUserDto } from '../dto/request/create-user.dto';
+import { UpdateUserCredentialsDto } from '../dto/request/update-user-credentials.dto';
 import { UpdateUserRoleDto } from '../dto/request/update-user-role.dto';
 import { UpdateUserStatusDto } from '../dto/request/update-user-status.dto';
 import {
@@ -149,6 +150,78 @@ export class UsersService {
         manager,
       );
       return this.mapper.toAdminResponse(savedUser);
+    });
+  }
+
+  async updateCredentials(
+    actorId: string,
+    id: string,
+    dto: UpdateUserCredentialsDto,
+  ): Promise<UserAdminDto> {
+    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
+      await this.users.lockAdministration(manager);
+      await this.requireAdmin(actorId, manager);
+      const target = await this.users.findForUpdate(id, manager);
+      if (!target) throw new UserNotFoundException();
+      if (target.row_version !== dto.row_version)
+        throw new UserVersionConflictException();
+
+      const nextEmail =
+        dto.login_email !== undefined ? dto.login_email : target.login_email;
+      const nextUsername =
+        dto.username !== undefined ? dto.username : target.username;
+
+      if (
+        nextEmail === target.login_email &&
+        nextUsername === target.username
+      ) {
+        return this.mapper.toAdminResponse(target);
+      }
+
+      if (nextEmail !== target.login_email) {
+        const existingEmail = await this.users.findByEmail(nextEmail, manager);
+        if (existingEmail && existingEmail.id !== id) {
+          throw new UserEmailAlreadyExistsException();
+        }
+      }
+
+      if (nextUsername && nextUsername !== target.username) {
+        const existingUsername = await this.users.findByUsername(
+          nextUsername,
+          manager,
+        );
+        if (existingUsername && existingUsername.id !== id) {
+          throw new UserUsernameAlreadyExistsException();
+        }
+      }
+
+      const beforeData = {
+        login_email: target.login_email,
+        username: target.username,
+      };
+      target.login_email = nextEmail;
+      target.username = nextUsername;
+      const updated = await this.users.save(target, manager);
+      await this.users.revokeCredentials(id, manager);
+
+      await this.auditService.record(
+        {
+          actor_id: actorId,
+          module: AuditModuleName.USERS,
+          action: AuditAction.UPDATE,
+          entity_type: 'user',
+          entity_id: updated.id,
+          summary: `Cập nhật email/username tài khoản ${updated.full_name}`,
+          before_data: beforeData,
+          after_data: {
+            login_email: updated.login_email,
+            username: updated.username,
+          },
+        },
+        manager,
+      );
+
+      return this.mapper.toAdminResponse(updated);
     });
   }
 

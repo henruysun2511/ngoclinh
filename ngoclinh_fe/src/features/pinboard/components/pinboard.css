@@ -98,6 +98,69 @@
   background-size: calc(21px * var(--pb-zoom, 1))
     calc(21px * var(--pb-zoom, 1));
 }
+.pinboard .stage[data-bg='grid_white'] {
+  background-color: #ffffff;
+  background-image: linear-gradient(#dbe8f4 1px, transparent 1px),
+    linear-gradient(90deg, #dbe8f4 1px, transparent 1px);
+  background-size: calc(24px * var(--pb-zoom, 1))
+    calc(24px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='lined_cream'] {
+  background-color: #fcf9f0;
+  background-image: linear-gradient(transparent 95%, #e5dcc8 95%);
+  background-size: 100% calc(28px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='kraft'] {
+  background-color: #d9be97;
+  background-image: radial-gradient(#b394692e 1px, transparent 1px);
+  background-size: calc(14px * var(--pb-zoom, 1))
+    calc(14px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='linen'] {
+  background-color: #f4efe6;
+  background-image: linear-gradient(90deg, rgba(180, 168, 150, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(180, 168, 150, 0.14) 1px, transparent 1px);
+  background-size: calc(10px * var(--pb-zoom, 1))
+    calc(10px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='wood'] {
+  background-color: #ead3b3;
+  background-image: linear-gradient(90deg, rgba(166, 122, 74, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(166, 122, 74, 0.1) 2px, transparent 2px);
+  background-size: calc(140px * var(--pb-zoom, 1))
+    calc(46px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='lavender'] {
+  background-color: #f3effa;
+  background-image: radial-gradient(#cdc0e4 1px, transparent 1px);
+  background-size: calc(21px * var(--pb-zoom, 1))
+    calc(21px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='butter'] {
+  background-color: #fef9e2;
+  background-image: radial-gradient(#e4d59a 1px, transparent 1px);
+  background-size: calc(21px * var(--pb-zoom, 1))
+    calc(21px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='sky'] {
+  background-color: #edf6fc;
+  background-image: radial-gradient(#bcd4e8 1px, transparent 1px);
+  background-size: calc(21px * var(--pb-zoom, 1))
+    calc(21px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='gingham'] {
+  background-color: #fff6fa;
+  background-image: linear-gradient(90deg, rgba(232, 142, 198, 0.16) 50%, transparent 50%),
+    linear-gradient(rgba(232, 142, 198, 0.16) 50%, transparent 50%);
+  background-size: calc(36px * var(--pb-zoom, 1))
+    calc(36px * var(--pb-zoom, 1));
+}
+.pinboard .stage[data-bg='chalkboard'] {
+  background-color: #2c423a;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: calc(24px * var(--pb-zoom, 1))
+    calc(24px * var(--pb-zoom, 1));
+}
 .pinboard .board {
   min-width: 1120px;
   min-height: 790px;
@@ -138,6 +201,64 @@
   background-color: #f9edf1;
   background-image: radial-gradient(#dbbdcd 1px, transparent 1px);
   background-size: 21px 21px;
+}
+.pinboard .board[data-bg='grid_white'] {
+  background-color: #ffffff;
+  background-image: linear-gradient(#dbe8f4 1px, transparent 1px),
+    linear-gradient(90deg, #dbe8f4 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.pinboard .board[data-bg='lined_cream'] {
+  background-color: #fcf9f0;
+  background-image: linear-gradient(transparent 95%, #e5dcc8 95%);
+  background-size: 100% 28px;
+}
+.pinboard .board[data-bg='kraft'] {
+  background-color: #d9be97;
+  background-image: radial-gradient(#b394692e 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.pinboard .board[data-bg='linen'] {
+  background-color: #f4efe6;
+  background-image: linear-gradient(90deg, rgba(180, 168, 150, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(180, 168, 150, 0.14) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.pinboard .board[data-bg='wood'] {
+  background-color: #ead3b3;
+  background-image: linear-gradient(90deg, rgba(166, 122, 74, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(166, 122, 74, 0.1) 2px, transparent 2px);
+  background-size: 140px 46px;
+}
+.pinboard .board[data-bg='lavender'] {
+  background-color: #f3effa;
+  background-image: radial-gradient(#cdc0e4 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .board[data-bg='butter'] {
+  background-color: #fef9e2;
+  background-image: radial-gradient(#e4d59a 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .board[data-bg='sky'] {
+  background-color: #edf6fc;
+  background-image: radial-gradient(#bcd4e8 1px, transparent 1px);
+  background-size: 21px 21px;
+}
+.pinboard .board[data-bg='gingham'] {
+  background-color: #fff6fa;
+  background-image: linear-gradient(90deg, rgba(232, 142, 198, 0.16) 50%, transparent 50%),
+    linear-gradient(rgba(232, 142, 198, 0.16) 50%, transparent 50%);
+  background-size: 36px 36px;
+}
+.pinboard .board[data-bg='chalkboard'] {
+  background-color: #2c423a;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.pinboard .board[data-bg='chalkboard'] .board-caption,
+.pinboard .board[data-bg='chalkboard'] .board-hint {
+  color: rgba(255, 255, 255, 0.78);
 }
 .pinboard .board-caption {
   position: absolute;
@@ -552,7 +673,11 @@
   background-position: -48% 6px, 148% 6px;
   color: #fff;
 }
-.pinboard .item.art .paper {
+.pinboard .item.art .paper,
+.pinboard .item.envelope .paper,
+.pinboard .item.botanical .paper,
+.pinboard .item.stamp .paper,
+.pinboard .item.music .paper {
   background: transparent;
   padding: 6px;
   border: none;
@@ -561,8 +686,80 @@
   justify-content: center;
   gap: 6px;
 }
-.pinboard .item.art .paper:after {
+.pinboard .item.art .paper:after,
+.pinboard .item.envelope .paper:after,
+.pinboard .item.botanical .paper:after,
+.pinboard .item.stamp .paper:after,
+.pinboard .item.music .paper:after {
   display: none;
+}
+@keyframes pinboard-music-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pinboard-music-float {
+  0% {
+    transform: translateY(4px) scale(0.85);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-22px) scale(1.08);
+    opacity: 0;
+  }
+}
+@keyframes pinboard-music-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+.pinboard .music-spin {
+  animation: pinboard-music-spin 3s linear infinite;
+}
+.pinboard .music-float-1 {
+  animation: pinboard-music-float 1.8s ease-out infinite;
+}
+.pinboard .music-float-2 {
+  animation: pinboard-music-float 1.8s ease-out 0.7s infinite;
+}
+.pinboard .music-pulse {
+  animation: pinboard-music-pulse 0.8s ease-in-out infinite;
+}
+.pinboard .item.calendar .paper {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.pinboard .item.calendar .paper:after {
+  display: none;
+}
+@keyframes pinboard-tear-page {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(12px, 18px) rotate(6deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(42px, 110px) rotate(16deg);
+    opacity: 0;
+  }
+}
+.pinboard .calendar-tear-overlay {
+  animation: pinboard-tear-page 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
 }
 .pinboard .art-caption {
   font-size: 12px;
@@ -781,6 +978,31 @@
   background: #deded5;
   display: block;
 }
+.pinboard .photo-placeholder {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  background: #f4f1f8;
+  border: 2px dashed #c7bed6;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: #6b617d;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.pinboard .photo-placeholder:hover:not(:disabled) {
+  background: #ece6f4;
+  border-color: #2d2540;
+  color: #2d2540;
+}
+.pinboard .photo-placeholder:disabled {
+  cursor: wait;
+  opacity: 0.85;
+}
 .pinboard .photo-caption {
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
@@ -997,6 +1219,45 @@
   background-image: radial-gradient(#dbbdcd 1px, transparent 1px);
   background-size: 21px 21px;
 }
+.pinboard .board-list-card[data-bg='grid_white'] {
+  background-color: #ffffff;
+  background-image: linear-gradient(#dbe8f4 1px, transparent 1px),
+    linear-gradient(90deg, #dbe8f4 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.pinboard .board-list-card[data-bg='lined_cream'] {
+  background-color: #fcf9f0;
+  background-image: linear-gradient(transparent 95%, #e5dcc8 95%);
+  background-size: 100% 24px;
+}
+.pinboard .board-list-card[data-bg='kraft'] {
+  background-color: #d9be97;
+}
+.pinboard .board-list-card[data-bg='linen'] {
+  background-color: #f4efe6;
+}
+.pinboard .board-list-card[data-bg='wood'] {
+  background-color: #ead3b3;
+}
+.pinboard .board-list-card[data-bg='lavender'] {
+  background-color: #f3effa;
+}
+.pinboard .board-list-card[data-bg='butter'] {
+  background-color: #fef9e2;
+}
+.pinboard .board-list-card[data-bg='sky'] {
+  background-color: #edf6fc;
+}
+.pinboard .board-list-card[data-bg='gingham'] {
+  background-color: #fff6fa;
+  background-image: linear-gradient(90deg, rgba(232, 142, 198, 0.16) 50%, transparent 50%),
+    linear-gradient(rgba(232, 142, 198, 0.16) 50%, transparent 50%);
+  background-size: 24px 24px;
+}
+.pinboard .board-list-card[data-bg='chalkboard'] {
+  background-color: #2c423a;
+  color: #ffffff;
+}
 .pinboard .item.reminder .paper,
 .pinboard .item.student_note .paper,
 .pinboard .item.session_pin .paper,
@@ -1098,12 +1359,17 @@
   font-size: 10px;
   color: #9c8da6;
 }
-.pinboard .inspector label.field {
+.pinboard .inspector .field {
   display: block;
   color: #70657c;
   font-size: 11px;
   font-weight: 700;
-  margin: 14px 0 6px;
+  margin: 16px 0 7px;
+}
+.pinboard .inspector hr {
+  border: none;
+  border-top: 1px dashed #e2d8e6;
+  margin: 16px 0;
 }
 .pinboard .inspector input[type='text'],
 .pinboard .inspector input[type='number'],
@@ -1235,9 +1501,9 @@
 }
 .pinboard .actionrow {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 .pinboard .actionrow .btn {
   min-height: 30px;

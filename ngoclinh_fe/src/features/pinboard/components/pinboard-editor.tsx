@@ -2,20 +2,37 @@
 import type { CSSProperties } from 'react';
 import { Copy, Layers, Trash2, ArrowDown, X } from 'lucide-react';
 import { StateArt } from '@/components/common/state-art';
+import { BotanicalSvg } from './pinboard-botanical';
+import { MusicDeviceSvg } from './pinboard-music';
+import { StampSvg } from './pinboard-stamp';
 import { SelectDropdown } from '@/components/ui/select';
 import {
   attachments,
   attachmentColors,
+  botanicals,
+  botanicalTapes,
   colors,
+  envelopeSeals,
+  envelopeStyleDefaults,
+  envelopeStyles,
+  letterPaperColors,
+  musicStyles,
   paperStyles,
   photoFrames,
   repeatRules,
+  stamps,
   stateArts,
   stringCurves,
   stringStyles,
   type BoardItem,
+  type BotanicalId,
+  type BotanicalTapeId,
+  type EnvelopeSealId,
+  type EnvelopeStyleId,
+  type MusicStyleId,
   type PhotoFrameId,
   type RepeatRuleId,
+  type StampId,
   type StateArtId,
   type StringCurveId,
   type StringStyleId,
@@ -41,6 +58,10 @@ export function PinboardEditor({
   close,
   replacePhoto,
   beginEdit,
+  openEnvelope,
+  onPickAudio,
+  onRemoveAudio,
+  uploadingAudio,
 }: {
   item: BoardItem | undefined;
   context?: PinboardContext;
@@ -49,6 +70,10 @@ export function PinboardEditor({
   close: () => void;
   replacePhoto: () => void;
   beginEdit: () => void;
+  openEnvelope?: (edit: boolean) => void;
+  onPickAudio?: () => void;
+  onRemoveAudio?: () => void;
+  uploadingAudio?: boolean;
 }) {
   const swatches = (
     key: 'color' | 'attColor',
@@ -491,6 +516,327 @@ export function PinboardEditor({
               />
               {swatches('color', colors, 'Màu thẻ')}
             </>
+          ) : item.type === 'music' ? (
+            <>
+              <span className="field mt-1 mb-1.5 text-xs font-bold">
+                Kiểu hộp phát nhạc
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  Object.entries(musicStyles) as [MusicStyleId, string][]
+                ).map(([styleId, label]) => (
+                  <button
+                    key={styleId}
+                    type="button"
+                    className={`flex flex-col items-center gap-1 rounded border-2 p-1.5 text-[11px] font-bold ${
+                      (item.music_style ?? 'cassette') === styleId
+                        ? 'border-border bg-primary/40 text-[#2d2540]'
+                        : 'border-[#ded4e4] bg-white hover:bg-muted'
+                    }`}
+                    onClick={() => {
+                      beginEdit();
+                      patch({ music_style: styleId });
+                    }}
+                  >
+                    <MusicDeviceSvg
+                      styleId={styleId}
+                      color={item.color}
+                      className="h-10 w-full"
+                    />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+              <label className="field mt-3" htmlFor="pin-music-title">
+                Tên bài hát / nhãn hiển thị
+              </label>
+              <input
+                id="pin-music-title"
+                type="text"
+                maxLength={100}
+                value={item.title}
+                onFocus={beginEdit}
+                onChange={(e) => patch({ title: e.target.value })}
+                placeholder="Giai điệu yêu thích"
+              />
+              <span className="field mt-3 mb-1.5 text-xs font-bold">
+                File nhạc ({item.audio_name ? item.audio_name : 'Chưa chọn'})
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn primary flex-1"
+                  disabled={uploadingAudio}
+                  onClick={() => onPickAudio?.()}
+                >
+                  {uploadingAudio ? 'Đang tải...' : item.audio_url ? 'Đổi nhạc' : 'Chọn nhạc từ máy'}
+                </button>
+                {item.audio_url && (
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => onRemoveAudio?.()}
+                  >
+                    Xóa nhạc
+                  </button>
+                )}
+              </div>
+              {swatches(
+                'color',
+                ['#f3d1e4', '#a5d6a7', '#f6c964', '#b8d8f8', '#e4dcf2', '#f7c5b2'],
+                'Màu hộp nhạc',
+              )}
+            </>
+          ) : item.type === 'stamp' ? (
+            <>
+              <span className="field mt-1 mb-1.5 text-xs font-bold">
+                Chọn tem bưu điện ({Object.keys(stamps).length} loại)
+              </span>
+              <div className="grid max-h-64 grid-cols-3 gap-1.5 overflow-y-auto pr-1">
+                {(Object.entries(stamps) as [StampId, string][]).map(
+                  ([kind, label]) => (
+                    <button
+                      type="button"
+                      key={kind}
+                      className={`flex flex-col items-center gap-1 rounded border-2 p-1 text-[10px] font-bold ${
+                        (item.stamp_kind ?? 'love_mail') === kind
+                          ? 'border-border bg-primary/40 text-[#2d2540]'
+                          : 'border-[#ded4e4] bg-white hover:bg-muted'
+                      }`}
+                      onClick={() => {
+                        beginEdit();
+                        patch({ stamp_kind: kind });
+                      }}
+                    >
+                      <StampSvg kind={kind} className="h-10 w-full" />
+                      <span className="line-clamp-1">{label}</span>
+                    </button>
+                  ),
+                )}
+              </div>
+              <label className="field mt-3" htmlFor="pin-stamp-caption">
+                Chữ trên tem (tùy chọn)
+              </label>
+              <input
+                id="pin-stamp-caption"
+                type="text"
+                maxLength={24}
+                value={item.caption}
+                onFocus={beginEdit}
+                onChange={(e) => patch({ caption: e.target.value })}
+                placeholder="VD: LOVE MAIL"
+              />
+            </>
+          ) : item.type === 'botanical' ? (
+            <>
+              <span className="field mt-1 mb-1.5 text-xs font-bold">
+                Chọn hoa ép / lá cây ({Object.keys(botanicals).length} loại)
+              </span>
+              <div className="grid max-h-64 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
+                {(Object.entries(botanicals) as [BotanicalId, string][]).map(
+                  ([kind, label]) => (
+                    <button
+                      type="button"
+                      key={kind}
+                      className={`flex flex-col items-center gap-1 rounded border-2 p-1.5 text-[11px] font-bold ${
+                        (item.botanical_kind ?? 'lavender') === kind
+                          ? 'border-border bg-pink/30 text-[#2d2540]'
+                          : 'border-[#ded4e4] bg-white hover:bg-muted'
+                      }`}
+                      onClick={() => {
+                        beginEdit();
+                        patch({ botanical_kind: kind });
+                      }}
+                    >
+                      <BotanicalSvg
+                        kind={kind}
+                        tape={item.botanical_tape ?? 'washi_beige'}
+                        className="h-10 w-full"
+                      />
+                      <span>{label}</span>
+                    </button>
+                  ),
+                )}
+              </div>
+              <label className="field mt-3" htmlFor="pin-botanical-caption">
+                Chú thích nhỏ
+              </label>
+              <input
+                id="pin-botanical-caption"
+                type="text"
+                maxLength={160}
+                value={item.caption}
+                onFocus={beginEdit}
+                onChange={(e) => patch({ caption: e.target.value })}
+              />
+              <span className="field mt-3 mb-1.5 text-xs font-bold">
+                Kiểu dán giữ hoa (ở giữa cành)
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  Object.entries(botanicalTapes) as [BotanicalTapeId, string][]
+                ).map(([tapeId, label]) => (
+                  <button
+                    key={tapeId}
+                    type="button"
+                    className={`rounded border-2 px-2 py-1.5 text-left text-[11px] font-bold ${
+                      (item.botanical_tape ?? 'washi_beige') === tapeId
+                        ? 'border-border bg-primary text-[#2d2540]'
+                        : 'border-[#ded4e4] bg-white hover:bg-muted'
+                    }`}
+                    onClick={() => {
+                      beginEdit();
+                      patch({ botanical_tape: tapeId });
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : item.type === 'calendar' ? (
+            <>
+              <label className="field" htmlFor="pin-cal-date">
+                Ngày hiện tại trên lịch
+              </label>
+              <input
+                id="pin-cal-date"
+                type="date"
+                value={item.event_date || new Date().toISOString().slice(0, 10)}
+                onFocus={beginEdit}
+                onChange={(e) => patch({ event_date: e.target.value })}
+              />
+              <label className="field mt-2" htmlFor="pin-cal-note">
+                Lời nhắn trên tờ lịch
+              </label>
+              <textarea
+                id="pin-cal-note"
+                rows={3}
+                maxLength={200}
+                value={item.text}
+                onFocus={beginEdit}
+                onChange={(e) => patch({ text: e.target.value })}
+              />
+              {swatches('color', colors, 'Màu đầu lịch')}
+            </>
+          ) : item.type === 'envelope' ? (
+            <>
+              <div className="mb-2 flex gap-2">
+                <button
+                  type="button"
+                  className="btn primary flex-1"
+                  onClick={() => openEnvelope?.(false)}
+                >
+                  Mở thư
+                </button>
+                <button
+                  type="button"
+                  className="btn flex-1"
+                  onClick={() => openEnvelope?.(true)}
+                >
+                  Viết thư
+                </button>
+              </div>
+              <span className="field mt-2 mb-1.5 text-xs font-bold">
+                Kiểu phong bì
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  Object.entries(envelopeStyles) as [EnvelopeStyleId, string][]
+                ).map(([styleId, label]) => (
+                  <button
+                    key={styleId}
+                    type="button"
+                    className={`rounded border-2 px-2 py-1.5 text-left text-[11px] font-bold ${
+                      (item.envelope_style ?? 'love') === styleId
+                        ? 'border-border bg-primary text-[#2d2540]'
+                        : 'border-[#ded4e4] bg-white hover:bg-muted'
+                    }`}
+                    onClick={() => {
+                      beginEdit();
+                      const def = envelopeStyleDefaults[styleId];
+                      patch({
+                        envelope_style: styleId,
+                        color: def.color,
+                        envelope_seal: def.seal,
+                        letter_paper_color: def.paper,
+                      });
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <span className="field mt-3 mb-1.5 text-xs font-bold">
+                Dấu niêm phong & trang trí
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  Object.entries(envelopeSeals) as [EnvelopeSealId, string][]
+                ).map(([sealId, label]) => (
+                  <button
+                    key={sealId}
+                    type="button"
+                    className={`rounded border-2 px-2 py-1.5 text-left text-[11px] font-bold ${
+                      (item.envelope_seal ?? 'heart_clip') === sealId
+                        ? 'border-border bg-pink text-[#2d2540]'
+                        : 'border-[#ded4e4] bg-white hover:bg-muted'
+                    }`}
+                    onClick={() => {
+                      beginEdit();
+                      patch({ envelope_seal: sealId });
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {swatches(
+                'color',
+                ['#f3d1e4', '#d7c097', '#e4dcf2', '#fcf7e4', '#ffffff', '#453e52', '#d7e9f7', '#d8eee4'],
+                'Màu phong bì',
+              )}
+              <span className="field mt-3 mb-1.5 text-xs font-bold">
+                Màu giấy bên trong
+              </span>
+              <div className="swatches">
+                {letterPaperColors.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    aria-label={`Màu giấy ${hex}`}
+                    className={`swatch ${(item.letter_paper_color ?? '#fffdfc') === hex ? 'active' : ''}`}
+                    style={{ background: hex }}
+                    onClick={() => {
+                      beginEdit();
+                      patch({ letter_paper_color: hex });
+                    }}
+                  />
+                ))}
+              </div>
+              <label className="field mt-3" htmlFor="pin-env-caption">
+                Dòng chữ mặt trước
+              </label>
+              <input
+                id="pin-env-caption"
+                type="text"
+                maxLength={160}
+                value={item.caption}
+                onFocus={beginEdit}
+                onChange={(e) => patch({ caption: e.target.value })}
+              />
+              <label className="mt-3 flex items-center gap-2 text-xs font-bold">
+                <input
+                  type="checkbox"
+                  checked={item.letter_sealed ?? true}
+                  onChange={(e) => {
+                    beginEdit();
+                    patch({ letter_sealed: e.target.checked });
+                  }}
+                />
+                <span>Niêm phong phong bì</span>
+              </label>
+            </>
           ) : item.type === 'photo' ? (
             <>
               <label className="field" htmlFor="pin-caption">
@@ -644,30 +990,34 @@ export function PinboardEditor({
                 </div>
               )}
               <hr />
-              <span className="field mb-2 text-xs font-bold">
-                Dán / ghim bằng
-              </span>
-              <div className="att-grid">
-                {Object.entries(attachments).map(([v, label]) => (
-                  <button
-                    type="button"
-                    key={v}
-                    aria-label={label}
-                    aria-pressed={item.attachment === v}
-                    className={`att-choice ${item.attachment === v ? 'active' : ''}`}
-                    onClick={() => {
-                      beginEdit();
-                      patch({ attachment: v as BoardItem['attachment'] });
-                    }}
-                  >
-                    <span className="mini">
-                      <Decoration type={v} color={item.attColor} />
-                    </span>
-                    <small>{label}</small>
-                  </button>
-                ))}
-              </div>
-              {swatches('attColor', attachmentColors, 'Màu phụ kiện')}
+              {item.type !== 'botanical' && (
+                <>
+                  <span className="field mb-2 text-xs font-bold">
+                    Dán / ghim bằng
+                  </span>
+                  <div className="att-grid">
+                    {Object.entries(attachments).map(([v, label]) => (
+                      <button
+                        type="button"
+                        key={v}
+                        aria-label={label}
+                        aria-pressed={item.attachment === v}
+                        className={`att-choice ${item.attachment === v ? 'active' : ''}`}
+                        onClick={() => {
+                          beginEdit();
+                          patch({ attachment: v as BoardItem['attachment'] });
+                        }}
+                      >
+                        <span className="mini">
+                          <Decoration type={v} color={item.attColor} />
+                        </span>
+                        <small>{label}</small>
+                      </button>
+                    ))}
+                  </div>
+                  {swatches('attColor', attachmentColors, 'Màu phụ kiện')}
+                </>
+              )}
             </>
           )}
           <label className="field" htmlFor="pin-rotation">

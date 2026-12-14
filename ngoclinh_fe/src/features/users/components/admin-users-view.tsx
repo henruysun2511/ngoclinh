@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Lock, Plus, ShieldCheck, Unlock } from 'lucide-react';
+import { Lock, Pencil, Plus, ShieldCheck, Unlock } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { DataTable, type Column } from '@/components/common/data-table';
 import { PageHeader } from '@/components/common/page-header';
@@ -18,6 +18,7 @@ import {
 } from '../queries/useAdminUsersQuery';
 import type { AdminUser, UserRole } from '../types/user.types';
 import { CreateUserDialog } from './create-user-dialog';
+import { EditUserCredentialsDialog } from './edit-user-credentials-dialog';
 
 type PendingAction =
   | { kind: 'role'; user: AdminUser; nextRole: UserRole }
@@ -38,6 +39,7 @@ export function AdminUsersView() {
     resetFilters,
   } = useAdminUsersFilter(10);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null,
   );
@@ -158,6 +160,15 @@ export function AdminUsersView() {
 
         return (
           <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              title="Đổi email / username"
+              onClick={() => setEditingUser(row)}
+            >
+              <Pencil className="size-3.5" aria-hidden="true" />
+              Sửa email/user
+            </Button>
             <Button
               size="sm"
               variant="secondary"
@@ -351,6 +362,13 @@ export function AdminUsersView() {
       )}
 
       <CreateUserDialog open={createOpen} onOpenChange={setCreateOpen} />
+
+      <EditUserCredentialsDialog
+        user={editingUser}
+        onOpenChange={(open) => {
+          if (!open) setEditingUser(null);
+        }}
+      />
 
       <ConfirmDialog
         open={!!pendingAction}

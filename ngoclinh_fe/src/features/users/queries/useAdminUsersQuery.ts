@@ -12,6 +12,7 @@ import { adminUserService } from '../services/admin-user.service';
 import type {
   AdminUserQuery,
   CreateUserInput,
+  UpdateUserCredentialsInput,
   UpdateUserRoleInput,
   UpdateUserStatusInput,
 } from '../types/user.types';
@@ -91,6 +92,32 @@ export function useChangeUserStatusMutation() {
         description: extractErrorMessage(
           err,
           'Không thể cập nhật trạng thái tài khoản.',
+        ),
+      });
+    },
+  });
+}
+
+export function useUpdateUserCredentialsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: UpdateUserCredentialsInput;
+    }) => adminUserService.updateCredentials(id, input),
+    onSuccess: (updated) => {
+      void queryClient.invalidateQueries({ queryKey: adminUsersKeys.lists() });
+      toast.success(`Đã cập nhật email / username cho ${updated.full_name}.`);
+    },
+    onError: (err) => {
+      void queryClient.invalidateQueries({ queryKey: adminUsersKeys.lists() });
+      toast.error('Cập nhật thông tin đăng nhập thất bại', {
+        description: extractErrorMessage(
+          err,
+          'Không thể cập nhật email hoặc tên đăng nhập.',
         ),
       });
     },

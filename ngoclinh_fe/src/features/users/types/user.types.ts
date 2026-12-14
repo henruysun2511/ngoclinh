@@ -63,3 +63,9 @@ export interface UpdateUserStatusInput {
   is_active: boolean;
   row_version: number;
 }
+
+export interface UpdateUserCredentialsInput {
+  login_email?: string;
+  username?: string | null;
+  row_version: number;
+}

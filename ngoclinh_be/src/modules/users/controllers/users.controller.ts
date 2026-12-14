@@ -19,6 +19,7 @@ import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
 import { UserQueryDto } from '../dto/request/user-query.dto';
 import { UserAdminDto, UserListDto } from '../dto/response/user-admin.dto';
 import { CreateUserDto } from '../dto/request/create-user.dto';
+import { UpdateUserCredentialsDto } from '../dto/request/update-user-credentials.dto';
 import { UpdateUserRoleDto } from '../dto/request/update-user-role.dto';
 import { UpdateUserStatusDto } from '../dto/request/update-user-status.dto';
 import { UsersService } from '../services/users.service';
@@ -71,6 +72,25 @@ export class UsersController {
       await this.users.create(actorId, dto),
       'Tạo tài khoản thành công',
       HttpStatus.CREATED,
+    );
+  }
+
+  @Patch(':id')
+  @Roles(UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Cập nhật email đăng nhập / username của tài khoản',
+    bodyType: UpdateUserCredentialsDto,
+    responseType: UserAdminDto,
+    bearerAuth: true,
+  })
+  async updateCredentials(
+    @CurrentUser('id') actorId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateUserCredentialsDto,
+  ) {
+    return ApiResponse.success(
+      await this.users.updateCredentials(actorId, id, dto),
+      'Cập nhật thông tin đăng nhập thành công',
     );
   }
 

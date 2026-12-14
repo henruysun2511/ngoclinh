@@ -176,8 +176,73 @@ export class PinboardService implements OnModuleInit {
     const repo = this.db.getRepository(Pinboard);
     const row = await repo.findOneBy({ id: boardId, user_id: userId });
     if (!row) throw new NotFoundException('Không tìm thấy bảng ghi chú.');
+    const candidateIds = [
+      ...new Set(
+        (row.board?.items ?? [])
+          .flatMap((i) => {
+            const ids: string[] = [];
+            if (
+              (i.type === 'photo' || i.type === 'envelope') &&
+              i.image_id
+            ) {
+              ids.push(i.image_id);
+            }
+            if (i.type === 'music' && i.audio_id) {
+              ids.push(i.audio_id);
+            }
+            return ids;
+          }),
+      ),
+    ];
     await repo.remove(row);
+    await this.deleteUnusedImages(userId, candidateIds);
     return { deleted: true, id: boardId };
+  }
+
+  private async deleteUnusedImages(userId: string, candidateIds: string[]) {
+    if (!candidateIds.length) return;
+    const remainingBoards = await this.db
+      .getRepository(Pinboard)
+      .findBy({ user_id: userId });
+    const stillUsed = new Set<string>();
+    for (const b of remainingBoards) {
+      for (const item of b.board?.items ?? []) {
+        if (
+          (item.type === 'photo' || item.type === 'envelope') &&
+          item.image_id
+        ) {
+          stillUsed.add(item.image_id);
+        }
+        if (item.type === 'music' && item.audio_id) {
+          stillUsed.add(item.audio_id);
+        }
+      }
+    }
+    const toDelete = candidateIds.filter((id) => !stillUsed.has(id));
+    if (!toDelete.length) return;
+    const imgRepo = this.db.getRepository(PinboardImage);
+    const imgs = await imgRepo.findBy({ user_id: userId, id: In(toDelete) });
+    for (const img of imgs) {
+      if (img.key.includes('/audio/')) {
+        await this.storage.deleteAudio(img.key).catch(() => undefined);
+      } else {
+        await this.storage.deleteImage(img.key).catch(() => undefined);
+      }
+    }
+    await imgRepo.delete({ user_id: userId, id: In(toDelete) });
+  }
+
+  async deleteImage(userId: string, imageId: string) {
+    const imgRepo = this.db.getRepository(PinboardImage);
+    const img = await imgRepo.findOneBy({ id: imageId, user_id: userId });
+    if (!img) return { deleted: false, id: imageId };
+    if (img.key.includes('/audio/')) {
+      await this.storage.deleteAudio(img.key).catch(() => undefined);
+    } else {
+      await this.storage.deleteImage(img.key).catch(() => undefined);
+    }
+    await imgRepo.remove(img);
+    return { deleted: true, id: imageId };
   }
 
   async getContext(userId: string) {
@@ -357,15 +422,18 @@ export class PinboardService implements OnModuleInit {
         });
       const ids = [
         ...new Set(
-          dto.board.items
-            .filter((i) => i.type === 'photo')
-            .map((i) => i.image_id),
+          dto.board.items.flatMap((i) => {
+            const list: string[] = [];
+            if ((i.type === 'photo' || i.type === 'envelope') && i.image_id) {
+              list.push(i.image_id);
+            }
+            if (i.type === 'music' && i.audio_id) {
+              list.push(i.audio_id);
+            }
+            return list;
+          }),
         ),
       ];
-      if (ids.some((id) => !id))
-        throw new BadRequestException(
-          'Ảnh Polaroid cần được tải lên trước khi lưu.',
-        );
       const images = ids.length
         ? await manager
             .getRepository(PinboardImage)
@@ -373,19 +441,30 @@ export class PinboardService implements OnModuleInit {
         : [];
       if (images.length !== ids.length)
         throw new BadRequestException(
-          'Ảnh không tồn tại hoặc không thuộc tài khoản này.',
+          'Tệp đính kèm không tồn tại hoặc không thuộc tài khoản này.',
         );
       const board = {
         bg: dto.board.bg,
         strokes: dto.board.strokes ?? [],
+        connections: dto.board.connections ?? [],
         items: dto.board.items.map((item) => {
           if (item.x + item.w > 10000 || item.y + item.h > 10000)
             throw new BadRequestException('Giấy vượt quá giới hạn bảng.');
-          const image = images.find((img) => img.id === item.image_id);
+          const hasImage = item.type === 'photo' || item.type === 'envelope';
+          const image =
+            hasImage && item.image_id
+              ? images.find((img) => img.id === item.image_id)
+              : undefined;
+          const audio =
+            item.type === 'music' && item.audio_id
+              ? images.find((img) => img.id === item.audio_id)
+              : undefined;
           return {
             ...item,
-            image: item.type === 'photo' ? image!.url : '',
-            image_id: item.type === 'photo' ? image!.id : null,
+            image: hasImage ? (image?.url ?? '') : '',
+            image_id: hasImage ? (image?.id ?? null) : null,
+            audio_url: item.type === 'music' ? (audio?.url ?? '') : undefined,
+            audio_id: item.type === 'music' ? (audio?.id ?? null) : undefined,
           };
         }),
       };
@@ -433,6 +512,46 @@ export class PinboardService implements OnModuleInit {
       return { id: image.id, url: image.url };
     } catch (error) {
       await this.storage.deleteImage(uploaded.key).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  async uploadAudio(userId: string, file?: Express.Multer.File) {
+    if (!file) throw new BadRequestException('Vui lòng chọn file âm thanh.');
+    const allowedMimes = [
+      'audio/mpeg',
+      'audio/mp3',
+      'audio/wav',
+      'audio/x-wav',
+      'audio/wave',
+      'audio/ogg',
+      'audio/mp4',
+      'audio/x-m4a',
+      'audio/aac',
+      'audio/webm',
+    ];
+    if (
+      (!allowedMimes.includes(file.mimetype) &&
+        !file.mimetype.startsWith('audio/')) ||
+      file.size > 15 * 1024 * 1024
+    ) {
+      throw new BadRequestException(
+        'Chỉ hỗ trợ file âm thanh hợp lệ (MP3, WAV, M4A, OGG, AAC), tối đa 15 MB.',
+      );
+    }
+    const uploaded = await this.storage.uploadAudio(file, userId);
+    try {
+      const repo = this.db.getRepository(PinboardImage);
+      const audio = await repo.save(
+        repo.create({ user_id: userId, key: uploaded.key, url: uploaded.url }),
+      );
+      return {
+        id: audio.id,
+        url: audio.url,
+        name: file.originalname || 'audio.mp3',
+      };
+    } catch (error) {
+      await this.storage.deleteAudio(uploaded.key).catch(() => undefined);
       throw error;
     }
   }

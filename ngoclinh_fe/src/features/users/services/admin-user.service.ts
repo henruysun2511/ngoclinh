@@ -5,6 +5,7 @@ import type {
   AdminUserList,
   AdminUserQuery,
   CreateUserInput,
+  UpdateUserCredentialsInput,
   UpdateUserRoleInput,
   UpdateUserStatusInput,
 } from '../types/user.types';
@@ -48,6 +49,17 @@ export const adminUserService = {
   ): Promise<AdminUser> {
     const res = await apiClient.patch<ApiResponse<AdminUser>>(
       `${ADMIN_USERS_BASE_URL}/${id}/status`,
+      input,
+    );
+    return res.data.data;
+  },
+
+  async updateCredentials(
+    id: string,
+    input: UpdateUserCredentialsInput,
+  ): Promise<AdminUser> {
+    const res = await apiClient.patch<ApiResponse<AdminUser>>(
+      `${ADMIN_USERS_BASE_URL}/${id}`,
       input,
     );
     return res.data.data;

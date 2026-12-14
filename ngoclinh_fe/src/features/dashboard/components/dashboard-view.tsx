@@ -108,7 +108,7 @@ export function DashboardView() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="WEBSITE LINH / SỔ GIẢNG DẠY"
+        eyebrow="SỔ GIẢNG DẠY"
         title="Tổng quan"
         description="Nắm nhanh lịch dạy, học phí và các việc cần xử lý."
       />

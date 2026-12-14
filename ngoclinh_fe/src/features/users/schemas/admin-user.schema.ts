@@ -35,3 +35,27 @@ export const createUserSchema = z
   });
 
 export type CreateUserFormValues = z.infer<typeof createUserSchema>;
+
+export const updateUserCredentialsSchema = z.object({
+  login_email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(
+      z
+        .email('Email đăng nhập không hợp lệ')
+        .max(254, 'Email tối đa 254 ký tự'),
+    ),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(
+      (value) => value === '' || /^[a-z0-9._-]{3,64}$/.test(value),
+      'Tên đăng nhập chỉ gồm chữ thường, số, ., _, - (3–64 ký tự)',
+    ),
+});
+
+export type UpdateUserCredentialsFormValues = z.infer<
+  typeof updateUserCredentialsSchema
+>;
