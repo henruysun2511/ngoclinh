@@ -5,13 +5,16 @@ import type {
   CreateStudentInput,
   CreateStudentStatusInput,
   DuplicateCheckResult,
+  MonthlySheetData,
   PaginatedHistory,
+  SendMonthlySheetEmailInput,
   Student,
   StudentFeeRateRecord,
   StudentListResponse,
   StudentQueryParams,
   StudentStatusRecord,
   UpdateStudentInput,
+  UpsertDailyNoteInput,
 } from '../types/student.types';
 
 const STUDENTS_BASE_URL = '/students';
@@ -105,6 +108,61 @@ export const studentService = {
     const res = await apiClient.post<
       ApiResponse<{ rate: StudentFeeRateRecord; row_version: number }>
     >(`${STUDENTS_BASE_URL}/${id}/fee-rates`, input);
+    return res.data.data;
+  },
+
+  async getMonthlySheet(
+    id: string,
+    year: number,
+    month: number,
+    signal?: AbortSignal,
+  ): Promise<MonthlySheetData> {
+    const res = await apiClient.get<ApiResponse<MonthlySheetData>>(
+      `${STUDENTS_BASE_URL}/${id}/monthly-sheet`,
+      { params: { year, month }, signal },
+    );
+    return res.data.data;
+  },
+
+  async upsertDailyNote(
+    id: string,
+    input: UpsertDailyNoteInput,
+  ): Promise<{ note_date: string; note: string | null }> {
+    const res = await apiClient.put<
+      ApiResponse<{ note_date: string; note: string | null }>
+    >(`${STUDENTS_BASE_URL}/${id}/daily-notes`, input);
+    return res.data.data;
+  },
+
+  async exportMonthlySheetExcel(
+    id: string,
+    year: number,
+    month: number,
+  ): Promise<void> {
+    const res = await apiClient.get(
+      `${STUDENTS_BASE_URL}/${id}/monthly-sheet/export`,
+      { params: { year, month }, responseType: 'blob' },
+    );
+    const blob = new Blob([res.data], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bang-theo-doi-thang-${String(month).padStart(2, '0')}-${year}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+
+  async sendMonthlySheetEmail(
+    id: string,
+    input: SendMonthlySheetEmailInput,
+  ): Promise<{ sent: boolean; recipient_email: string; filename: string }> {
+    const res = await apiClient.post<
+      ApiResponse<{ sent: boolean; recipient_email: string; filename: string }>
+    >(`${STUDENTS_BASE_URL}/${id}/monthly-sheet/send-email`, input);
     return res.data.data;
   },
 };

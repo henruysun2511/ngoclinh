@@ -9,6 +9,9 @@ export const createManualLessonSchema = z
     start_time: z.string().regex(timeRegex, 'Giờ bắt đầu không hợp lệ (HH:mm).'),
     end_time: z.string().regex(timeRegex, 'Giờ kết thúc không hợp lệ (HH:mm).'),
     applied_fee: z.string().optional(),
+    subject: z.string().max(120, 'Môn học tối đa 120 ký tự.').optional(),
+    lesson_content: z.string().max(4000, 'Nội dung buổi học tối đa 4000 ký tự.').optional(),
+    homework: z.string().max(2000, 'BTVN tối đa 2000 ký tự.').optional(),
     notes: z.string().max(1000, 'Ghi chú tối đa 1000 ký tự.').optional(),
   })
   .refine((data) => data.end_time > data.start_time, {

@@ -34,10 +34,11 @@ import { useStudentDebtsQuery } from '@/features/payments/queries/usePaymentsQue
 import { Badge } from '@/components/ui/badge';
 import { StudentFeeDialog } from './student-fee-dialog';
 import { StudentFormDialog } from './student-form-dialog';
+import { StudentMonthlySheet } from './student-monthly-sheet';
 import { StudentStatusDialog } from './student-status-dialog';
 import { formatVnd, StudentStatusBadge } from './student-status-badge';
 
-type DetailTab = 'status' | 'fees' | 'schedule' | 'debts';
+type DetailTab = 'status' | 'fees' | 'schedule' | 'monthly_sheet' | 'debts';
 
 export function StudentDetailView({ studentId }: { studentId: string }) {
   const [tab, setTab] = useState<DetailTab>('status');
@@ -249,6 +250,19 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
           <button
             type="button"
             role="tab"
+            aria-selected={tab === 'monthly_sheet'}
+            onClick={() => setTab('monthly_sheet')}
+            className={
+              tab === 'monthly_sheet'
+                ? 'z-[1] -mr-[2px] border-2 border-border bg-primary px-4 py-2 text-xs font-bold text-[#2d2540] shadow-[3px_3px_0_var(--border)]'
+                : '-mr-[2px] border-2 border-border bg-card px-4 py-2 text-xs font-bold text-foreground'
+            }
+          >
+            Bảng theo dõi tháng
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'debts'}
             onClick={() => setTab('debts')}
             className={
@@ -455,6 +469,11 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
               />
             </div>
           </div>
+        ) : tab === 'monthly_sheet' ? (
+          <StudentMonthlySheet
+            studentId={studentId}
+            guardianEmail={student.guardian_email}
+          />
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-border bg-white p-4">

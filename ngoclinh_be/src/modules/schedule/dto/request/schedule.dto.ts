@@ -89,6 +89,27 @@ export class CreateManualLessonDto {
   @ValidateIf((_o, v) => v !== undefined && v !== null)
   @Transform(trimString)
   @IsString()
+  @MaxLength(120)
+  subject?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(4000)
+  lesson_content?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(2000)
+  homework?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
   @MaxLength(2000)
   notes?: string | null;
 
@@ -99,6 +120,27 @@ export class CreateManualLessonDto {
 }
 
 export class UpdateLessonDto {
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(120)
+  subject?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(4000)
+  lesson_content?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(2000)
+  homework?: string | null;
+
   @ApiPropertyOptional({ nullable: true })
   @ValidateIf((_o, v) => v !== undefined && v !== null)
   @Transform(trimString)

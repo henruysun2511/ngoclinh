@@ -145,6 +145,9 @@ export function CreateManualLessonDialog({
       start_time: '18:00',
       end_time: '19:30',
       applied_fee: '',
+      subject: '',
+      lesson_content: '',
+      homework: '',
       notes: '',
     },
   });
@@ -157,6 +160,9 @@ export function CreateManualLessonDialog({
         start_time: '18:00',
         end_time: '19:30',
         applied_fee: '',
+        subject: '',
+        lesson_content: '',
+        homework: '',
         notes: '',
       });
     }
@@ -220,6 +226,9 @@ export function CreateManualLessonDialog({
         start_at: toHcmIso(values.date, values.start_time),
         end_at: toHcmIso(values.date, values.end_time),
         applied_fee: parsedFee,
+        subject: values.subject?.trim() || undefined,
+        lesson_content: values.lesson_content?.trim() || undefined,
+        homework: values.homework?.trim() || undefined,
         notes: values.notes?.trim() || undefined,
       });
       onOpenChange(false);
@@ -227,7 +236,7 @@ export function CreateManualLessonDialog({
       applyFormApiError(
         error,
         setError,
-        ['student_id', 'applied_fee', 'notes'],
+        ['student_id', 'applied_fee', 'subject', 'lesson_content', 'homework', 'notes'],
         'Không thể tạo buổi học.',
       );
     }
@@ -342,6 +351,50 @@ export function CreateManualLessonDialog({
 
         <div className="sm:col-span-2">
           <Field
+            id="manual-lesson-subject"
+            label="Môn học"
+            error={errors.subject?.message}
+          >
+            <Input
+              id="manual-lesson-subject"
+              placeholder="Ví dụ: Đại số, Hình học, Ôn tập..."
+              {...register('subject')}
+            />
+          </Field>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Field
+            id="manual-lesson-content"
+            label="Nội dung buổi học"
+            error={errors.lesson_content?.message}
+          >
+            <Textarea
+              id="manual-lesson-content"
+              rows={2}
+              placeholder="Nội dung kiến thức giảng dạy trong buổi..."
+              {...register('lesson_content')}
+            />
+          </Field>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Field
+            id="manual-lesson-homework"
+            label="BTVN"
+            error={errors.homework?.message}
+          >
+            <Textarea
+              id="manual-lesson-homework"
+              rows={2}
+              placeholder="Bài tập về nhà giao cho học sinh..."
+              {...register('homework')}
+            />
+          </Field>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Field
             id="manual-lesson-notes"
             label="Ghi chú"
             error={errors.notes?.message}
@@ -349,7 +402,7 @@ export function CreateManualLessonDialog({
             <Textarea
               id="manual-lesson-notes"
               rows={2}
-              placeholder="Nội dung buổi học..."
+              placeholder="Nhận xét thái độ, điểm số hoặc dặn dò..."
               {...register('notes')}
             />
           </Field>
@@ -378,6 +431,9 @@ export function LessonDetailDialog({
   const [mode, setMode] = useState<
     'detail' | 'reschedule' | 'status' | 'fee' | 'history'
   >('detail');
+  const [subjectDraft, setSubjectDraft] = useState<string | null>(null);
+  const [contentDraft, setContentDraft] = useState<string | null>(null);
+  const [homeworkDraft, setHomeworkDraft] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -415,6 +471,9 @@ export function LessonDetailDialog({
 
   const handleClose = () => {
     setMode('detail');
+    setSubjectDraft(null);
+    setContentDraft(null);
+    setHomeworkDraft(null);
     setNotesDraft(null);
     setCancelOpen(false);
     setCancelReason('');
@@ -425,14 +484,23 @@ export function LessonDetailDialog({
     onClose();
   };
 
+  const subjectValue = subjectDraft ?? lesson?.subject ?? '';
+  const contentValue = contentDraft ?? lesson?.lesson_content ?? '';
+  const homeworkValue = homeworkDraft ?? lesson?.homework ?? '';
   const notesValue = notesDraft ?? lesson?.notes ?? '';
 
   const handleSaveNotes = async () => {
     if (!lesson) return;
     await updateNotesMutation.mutateAsync({
+      subject: subjectValue.trim() ? subjectValue.trim() : null,
+      lesson_content: contentValue.trim() ? contentValue.trim() : null,
+      homework: homeworkValue.trim() ? homeworkValue.trim() : null,
       notes: notesValue.trim() ? notesValue.trim() : null,
       row_version: lesson.row_version,
     });
+    setSubjectDraft(null);
+    setContentDraft(null);
+    setHomeworkDraft(null);
     setNotesDraft(null);
   };
 
@@ -712,15 +780,46 @@ export function LessonDetailDialog({
                   </div>
                 )}
 
-                <Field id="lesson-detail-notes" label="Ghi chú buổi học">
-                  <Textarea
-                    id="lesson-detail-notes"
-                    rows={3}
-                    value={notesValue}
-                    onChange={(e) => setNotesDraft(e.target.value)}
-                    placeholder="Ghi chú nội dung dạy hoặc dặn dò..."
-                  />
-                </Field>
+                <div className="grid gap-3">
+                  <Field id="lesson-detail-subject" label="Môn học">
+                    <Input
+                      id="lesson-detail-subject"
+                      value={subjectValue}
+                      onChange={(e) => setSubjectDraft(e.target.value)}
+                      placeholder="Ví dụ: Đại số, Hình học, Ôn tập..."
+                    />
+                  </Field>
+
+                  <Field id="lesson-detail-content" label="Nội dung buổi học">
+                    <Textarea
+                      id="lesson-detail-content"
+                      rows={2}
+                      value={contentValue}
+                      onChange={(e) => setContentDraft(e.target.value)}
+                      placeholder="Kiến thức đã dạy trong buổi..."
+                    />
+                  </Field>
+
+                  <Field id="lesson-detail-homework" label="BTVN">
+                    <Textarea
+                      id="lesson-detail-homework"
+                      rows={2}
+                      value={homeworkValue}
+                      onChange={(e) => setHomeworkDraft(e.target.value)}
+                      placeholder="Bài tập về nhà..."
+                    />
+                  </Field>
+
+                  <Field id="lesson-detail-notes" label="Ghi chú buổi học">
+                    <Textarea
+                      id="lesson-detail-notes"
+                      rows={2}
+                      value={notesValue}
+                      onChange={(e) => setNotesDraft(e.target.value)}
+                      placeholder="Nhận xét, điểm số hoặc dặn dò..."
+                    />
+                  </Field>
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   {isPending ? (
@@ -744,7 +843,7 @@ export function LessonDetailDialog({
                     loading={updateNotesMutation.isPending}
                     onClick={handleSaveNotes}
                   >
-                    Lưu ghi chú
+                    Lưu nội dung & ghi chú
                   </Button>
                 </div>
               </div>

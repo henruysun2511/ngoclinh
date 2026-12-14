@@ -59,6 +59,7 @@ export class MailerService {
         html: options.html,
         text: options.text,
         replyTo: options.replyTo,
+        attachments: options.attachments,
       });
 
       this.logger.log(

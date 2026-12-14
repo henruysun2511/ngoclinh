@@ -26,6 +26,9 @@ export interface LessonItem {
   end_at: string;
   applied_fee: number;
   fee_source: FeeSource;
+  subject?: string | null;
+  lesson_content?: string | null;
+  homework?: string | null;
   notes: string | null;
   cancel_reason: string | null;
   cancelled_at: string | null;
@@ -98,11 +101,17 @@ export interface CreateManualLessonPayload {
   start_at: string;
   end_at: string;
   applied_fee?: number;
+  subject?: string;
+  lesson_content?: string;
+  homework?: string;
   notes?: string;
   request_key?: string;
 }
 
 export interface UpdateLessonPayload {
+  subject?: string | null;
+  lesson_content?: string | null;
+  homework?: string | null;
   notes?: string;
   row_version: number;
 }

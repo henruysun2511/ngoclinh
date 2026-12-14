@@ -13,8 +13,10 @@ import type {
   CreateStudentFeeRateInput,
   CreateStudentInput,
   CreateStudentStatusInput,
+  SendMonthlySheetEmailInput,
   StudentQueryParams,
   UpdateStudentInput,
+  UpsertDailyNoteInput,
 } from '../types/student.types';
 
 export const studentsKeys = {
@@ -27,6 +29,8 @@ export const studentsKeys = {
   statusHistory: (id: string) =>
     [...studentsKeys.detail(id), 'status-history'] as const,
   feeRates: (id: string) => [...studentsKeys.detail(id), 'fee-rates'] as const,
+  monthlySheet: (id: string, year: number, month: number) =>
+    [...studentsKeys.detail(id), 'monthly-sheet', year, month] as const,
 };
 
 export function useStudentsQuery(filters: StudentQueryParams) {
@@ -134,6 +138,58 @@ export function useAddStudentFeeRateMutation(id: string) {
     },
     onError: (err) => {
       toast.error('Không thể thiết lập mức học phí', {
+        description: extractErrorMessage(err),
+      });
+    },
+  });
+}
+
+export function useStudentMonthlySheetQuery(
+  id: string,
+  year: number,
+  month: number,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: studentsKeys.monthlySheet(id, year, month),
+    queryFn: ({ signal }) =>
+      studentService.getMonthlySheet(id, year, month, signal),
+    enabled: Boolean(id) && enabled,
+  });
+}
+
+export function useUpsertStudentDailyNoteMutation(
+  id: string,
+  year: number,
+  month: number,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpsertDailyNoteInput) =>
+      studentService.upsertDailyNote(id, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: studentsKeys.monthlySheet(id, year, month),
+      });
+      toast.success('Đã lưu ghi chú ngày.');
+    },
+    onError: (err) => {
+      toast.error('Không thể lưu ghi chú ngày', {
+        description: extractErrorMessage(err),
+      });
+    },
+  });
+}
+
+export function useSendMonthlySheetEmailMutation(id: string) {
+  return useMutation({
+    mutationFn: (input: SendMonthlySheetEmailInput) =>
+      studentService.sendMonthlySheetEmail(id, input),
+    onSuccess: (res) => {
+      toast.success(`Đã gửi bảng theo dõi tháng tới ${res.recipient_email}.`);
+    },
+    onError: (err) => {
+      toast.error('Không thể gửi email cho phụ huynh', {
         description: extractErrorMessage(err),
       });
     },

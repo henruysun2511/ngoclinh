@@ -49,6 +49,15 @@ export class Lesson extends VersionedBaseEntity {
   @Column({ type: 'bigint', nullable: true })
   charge_amount: string | null;
 
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  subject: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  lesson_content: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  homework: string | null;
+
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 

@@ -216,10 +216,30 @@ export class SessionsService {
       lessonId,
       dto.row_version,
       async (lesson, manager) => {
-        const beforeNotes = lesson.notes;
-        const nextNotes = dto.notes ?? null;
+        const beforeData = {
+          subject: lesson.subject,
+          lesson_content: lesson.lesson_content,
+          homework: lesson.homework,
+          notes: lesson.notes,
+        };
 
-        if (beforeNotes === nextNotes) {
+        const nextSubject =
+          dto.subject !== undefined ? dto.subject || null : lesson.subject;
+        const nextContent =
+          dto.lesson_content !== undefined
+            ? dto.lesson_content || null
+            : lesson.lesson_content;
+        const nextHomework =
+          dto.homework !== undefined ? dto.homework || null : lesson.homework;
+        const nextNotes =
+          dto.notes !== undefined ? dto.notes || null : lesson.notes;
+
+        if (
+          beforeData.subject === nextSubject &&
+          beforeData.lesson_content === nextContent &&
+          beforeData.homework === nextHomework &&
+          beforeData.notes === nextNotes
+        ) {
           return this.scheduleService.saveLessonAndHistory(
             userId,
             manager,
@@ -227,6 +247,9 @@ export class SessionsService {
           );
         }
 
+        lesson.subject = nextSubject;
+        lesson.lesson_content = nextContent;
+        lesson.homework = nextHomework;
         lesson.notes = nextNotes;
 
         return this.scheduleService.saveLessonAndHistory(
@@ -235,8 +258,13 @@ export class SessionsService {
           lesson,
           {
             change_type: LessonChangeType.NOTE,
-            before_data: { notes: beforeNotes },
-            after_data: { notes: nextNotes },
+            before_data: beforeData,
+            after_data: {
+              subject: nextSubject,
+              lesson_content: nextContent,
+              homework: nextHomework,
+              notes: nextNotes,
+            },
             reason: null,
           },
         );

@@ -86,12 +86,33 @@ export class AdjustLessonStatusDto extends PreviewStatusAdjustmentDto {
 }
 
 export class UpdateLessonNotesDto {
+  @ApiPropertyOptional({ nullable: true, example: 'Đại số' })
+  @ValidateIf((_obj, val) => val !== null && val !== undefined)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(120)
+  subject?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 'Luyện tập phép cộng trừ số nguyên' })
+  @ValidateIf((_obj, val) => val !== null && val !== undefined)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(4000)
+  lesson_content?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: '4 bài' })
+  @ValidateIf((_obj, val) => val !== null && val !== undefined)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(2000)
+  homework?: string | null;
+
   @ApiPropertyOptional({ nullable: true, example: 'Ôn tập chuyên đề hàm số' })
   @ValidateIf((_obj, val) => val !== null && val !== undefined)
   @Transform(trimString)
   @IsString()
   @MaxLength(1000)
-  notes: string | null;
+  notes?: string | null;
 
   @ApiProperty({ example: 1 })
   @Type(() => Number)

@@ -32,7 +32,10 @@ export interface AdjustLessonStatusPayload extends PreviewStatusAdjustmentPayloa
 }
 
 export interface UpdateLessonNotesPayload {
-  notes: string | null;
+  subject?: string | null;
+  lesson_content?: string | null;
+  homework?: string | null;
+  notes?: string | null;
   row_version: number;
 }
 

@@ -8,8 +8,11 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { Roles } from '../../../common/decorators/roles.decorator';
@@ -22,15 +25,22 @@ import {
   CreateStudentFeeRateDto,
   CreateStudentStatusDto,
   DuplicateCheckDto,
+  MonthlySheetQueryDto,
+  SendMonthlySheetEmailDto,
   StudentQueryDto,
   UpdateStudentDto,
+  UpsertDailyNoteDto,
 } from '../dto/request/students.dto';
+import { StudentsMonthlySheetService } from '../services/students-monthly-sheet.service';
 import { StudentsService } from '../services/students.service';
 
 @ApiTags('Students (STU)')
 @Controller({ path: 'students', version: '1' })
 export class StudentsController {
-  constructor(private readonly students: StudentsService) {}
+  constructor(
+    private readonly students: StudentsService,
+    private readonly monthlySheet: StudentsMonthlySheetService,
+  ) {}
 
   @Get()
   @Roles(UserRole.TUTOR, UserRole.ADMIN)
@@ -193,6 +203,91 @@ export class StudentsController {
       await this.students.addFeeRate(userId, id, dto),
       'Thiết lập mức học phí thành công',
       HttpStatus.CREATED,
+    );
+  }
+
+  @Get(':id/monthly-sheet')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Lấy bảng theo dõi học tập & học phí theo tháng của học sinh',
+    bearerAuth: true,
+  })
+  async getMonthlySheet(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: MonthlySheetQueryDto,
+  ) {
+    return ApiResponse.success(
+      await this.monthlySheet.getMonthlySheet(
+        userId,
+        id,
+        query.year,
+        query.month,
+      ),
+      'Lấy bảng theo dõi tháng thành công',
+    );
+  }
+
+  @Put(':id/daily-notes')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Lưu hoặc xóa ghi chú theo ngày của học sinh',
+    bodyType: UpsertDailyNoteDto,
+    bearerAuth: true,
+  })
+  async upsertDailyNote(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpsertDailyNoteDto,
+  ) {
+    return ApiResponse.success(
+      await this.monthlySheet.upsertDailyNote(userId, id, dto),
+      'Lưu ghi chú ngày thành công',
+    );
+  }
+
+  @Get(':id/monthly-sheet/export')
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Xuất file Excel bảng theo dõi tháng của học sinh',
+    bearerAuth: true,
+  })
+  async exportMonthlySheetExcel(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: MonthlySheetQueryDto,
+    @Res() res: Response,
+  ) {
+    const { buffer, filename } = await this.monthlySheet.exportExcel(
+      userId,
+      id,
+      query.year,
+      query.month,
+    );
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(buffer);
+  }
+
+  @Post(':id/monthly-sheet/send-email')
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.TUTOR, UserRole.ADMIN)
+  @SwaggerDoc({
+    summary: 'Gửi bảng theo dõi tháng & học phí qua email cho phụ huynh',
+    bodyType: SendMonthlySheetEmailDto,
+    bearerAuth: true,
+  })
+  async sendMonthlySheetEmail(
+    @CurrentUser('id') userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SendMonthlySheetEmailDto,
+  ) {
+    return ApiResponse.success(
+      await this.monthlySheet.sendEmailToParent(userId, id, dto),
+      'Đã gửi bảng theo dõi tháng qua email cho phụ huynh',
     );
   }
 }

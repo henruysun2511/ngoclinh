@@ -261,7 +261,10 @@ export class ScheduleService {
               ? FeeSource.OVERRIDE
               : FeeSource.DEFAULT,
           charge_amount: null,
-          notes: dto.notes ?? null,
+          subject: dto.subject || null,
+          lesson_content: dto.lesson_content || null,
+          homework: dto.homework || null,
+          notes: dto.notes || null,
           confirmed_at: null,
           schedule_revision: 1,
           request_key: requestKey,
@@ -283,8 +286,17 @@ export class ScheduleService {
       if (lesson.row_version !== dto.row_version)
         throw new ScheduleVersionConflictException();
 
-      const beforeData = { notes: lesson.notes };
-      if (dto.notes !== undefined) lesson.notes = dto.notes;
+      const beforeData = {
+        subject: lesson.subject,
+        lesson_content: lesson.lesson_content,
+        homework: lesson.homework,
+        notes: lesson.notes,
+      };
+      if (dto.subject !== undefined) lesson.subject = dto.subject || null;
+      if (dto.lesson_content !== undefined)
+        lesson.lesson_content = dto.lesson_content || null;
+      if (dto.homework !== undefined) lesson.homework = dto.homework || null;
+      if (dto.notes !== undefined) lesson.notes = dto.notes || null;
       const saved = await lessonRepo.save(lesson);
 
       await manager.getRepository(LessonHistory).save(
@@ -293,7 +305,12 @@ export class ScheduleService {
           actor_id: userId,
           change_type: LessonChangeType.UPDATE,
           before_data: beforeData,
-          after_data: { notes: saved.notes },
+          after_data: {
+            subject: saved.subject,
+            lesson_content: saved.lesson_content,
+            homework: saved.homework,
+            notes: saved.notes,
+          },
           reason: null,
         }),
       );

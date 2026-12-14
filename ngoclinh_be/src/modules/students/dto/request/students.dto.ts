@@ -318,3 +318,50 @@ export class CreateStudentFeeRateDto {
   @Min(1, { message: 'row_version phải >= 1' })
   row_version: number;
 }
+
+export class MonthlySheetQueryDto {
+  @ApiProperty({ example: 2026 })
+  @Type(() => Number)
+  @IsInt({ message: 'Năm phải là số nguyên' })
+  @Min(2000)
+  @Max(2100)
+  year: number;
+
+  @ApiProperty({ example: 11 })
+  @Type(() => Number)
+  @IsInt({ message: 'Tháng phải là số nguyên từ 1 đến 12' })
+  @Min(1)
+  @Max(12)
+  month: number;
+}
+
+export class UpsertDailyNoteDto {
+  @ApiProperty({ example: '2026-11-13' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'Ngày ghi chú phải theo định dạng YYYY-MM-DD',
+  })
+  note_date: string;
+
+  @ApiPropertyOptional({ nullable: true, example: 'Bài thi giữa kì: 8.25 điểm' })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(2000, { message: 'Ghi chú tối đa 2000 ký tự' })
+  note?: string | null;
+}
+
+export class SendMonthlySheetEmailDto extends MonthlySheetQueryDto {
+  @ApiPropertyOptional({ nullable: true, example: 'phuhuynh@example.com' })
+  @ValidateIf((_o, v) => v !== undefined && v !== null && v !== '')
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: 'Email người nhận không hợp lệ' })
+  @MaxLength(254)
+  recipient_email?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @ValidateIf((_o, v) => v !== undefined && v !== null)
+  @Transform(trimString)
+  @IsString()
+  @MaxLength(1000, { message: 'Lời nhắn tối đa 1000 ký tự' })
+  custom_message?: string | null;
+}
