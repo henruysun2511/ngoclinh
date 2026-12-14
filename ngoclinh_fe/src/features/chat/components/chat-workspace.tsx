@@ -533,13 +533,13 @@ export function ChatWorkspace() {
                           <div
                             className={`flex max-w-[85%] flex-col ${
                               mine
-                                ? 'self-start items-start'
-                                : 'self-end items-end'
+                                ? 'self-end items-end'
+                                : 'self-start items-start'
                             }`}
                           >
                             <div
                               className={`mb-1 text-[11px] font-bold text-muted-foreground ${
-                                mine ? 'pl-10' : 'pr-10'
+                                mine ? 'pr-10' : 'pl-10'
                               }`}
                             >
                               {mine ? 'Bạn' : activePeer.full_name}
@@ -547,7 +547,7 @@ export function ChatWorkspace() {
 
                             <div
                               className={`flex items-end gap-2 ${
-                                mine ? '' : 'flex-row-reverse'
+                                mine ? 'flex-row-reverse' : ''
                               }`}
                             >
                               <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-border bg-mint text-[11px] font-extrabold text-[#2d2540]">
@@ -577,11 +577,11 @@ export function ChatWorkspace() {
                               <div className="flex min-w-0 flex-col gap-1.5">
                                 {m.content && (
                                   <div
-                                    className={`min-w-0 border-2 border-[#2d2540] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words text-[#2d2540] ${
-                                      mine
-                                        ? 'rounded-[13px_13px_13px_3px] bg-[#f4b4db] shadow-[3px_3px_0_var(--primary)]'
-                                        : 'rounded-[13px_13px_3px_13px] bg-white shadow-[3px_3px_0_var(--mint)]'
-                                    }`}
+                                      className={`min-w-0 border-2 border-[#2d2540] px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words text-[#2d2540] ${
+                                        mine
+                                          ? 'rounded-[13px_13px_3px_13px] bg-[#f4b4db] shadow-[3px_3px_0_var(--primary)]'
+                                          : 'rounded-[13px_13px_13px_3px] bg-white shadow-[3px_3px_0_var(--mint)]'
+                                      }`}
                                   >
                                     <p>{m.content}</p>
                                   </div>
@@ -596,8 +596,8 @@ export function ChatWorkspace() {
                                       }
                                       className={`block cursor-zoom-in overflow-hidden border-2 border-[#2d2540] transition-opacity hover:opacity-90 ${
                                         mine
-                                          ? 'rounded-[13px_13px_13px_3px] shadow-[3px_3px_0_var(--primary)]'
-                                          : 'rounded-[13px_13px_3px_13px] shadow-[3px_3px_0_var(--mint)]'
+                                          ? 'rounded-[13px_13px_3px_13px] shadow-[3px_3px_0_var(--primary)]'
+                                          : 'rounded-[13px_13px_13px_3px] shadow-[3px_3px_0_var(--mint)]'
                                       }`}
                                       title="Nhấn để xem ảnh lớn"
                                     >
@@ -627,7 +627,7 @@ export function ChatWorkspace() {
 
                             <div
                               className={`mt-1 text-[10px] text-muted-foreground ${
-                                mine ? 'pl-10' : 'pr-10'
+                                mine ? 'pr-10' : 'pl-10'
                               }`}
                             >
                               {toHcmTimeHm(m.created_at)}
