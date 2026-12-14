@@ -80,7 +80,7 @@ export function DashboardView() {
         <PageHeader
           eyebrow="SỔ TAY QUẢN TRỊ"
           title={`Chào ${user.full_name}!`}
-          description="Quản lý tài khoản gia sư và vận hành hệ thống Ngọc Linh."
+          description="Quản lý tài khoản gia sư và vận hành hệ thống Mèo Béo."
         />
         <Card tone="yellow" className="p-5">
           <p className="text-sm font-semibold">

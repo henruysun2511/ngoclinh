@@ -111,7 +111,7 @@ const PRESETS: Record<string, Partial<DraftState>> = {
     kind: 'warning',
     blocking_mode: 'BLOCKING',
     sender_name: 'Ban quản trị',
-    sender_role: 'Quản trị hệ thống Ngọc Linh',
+    sender_role: 'Quản trị hệ thống Mèo Béo',
     title: 'Thông báo bảo trì hệ thống khẩn cấp',
     message:
       'Hệ thống đang tiến hành nâng cấp dữ liệu trong ít phút. Vui lòng tạm dừng thao tác cho đến khi thông báo này được gỡ bỏ.',

@@ -12,7 +12,7 @@ import '@fontsource/patrick-hand/latin-400.css';
 import './globals.css';
 import { Providers } from './providers';
 export const metadata: Metadata = {
-  title: { default: 'Ngọc Linh · Sổ tay gia sư', template: '%s · Ngọc Linh' },
+  title: { default: 'Mèo Béo · Sổ tay gia sư', template: '%s · Mèo Béo' },
   description: 'Sổ tay quản lý học sinh, lịch dạy và học phí của gia sư.',
   robots: { index: false, follow: false },
   referrer: 'same-origin',

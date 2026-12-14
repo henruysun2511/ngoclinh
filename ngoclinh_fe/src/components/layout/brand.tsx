@@ -9,7 +9,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       </span>
       <span className={cn(compact && 'min-[901px]:hidden')}>
         <span className="block text-lg font-extrabold leading-tight tracking-tight">
-          Ngọc Linh<span className="text-pink-strong">.</span>
+          Mèo Béo<span className="text-pink-strong">.</span>
         </span>
         <span className="font-hand text-base leading-tight">sổ tay gia sư</span>
       </span>

@@ -5,5 +5,5 @@ if (!['http:', 'https:'].includes(parsed.protocol))
   throw new Error('NEXT_PUBLIC_API_URL phải dùng HTTP hoặc HTTPS');
 export const env = {
   API_URL: apiUrl.replace(/\/+$/, ''),
-  APP_NAME: 'Ngọc Linh',
+  APP_NAME: 'Mèo Béo',
 } as const;

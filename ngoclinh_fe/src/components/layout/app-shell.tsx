@@ -125,7 +125,7 @@ export function AppShell({
         >
           <Link
             href={preview ? '/dev/ui' : '/dashboard'}
-            aria-label="Ngọc Linh - Trang chính"
+            aria-label="Mèo Béo - Trang chính"
           >
             <Brand compact={collapsed} />
           </Link>
