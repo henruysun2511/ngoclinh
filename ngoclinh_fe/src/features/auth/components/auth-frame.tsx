@@ -48,7 +48,7 @@ export function AuthFrame({
                   className="pointer-events-none absolute -top-[13px] left-1/2 -ml-[52px] h-[26px] w-[105px] rotate-4 bg-[#69dfe1c9]"
                 />
                 <p className="font-hand text-[23px] leading-[32px]">
-                  Sổ ghi nhớ của Ngọc Linh
+                  Sổ ghi nhớ của cô giáo
                 </p>
                 <ul className="my-[9px] list-none p-0">
                   <li className="flex min-h-[32px] items-center gap-2.5 text-[14px] font-semibold">
