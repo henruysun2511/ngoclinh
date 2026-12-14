@@ -55,6 +55,16 @@ apiClient.interceptors.response.use(
         return Promise.reject(toApiError(failure));
       }
     }
+    if (axios.isAxiosError(error)) {
+      const payload = error.response?.data as
+        | { code?: string; message?: string }
+        | undefined;
+      if (payload?.code === 'ACCOUNT_LOCKED') {
+        useAuthStore
+          .getState()
+          .setAccountLocked(true, payload.message ?? null);
+      }
+    }
     return Promise.reject(toApiError(error));
   },
 );

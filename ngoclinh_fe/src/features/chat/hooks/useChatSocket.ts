@@ -155,6 +155,12 @@ export function useChatSocket({
       void queryClient.invalidateQueries({ queryKey: ['broadcasts', 'active'] });
     });
 
+    socket.on('account:locked', (payload?: { message?: string }) => {
+      useAuthStore
+        .getState()
+        .setAccountLocked(true, payload?.message ?? null);
+    });
+
     return () => {
       socket.disconnect();
       socketRef.current = null;

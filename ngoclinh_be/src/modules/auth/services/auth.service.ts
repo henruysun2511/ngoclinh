@@ -25,6 +25,7 @@ import {
   PASSWORD_HASH_ROUNDS,
 } from '../constants/auth.constant';
 import {
+  AccountLockedException,
   InvalidCredentialsException,
   InvalidCurrentPasswordException,
   InvalidResetTokenException,
@@ -118,9 +119,10 @@ export class AuthService {
       throw new InvalidSessionException();
     }
     const session = await this.sessions.findWithUser(sessionId, subject);
+    if (!session) throw new InvalidSessionException();
+    if (!session.user?.is_active) throw new AccountLockedException();
     if (
       !this.isSessionActive(session) ||
-      !session.user?.is_active ||
       !Object.values(UserRole).includes(session.user.role)
     )
       throw new InvalidSessionException();
@@ -143,10 +145,10 @@ export class AuthService {
     if (
       !candidate ||
       !valid ||
-      !candidate.is_active ||
       !Object.values(UserRole).includes(candidate.role)
     )
       throw new InvalidCredentialsException();
+    if (!candidate.is_active) throw new AccountLockedException();
 
     return this.dataSource.transaction(async (manager) => {
       const user = await this.lockedUser(candidate.id, manager);

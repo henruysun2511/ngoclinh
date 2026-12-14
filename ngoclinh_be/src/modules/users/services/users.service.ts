@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { UserRole } from '../../../common/enums/user-role.enum';
 import { PaginatedResponse } from '../../../common/response/paginated-response';
+import { ChatGateway } from '../../chat/gateways/chat.gateway';
 import { User } from '../entities/user.entity';
 import {
   UserRepository,
@@ -33,6 +34,7 @@ import {
 } from '../exceptions/user.exception';
 import { PASSWORD_HASH_ROUNDS } from '../../auth/constants/auth.constant';
 import {
+  AccountLockedException,
   InvalidSessionException,
   PasswordConfirmationException,
 } from '../../auth/exceptions/auth.exception';
@@ -44,11 +46,14 @@ export class UsersService {
     private readonly mapper: UserMapper,
     private readonly dataSource: DataSource,
     private readonly auditService: AuditService,
+    @Inject(forwardRef(() => ChatGateway))
+    private readonly chatGateway: ChatGateway,
   ) {}
 
   async profile(id: string): Promise<ProfileDto> {
     const user = await this.users.findById(id);
-    if (!user?.is_active) throw new InvalidSessionException();
+    if (!user) throw new InvalidSessionException();
+    if (!user.is_active) throw new AccountLockedException();
     return this.mapper.toProfile(user);
   }
 
@@ -171,55 +176,67 @@ export class UsersService {
     version: number,
     changes: Partial<Pick<User, 'role' | 'is_active'>>,
   ): Promise<UserAdminDto> {
-    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
-      // Serialize admin mutations before locking users: concurrent demotions cannot both remove the last admin.
-      await this.users.lockAdministration(manager);
-      await this.requireAdmin(actorId, manager);
-      const target = await this.users.findForUpdate(id, manager);
-      if (!target) throw new UserNotFoundException();
-      if (target.row_version !== version)
-        throw new UserVersionConflictException();
-      const nextRole = changes.role ?? target.role;
-      const nextActive = changes.is_active ?? target.is_active;
-      if (target.role === nextRole && target.is_active === nextActive)
-        return this.mapper.toAdminResponse(target);
-      if (
-        target.role === UserRole.ADMIN &&
-        target.is_active &&
-        (nextRole !== UserRole.ADMIN || !nextActive)
-      ) {
-        if ((await this.users.countActiveAdmins(manager)) <= 1)
-          throw new LastActiveAdminException();
-      }
-      const updated = await this.users.updateAccess(
-        id,
-        version,
-        changes,
-        manager,
-      );
-      if (!updated) throw new UserVersionConflictException();
-      await this.users.revokeCredentials(id, manager);
-      await this.auditService.record(
-        {
-          actor_id: actorId,
-          module: AuditModuleName.USERS,
-          action: AuditAction.STATUS_CHANGE,
-          entity_type: 'user',
-          entity_id: updated.id,
-          summary: `Cập nhật quyền/trạng thái tài khoản ${updated.full_name}`,
-          before_data: {
-            role: target.role,
-            is_active: target.is_active,
+    const result = await this.dataSource.transaction(
+      'READ COMMITTED',
+      async (manager) => {
+        // Serialize admin mutations before locking users: concurrent demotions cannot both remove the last admin.
+        await this.users.lockAdministration(manager);
+        await this.requireAdmin(actorId, manager);
+        const target = await this.users.findForUpdate(id, manager);
+        if (!target) throw new UserNotFoundException();
+        if (target.row_version !== version)
+          throw new UserVersionConflictException();
+        const nextRole = changes.role ?? target.role;
+        const nextActive = changes.is_active ?? target.is_active;
+        if (target.role === nextRole && target.is_active === nextActive)
+          return this.mapper.toAdminResponse(target);
+        if (
+          target.role === UserRole.ADMIN &&
+          target.is_active &&
+          (nextRole !== UserRole.ADMIN || !nextActive)
+        ) {
+          if ((await this.users.countActiveAdmins(manager)) <= 1)
+            throw new LastActiveAdminException();
+        }
+        const updated = await this.users.updateAccess(
+          id,
+          version,
+          changes,
+          manager,
+        );
+        if (!updated) throw new UserVersionConflictException();
+        await this.users.revokeCredentials(id, manager);
+        await this.auditService.record(
+          {
+            actor_id: actorId,
+            module: AuditModuleName.USERS,
+            action: AuditAction.STATUS_CHANGE,
+            entity_type: 'user',
+            entity_id: updated.id,
+            summary: `Cập nhật quyền/trạng thái tài khoản ${updated.full_name}`,
+            before_data: {
+              role: target.role,
+              is_active: target.is_active,
+            },
+            after_data: {
+              role: updated.role,
+              is_active: updated.is_active,
+            },
           },
-          after_data: {
-            role: updated.role,
-            is_active: updated.is_active,
-          },
-        },
-        manager,
+          manager,
+        );
+        return this.mapper.toAdminResponse(updated);
+      },
+    );
+
+    if (changes.is_active === false && !result.is_active) {
+      this.chatGateway.emitAccountLocked(
+        result.id,
+        'Tài khoản của bạn đã bị khóa bởi quản trị viên. Vui lòng liên hệ Ban quản trị để được hỗ trợ.',
       );
-      return this.mapper.toAdminResponse(updated);
-    });
+    }
+
+    return result;
   }
 
   async listActiveTutorIds(): Promise<string[]> {

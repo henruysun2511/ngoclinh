@@ -22,6 +22,17 @@ export class InvalidSessionException extends AppError {
   }
 }
 
+export class AccountLockedException extends AppError {
+  constructor() {
+    super({
+      code: AUTH_ERROR_CODE.ACCOUNT_LOCKED,
+      message:
+        'Tài khoản của bạn đã bị khóa bởi quản trị viên. Vui lòng liên hệ Ban quản trị để được hỗ trợ.',
+      statusCode: HttpStatus.FORBIDDEN,
+    });
+  }
+}
+
 export class InvalidCurrentPasswordException extends AppError {
   constructor() {
     super({

@@ -164,6 +164,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
+  emitAccountLocked(userId: string, message: string) {
+    this.server.to(`user:${userId}`).emit('account:locked', { message });
+  }
+
   @SubscribeMessage('chat:send')
   async handleSend(
     @ConnectedSocket() client: AuthedSocket,

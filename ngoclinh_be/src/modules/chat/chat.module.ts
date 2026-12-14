@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppConfig } from '../../config/app.config';
@@ -13,7 +13,7 @@ import { ChatService } from './services/chat.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([ChatConversation, ChatMessage, User]),
-    UsersModule,
+    forwardRef(() => UsersModule),
     JwtModule.registerAsync({
       useFactory: () => ({
         secret: AppConfig.JWT_SECRET,
