@@ -1,11 +1,21 @@
 import { Injectable } from '@nestjs/common';
+import { Between, DataSource } from 'typeorm';
+import { UserRole } from '../../../common/enums/user-role.enum';
+import { AuditLog } from '../../audit/entities/audit-log.entity';
+import { AdminBroadcastRecipient } from '../../broadcasts/entities/admin-broadcast-recipient.entity';
+import { AdminBroadcast } from '../../broadcasts/entities/admin-broadcast.entity';
+import { ChatConversation } from '../../chat/entities/chat-conversation.entity';
+import { ChatMessage } from '../../chat/entities/chat-message.entity';
 import { PaymentsService } from '../../payments/services/payments.service';
 import { LessonStatus } from '../../schedule/constants/schedule.constant';
+import { Lesson } from '../../schedule/entities/lesson.entity';
 import { ScheduleService } from '../../schedule/services/schedule.service';
 import { DEFAULT_TIMEZONE } from '../../settings/constants/settings.constant';
 import { StudentStatus } from '../../students/constants/students.constant';
+import { Student } from '../../students/entities/student.entity';
 import { StudentsService } from '../../students/services/students.service';
 import { TuitionService } from '../../tuition/services/tuition.service';
+import { User } from '../../users/entities/user.entity';
 
 function currentYm(): string {
   return new Date()
@@ -26,6 +36,7 @@ function monthRange(ym: string): { from: Date; to: Date } {
 @Injectable()
 export class DashboardService {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly studentsService: StudentsService,
     private readonly scheduleService: ScheduleService,
     private readonly tuitionService: TuitionService,
@@ -188,6 +199,143 @@ export class DashboardService {
       outstanding_balance: allDebts.summary.total_balance,
       unpaid_statements_count: allDebts.items.filter((d) => d.balance > 0)
         .length,
+    };
+  }
+
+  async getAdminOverview(adminId: string) {
+    const ym = currentYm();
+    const { from, to } = monthRange(ym);
+
+    const [
+      allUsers,
+      recentUsers,
+      unreadChatRaw,
+      broadcasts,
+      totalStudents,
+      monthLessons,
+      recentAudits,
+    ] = await Promise.all([
+      this.dataSource
+        .getRepository(User)
+        .find({ select: ['id', 'role', 'is_active'] }),
+      this.dataSource.getRepository(User).find({
+        order: { created_at: 'DESC' },
+        take: 5,
+        select: [
+          'id',
+          'full_name',
+          'login_email',
+          'role',
+          'is_active',
+          'created_at',
+        ],
+      }),
+      this.dataSource
+        .getRepository(ChatMessage)
+        .createQueryBuilder('m')
+        .innerJoin(ChatConversation, 'c', 'c.id = m.conversation_id')
+        .where('c.admin_id = :adminId', { adminId })
+        .andWhere('m.sender_id != :adminId', { adminId })
+        .andWhere('m.read_at IS NULL')
+        .getCount(),
+      this.dataSource.getRepository(AdminBroadcast).find({
+        order: { created_at: 'DESC' },
+        take: 20,
+      }),
+      this.dataSource.getRepository(Student).count(),
+      this.dataSource.getRepository(Lesson).find({
+        where: { start_at: Between(from, to) },
+        select: ['id', 'status'],
+      }),
+      this.dataSource.getRepository(AuditLog).find({
+        order: { created_at: 'DESC' },
+        take: 8,
+        select: [
+          'id',
+          'actor_name',
+          'actor_role',
+          'module',
+          'action',
+          'summary',
+          'created_at',
+        ],
+      }),
+    ]);
+
+    const recentBroadcastIds = broadcasts.slice(0, 5).map((b) => b.id);
+    const recipients = recentBroadcastIds.length
+      ? await this.dataSource
+          .getRepository(AdminBroadcastRecipient)
+          .createQueryBuilder('r')
+          .where('r.broadcast_id IN (:...ids)', { ids: recentBroadcastIds })
+          .select(['r.broadcast_id', 'r.acknowledged_at'])
+          .getMany()
+      : [];
+
+    const recipientStats = new Map<
+      string,
+      { total: number; acknowledged: number }
+    >();
+    for (const r of recipients) {
+      const cur = recipientStats.get(r.broadcast_id) ?? {
+        total: 0,
+        acknowledged: 0,
+      };
+      cur.total += 1;
+      if (r.acknowledged_at) cur.acknowledged += 1;
+      recipientStats.set(r.broadcast_id, cur);
+    }
+
+    const activeUsers = allUsers.filter((u) => u.is_active).length;
+    const tutorCount = allUsers.filter((u) => u.role === UserRole.TUTOR).length;
+    const adminCount = allUsers.filter((u) => u.role === UserRole.ADMIN).length;
+
+    const activePopupsCount = broadcasts.filter(
+      (b) => b.is_active && b.display_style === 'POPUP',
+    ).length;
+    const activeMinisCount = broadcasts.filter(
+      (b) => b.is_active && b.display_style === 'MINI_MARQUEE',
+    ).length;
+
+    return {
+      month: ym,
+      users: {
+        total: allUsers.length,
+        active: activeUsers,
+        locked: allUsers.length - activeUsers,
+        tutors: tutorCount,
+        admins: adminCount,
+        recent: recentUsers,
+      },
+      support: {
+        unread_chat_count: unreadChatRaw,
+        active_popups_count: activePopupsCount,
+        active_minis_count: activeMinisCount,
+        recent_broadcasts: broadcasts.slice(0, 5).map((b) => {
+          const stats = recipientStats.get(b.id) ?? {
+            total: 0,
+            acknowledged: 0,
+          };
+          return {
+            id: b.id,
+            title: b.title,
+            display_style: b.display_style,
+            blocking_mode: b.blocking_mode,
+            is_active: b.is_active,
+            created_at: b.created_at,
+            total_recipients: stats.total,
+            acknowledged_count: stats.acknowledged,
+          };
+        }),
+      },
+      platform: {
+        total_students: totalStudents,
+        lessons_this_month: monthLessons.length,
+        lessons_taught: monthLessons.filter(
+          (l) => l.status === LessonStatus.TAUGHT,
+        ).length,
+      },
+      recent_audits: recentAudits,
     };
   }
 }

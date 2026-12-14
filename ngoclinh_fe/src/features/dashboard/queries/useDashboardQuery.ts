@@ -8,6 +8,7 @@ export const dashboardKeys = {
   teaching: (month: string) => [...dashboardKeys.all, 'teaching', month] as const,
   tasks: () => [...dashboardKeys.all, 'tasks'] as const,
   finance: (month: string) => [...dashboardKeys.all, 'finance', month] as const,
+  admin: () => [...dashboardKeys.all, 'admin'] as const,
 };
 
 export function useDashboardTeachingQuery(month: string, enabled = true) {
@@ -30,6 +31,14 @@ export function useDashboardFinanceQuery(month: string, enabled = true) {
   return useQuery({
     queryKey: dashboardKeys.finance(month),
     queryFn: () => dashboardService.getFinance(month),
+    enabled,
+  });
+}
+
+export function useDashboardAdminQuery(enabled = true) {
+  return useQuery({
+    queryKey: dashboardKeys.admin(),
+    queryFn: () => dashboardService.getAdminOverview(),
     enabled,
   });
 }

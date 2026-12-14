@@ -27,6 +27,7 @@ import { useConfirmLessonMutation } from '@/features/sessions/queries/useSession
 import { useRemindersQuery } from '@/features/settings/queries/useSettingsQuery';
 import { formatVnd } from '@/features/students/components/student-status-badge';
 import { useProfile } from '@/features/users/queries/useProfileQuery';
+import { AdminDashboardView } from './admin-dashboard-view';
 import {
   useDashboardFinanceQuery,
   useDashboardTasksQuery,
@@ -41,12 +42,17 @@ export function DashboardView() {
   );
   const [createLessonOpen, setCreateLessonOpen] = useState(false);
 
+  const isAdmin = user?.role === 'admin';
   const isTutor = user?.role === 'tutor';
   const teachingQuery = useDashboardTeachingQuery(monthYm, isTutor);
   const tasksQuery = useDashboardTasksQuery(isTutor);
   const financeQuery = useDashboardFinanceQuery(monthYm, isTutor);
   const remindersQuery = useRemindersQuery();
   const confirmMutation = useConfirmLessonMutation();
+
+  if (isAdmin) {
+    return <AdminDashboardView adminName={user?.full_name} />;
+  }
 
   const lessonReminder = remindersQuery.data?.find(
     (r) => r.type === 'BEFORE_LESSON',

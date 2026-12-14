@@ -40,4 +40,12 @@ export class DashboardController {
     const data = await this.dashboardService.getFinanceOverview(userId, month);
     return ApiResponse.success(data, 'Lấy tổng quan tài chính thành công');
   }
+
+  @Roles(UserRole.ADMIN)
+  @Get('admin')
+  @SwaggerDoc({ summary: 'Tổng quan hệ thống dành cho Admin' })
+  async getAdminOverview(@CurrentUser('id') adminId: string) {
+    const data = await this.dashboardService.getAdminOverview(adminId);
+    return ApiResponse.success(data, 'Lấy tổng quan admin thành công');
+  }
 }
