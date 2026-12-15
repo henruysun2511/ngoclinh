@@ -424,3 +424,11 @@
  .landing .ai-roadmap .ai-calendar-transfer b{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.landing .ai-roadmap :is(.ai-lab-message,.ai-typing i,.ai-mascot-eyes,.ai-mascot-ear){animation:none!important}.landing .ai-lab-option{transition:none}}
+
+/* Separate the AI character from the pink Admin identity. */
+.landing .ai-roadmap .ai-hero-note{align-items:center}
+.landing .ai-hero-note>img{border:1.5px solid var(--border);border-radius:50%;flex:none}
+.landing .ai-hero-note>span{flex:1}
+.landing .ai-roadmap .ai-lab-chat>header{background:var(--mint)}
+.landing .ai-roadmap .ai-lab-chat>header img,.landing .ai-roadmap .ai-speaker img,.landing .ai-roadmap .ai-mini-float img{background:#fffdfc;object-fit:contain}
+.landing .ai-roadmap .ai-mini-panel>b{background:var(--mint)}

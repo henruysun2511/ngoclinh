@@ -5,7 +5,7 @@ import { AiRoadmap } from "./ai-roadmap";
 const links = [
   {id:"future-attendance",label:"Điểm danh",icon:ClipboardCheck},
   {id:"future-library",label:"Kho tài liệu",icon:Folders},
-  {id:"future-ai",label:"Mèo AI",icon:Sparkles},
+  {id:"future-ai",label:"Mèo Gầy AI",icon:Sparkles},
 ];
 
 export function FutureSections() {
