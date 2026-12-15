@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { BookOpen, Calculator, CalendarDays, Coffee, FolderOpen, Headset, Palette, Sparkles, ChartNoAxesCombined } from "lucide-react";
+import { BookOpen, Calculator, CalendarDays, Coffee, CupSoda, FolderOpen, Headset, Palette, ShieldCheck, Sparkles, ChartNoAxesCombined } from "lucide-react";
 
 const members = [
-  {id:"beo",name:"Mèo Béo",role:"Trưởng phòng · Admin",avatar:"/images/landing/ec5cce034e.svg",tone:"#e88ec6",icon:Headset,greeting:"Chào cô, Béo đây!",mission:"Béo là Admin hỗ trợ thật. Béo quản trị hệ thống, tiếp nhận góp ý và giúp cô xử lý vấn đề kỹ thuật."},
   {id:"gay",name:"Mèo Gầy",role:"Trợ lý điều hành AI",avatar:"/images/mascots/meo-gay/idle.svg",tone:"#69dfe1",icon:Sparkles,greeting:"Cô cứ hỏi, có Gầy đây!",mission:"Gầy tiếp nhận yêu cầu, điều phối các trợ lý và tổng hợp kết quả để cô dễ dàng làm việc."},
+  {id:"beo",name:"Mèo Béo",role:"Trưởng phòng · Admin",avatar:"/images/landing/ec5cce034e.svg",tone:"#e88ec6",icon:Headset,greeting:"Chào cô, Béo đây!",mission:"Béo là Admin hỗ trợ thật. Béo quản trị hệ thống, tiếp nhận góp ý và giúp cô xử lý vấn đề kỹ thuật."},
   {id:"muop",name:"Mèo Mướp",role:"Thư ký điều phối",avatar:"/images/mascots/meo-muop/idle.svg",tone:"#e88ec6",icon:CalendarDays,greeting:"Mướp chào cô Linh!",mission:"Mướp sẽ sắp xếp lịch dạy, tìm giờ trống, nhắc việc và chuẩn bị kế hoạch mỗi ngày."},
   {id:"mun",name:"Mèo Mun",role:"Kế toán trưởng",avatar:"/images/mascots/meo-mun/idle.svg",tone:"#f6c964",icon:Calculator,greeting:"Chào cô, Mun giữ sổ tiền nhé!",mission:"Mun sẽ theo dõi học phí, công nợ, doanh thu và đối soát các khoản thanh toán."},
   {id:"mot",name:"Mèo Mọt",role:"Trưởng ban học thuật",avatar:"/images/mascots/meo-mot/idle.svg",tone:"#d5c3eb",icon:BookOpen,greeting:"Mọt chào cô, mình cùng học nhé!",mission:"Mọt sẽ soạn giáo án, bài tập, đề kiểm tra và tìm phương pháp giảng dạy phù hợp."},
@@ -50,19 +50,21 @@ export function OfficeShowcase(){
       <div className="office-room-grid">
         {members.map(m=>{
           const isSelected=selected===m.id;
+          const isAdmin=m.id==="beo";
           const Icon=m.icon;
-          return <div key={m.id} className={"office-workplace"+(isSelected?" is-selected":"")} style={{"--station-tone":m.tone} as CSSProperties}>
+          return <div key={m.id} className={"office-workplace"+(isAdmin?" office-admin":"")+(isSelected?" is-selected":"")} style={{"--station-tone":m.tone} as CSSProperties}>
             <button type="button" className="office-station" aria-label={"Gặp "+m.name} aria-expanded={isSelected} aria-controls={isSelected?"office-greeting-"+m.id:undefined} onClick={()=>setSelected(old=>old===m.id?null:m.id)}>
               <span className="office-rug" aria-hidden="true"/>
               <span className="office-chair" aria-hidden="true"/>
               <Image className="office-avatar" src={m.avatar} alt="" width={112} height={112}/>
+              {isAdmin&&<><span className="office-admin-badge" aria-hidden="true"><ShieldCheck size={14}/> ADMIN</span><Sparkles className="office-admin-sparkle" size={22} aria-hidden="true"/></>}
               <span className="office-desk" aria-hidden="true">
                 <span className="office-monitor"><Icon size={23}/><i/></span>
-                <span className="office-book"/><span className="office-mug"><Coffee size={15}/></span><span className="office-drawer"/>
+                <span className="office-book"/><span className="office-mug">{isAdmin?<CupSoda size={15}/>:<Coffee size={15}/>}</span><span className="office-drawer"/>
               </span>
               <span className="office-nameplate"><b>{m.name}</b><small>{m.role}</small></span>
             </button>
-            {isSelected&&<div className="office-greeting-bubble" id={"office-greeting-"+m.id} role="status"><b>{m.greeting}</b><p>{m.mission}</p>{m.id!=="beo"&&<small>Trợ lý AI · Dự kiến</small>}</div>}
+            {isSelected&&<div className="office-greeting-bubble" id={"office-greeting-"+m.id} role="status"><b>{m.greeting}</b><p>{m.mission}</p></div>}
           </div>;
         })}
       </div>

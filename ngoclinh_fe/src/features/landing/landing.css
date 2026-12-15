@@ -3656,7 +3656,8 @@ html:has(.landing) {
 .landing .nav .nav-links {
   position: static;
   justify-self: center;
-  gap: 22px;
+  gap: 16px;
+  white-space: nowrap;
 }
 .landing .landing-header-actions {
   display: flex;
@@ -3692,7 +3693,7 @@ html:has(.landing) {
   height: 100%;
   object-fit: cover;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   .landing .nav .nav-inner {
     grid-template-columns: minmax(0, 1fr) auto;
     height: 74px;
@@ -3714,6 +3715,8 @@ html:has(.landing) {
     flex-direction: column;
     align-items: stretch;
     gap: 3px;
+    max-height: calc(100dvh - 74px);
+    overflow-y: auto;
   }
   .landing .nav .nav-links.open {
     display: flex;

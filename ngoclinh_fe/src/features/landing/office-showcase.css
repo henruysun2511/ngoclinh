@@ -7,7 +7,7 @@
 .landing #future-office .office-heading>p{max-width:680px;margin:17px auto 0;line-height:1.65}
 .landing #future-office .visual.object-visual{padding:0;min-width:0}
 .landing #future-office .visual.object-visual::before{display:none}
-.landing .office-demo{min-width:0;max-width:1060px;margin:auto;color:var(--foreground)}
+.landing .office-demo{min-width:0;width:100%;margin:auto;color:var(--foreground)}
 .landing .office-scene{position:relative;border:2px solid var(--border);border-radius:8px;box-shadow:5px 5px 0 var(--border),8px 8px 0 var(--pink);background:#ecd7be;isolation:isolate}
 .landing .office-wall{height:150px;position:relative;background:repeating-linear-gradient(90deg,#f9e8f0 0 27px,#eed5e3 27px 28px);border-radius:6px 6px 0 0;overflow:hidden}
 .landing .office-wall-art{display:block;width:100%;height:100%}
@@ -45,6 +45,25 @@
 .landing .office-room-footer{display:flex;justify-content:center;align-items:center;gap:9px;padding:9px 12px 13px;color:#765178;font:17px/1.2 var(--font-handwriting);background:#f6d4e8;border-top:1.5px solid var(--border);border-radius:0 0 6px 6px}
 .landing .office-room-footer i{width:24px;height:1px;background:#c28caa}
 .landing .office-demo .future-demo-caption{margin:15px 0 0;text-align:center;font-size:11px;color:var(--muted-foreground)}
+/* The admin's desk keeps the room's proportions, with its own brass details. */
+.landing .office-admin .office-rug{background:#f6c964;opacity:.6;border:3px double #916034;border-radius:40%;transform:rotate(0)}
+.landing .office-admin .office-chair{background:#57405d;border-color:#f6c964;box-shadow:0 0 0 2px var(--border);border-radius:42% 42% 12% 12%}
+.landing .office-admin .office-avatar{box-shadow:0 0 0 3px #f6c964,0 0 0 5px var(--border)}
+.landing .office-admin .office-desk{background:#72465e;box-shadow:3px 4px 0 #493345;border-color:#2d2540}
+.landing .office-admin .office-desk::before{background:#a66e84;border-bottom-color:#f6c964}
+.landing .office-admin .office-desk::after{border-color:#57405d}
+.landing .office-admin .office-drawer{background:#613d54;border-color:#f6c964}
+.landing .office-admin .office-drawer::after{background:#f6c964}
+.landing .office-admin .office-book{background:#fff0ba;box-shadow:1px 2px 0 #f6c964}
+.landing .office-admin .office-mug{background:#f8d7eb;border-color:#2d2540;color:#72465e}
+.landing .office-admin .office-nameplate{background:#fff0ba;border:2px solid var(--border);box-shadow:2px 3px 0 #916034;border-radius:4px}
+.landing .office-admin .office-nameplate b{color:#63364e}
+.landing .office-admin .office-station:hover .office-nameplate,.landing .office-admin .office-station[aria-expanded="true"] .office-nameplate{background:#f6c964}
+.landing .office-admin-badge{position:absolute;z-index:3;right:2%;top:-4px;display:inline-flex;align-items:center;gap:4px;padding:5px 8px;background:#f6c964;color:var(--foreground);border:1.5px solid var(--border);border-radius:5px;box-shadow:2px 2px 0 var(--border);font-size:10px;font-weight:800;letter-spacing:.04em;transform:rotate(7deg)}
+.landing .office-admin-sparkle{position:absolute;left:15%;top:10%;color:#916034;fill:#f6c964;pointer-events:none}
+.landing .office-admin .office-greeting-bubble{background:#fff9e6;box-shadow:4px 4px 0 #f6c964}
+.landing .office-admin .office-greeting-bubble::after{background:#fff9e6}
+@media(max-width:640px){.landing .office-admin-badge{right:0;top:-5px;gap:3px;padding:3px 5px;font-size:8px}.landing .office-admin-badge svg{width:11px;height:11px}.landing .office-admin-sparkle{left:6%;top:14%;width:16px;height:16px}}
 @media(max-width:900px){.landing .office-room-grid{gap:16px;padding:16px}.landing .office-wall{height:120px}.landing .office-greeting-bubble{position:relative;bottom:auto;left:auto;right:auto;margin-top:12px}.landing .office-greeting-bubble::after{bottom:auto;top:-9px;border:0;border-left:2px solid var(--border);border-top:2px solid var(--border)}}
 @media(max-width:640px){.landing #future-office .office-feature-grid{gap:20px}.landing .office-wall{height:82px}.landing .office-wall-art{display:none}.landing .office-wall-mobile{display:block;position:absolute;top:15px;left:50%;transform:translateX(-50%);background:var(--primary);border:2px solid var(--border);box-shadow:3px 3px 0 var(--border);padding:8px 14px;white-space:nowrap;font-size:18px;font-weight:800}.landing .office-room-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:12px 8px}.landing .office-station{aspect-ratio:1.04}.landing .office-avatar{width:53%;left:24%;top:0}.landing .office-nameplate{left:0;right:0;padding:5px 2px}.landing .office-nameplate b{font-size:12px}.landing .office-nameplate small{font-size:9px;overflow-wrap:anywhere}.landing .office-desk{left:3%;right:3%}.landing .office-monitor svg{padding:1px}.landing .office-greeting-bubble{padding:8px;box-shadow:2px 2px 0 var(--station-tone)}.landing .office-greeting-bubble b{font-size:16px}.landing .office-greeting-bubble p{font-size:11px}.landing .office-room-footer{font-size:14px;gap:5px}.landing .office-room-footer i{width:12px}}
 @media(prefers-reduced-motion:reduce){.landing .office-avatar{transition:none}}

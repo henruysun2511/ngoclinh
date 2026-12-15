@@ -13,7 +13,8 @@ const links = [
   ["schedule", "Giảng dạy"],
   ["tuition", "Tài chính"],
   ["pinboard", "Góc ghi chú"],
-  ["chat", "Hỗ trợ"],
+  ["coming-soon", "Coming soon"],
+  ["future-ai", "Mèo Gầy AI"],
 ] as const;
 
 function AccountAvatar({ name, url }: { name: string; url?: string | null }) {

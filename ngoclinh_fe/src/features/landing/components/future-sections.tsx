@@ -72,8 +72,6 @@ export function FutureSections() {
               <div><span>02</span><div><b>Viết theo cách mình thích</b><p>Viết tay, gõ chữ, chọn giấy, thêm ảnh, sticker và trang trí.</p></div></div>
               <div><span>03</span><div><b>Lưu lại từng chặng đường</b><p>Ghi chép buổi dạy, tiến bộ học sinh và những điều đáng nhớ; có thể đính kèm dữ liệu nghiệp vụ khi được triển khai.</p></div></div>
             </div>
-            <p className="future-hand">Góc ghi chú để ghim điều cần nhớ. Sổ ghi chú để lưu lại từng trang ♡</p>
-            <a className="notebook-pinboard-link" href="#pinboard">Xem Góc ghi chú hiện tại ↗</a>
           </div>
           <div className="visual object-visual"><NotebookShowcase/></div>
         </div>
