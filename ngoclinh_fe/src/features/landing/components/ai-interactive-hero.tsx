@@ -15,23 +15,24 @@ const scenarios = [
 ];
 
 function AnimatedGay(){
-  return <svg className="ai-hero-mascot" viewBox="0 0 180 190" role="img" aria-label="Mèo Gầy AI, tai dài, áo vàng và khăn mint">
-    <circle cx="94" cy="98" r="78" fill="#2d2540"/>
-    <circle cx="90" cy="94" r="78" fill="var(--mint)" stroke="var(--border)" strokeWidth="2"/>
-    <circle cx="90" cy="94" r="68" fill="#fffdfc" stroke="var(--border)" strokeDasharray="5 5" strokeWidth="1.5"/>
-    <g stroke="#2d2540" strokeLinejoin="round">
-      <path d="M112 153 Q151 165 147 127 Q145 114 137 122" fill="none" strokeWidth="8" strokeLinecap="round"/>
-      <path d="M70 99 Q58 130 68 158 L81 169 L98 169 L112 158 Q122 130 108 99Z" fill="var(--primary)" strokeWidth="2.5"/>
-      <path d="M58 61 L49 15 L79 39 Q90 36 101 39 L131 15 L122 61 Q135 100 90 111 Q45 100 58 61Z" fill="#fff5da" strokeWidth="2.5"/>
-      <path className="ai-mascot-ear" d="M55 26 L61 48 L73 41Z" fill="var(--pink)" stroke="none"/>
-      <path className="ai-mascot-ear right" d="M125 26 L119 48 L107 41Z" fill="var(--pink)" stroke="none"/>
-      <g className="ai-mascot-eyes" stroke="none"><ellipse cx="75" cy="73" rx="3" ry="6" fill="#2d2540"/><ellipse cx="105" cy="73" rx="3" ry="6" fill="#2d2540"/></g>
-      <path d="M85 84 H95 L90 89Z" fill="var(--pink)" stroke="none"/>
-      <path d="M90 89 Q83 98 78 90 M90 89 Q97 98 102 90" fill="none" strokeWidth="2"/>
-      <path d="M71 111 L108 111 L96 127 L90 120 L84 127Z" fill="var(--mint)" strokeWidth="2"/>
-      <rect x="83" y="134" width="14" height="15" fill="white"/><text x="90" y="145" fontSize="9" fontWeight="800" textAnchor="middle" fill="#2d2540" stroke="none">AI</text>
-      <path d="M141 32 L146 45 L159 50 L146 55 L141 68 L136 55 L123 50 L136 45Z" fill="var(--primary)" strokeWidth="1.5"/>
-    </g>
+  // Same geometry as public/images/mascots/meo-gay/full-body.svg.
+  return <svg className="ai-hero-mascot" viewBox="-6 -6 112 112" role="img" aria-label="Mèo Gầy AI, tai dài, áo vàng và khăn mint">
+    <circle cx="50" cy="50" r="53" fill="#98ece0" stroke="#2d2540" strokeWidth="2"/><g stroke="#2d2540" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+<path d="M63 83q17 7 18-8 0-5-4-5" fill="none" strokeWidth="5"/>
+<path d="M42 60q-8 8-7 19l3 9 1 8h9l2-8 2 8h9l1-8 3-9q1-11-7-19Z" fill="#f6c964"/>
+<path d="m40 73-2 13m22-13 2 13" fill="none" strokeWidth="1.8"/>
+<g transform="translate(9 -1) scale(.82)"><path d="M28 40 23 8 42 24Q50 21 58 24L77 8 72 40Q82 54 71 67 63 77 50 78 37 77 29 67 18 54 28 40Z" fill="#fff5da"/>
+<path className="ai-mascot-ear" d="M29 16 40 28 31 35Z" fill="#e88ec6" strokeWidth="1.5"/>
+<path className="ai-mascot-ear right" d="M71 16 60 28 69 35Z" fill="#e88ec6" strokeWidth="1.5"/>
+<path d="M31 54 22 51m9 10-8 2m46-9 9-3m-9 10 8 2" fill="none" strokeWidth="2"/>
+<g className="ai-mascot-eyes"><ellipse cx="38" cy="49" rx="2.6" ry="3.4" fill="#2d2540" stroke="none"/><ellipse cx="62" cy="49" rx="2.6" ry="3.4" fill="#2d2540" stroke="none"/></g>
+<path d="M35 43q3-2 6-1m18 0q3-1 6 1" fill="none" strokeWidth="1.5"/>
+<path d="M47 58 50 61 53 58Z" fill="#e88ec6" strokeWidth="1.8"/>
+<path d="M50 61q-5 7-10 2m10-2q5 7 10 2" fill="none" strokeWidth="2.2"/></g>
+<path d="M39 65q11 5 22 0l-3 9-8-3-8 3Z" fill="#69dfe1" strokeWidth="2"/>
+<path d="m50 71 4 8 5-2-2-8" fill="#69dfe1" strokeWidth="1.8"/>
+<path d="M47 82q3-5 6 0-3 5-6 0Z" fill="#fff5da" strokeWidth="1.4"/>
+<path d="M87 16q2 7 8 9-6 2-8 9-2-7-8-9 6-2 8-9Z" fill="#f6c964" strokeWidth="1.5"/></g>
   </svg>;
 }
 
