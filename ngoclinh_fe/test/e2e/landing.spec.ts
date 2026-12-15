@@ -53,7 +53,7 @@ test("homepage is public, indexable and never connects to business APIs", async 
     "content",
     "index, follow",
   );
-  await expect(page.locator("main section")).toHaveCount(28);
+  await expect(page.locator("main section")).toHaveCount(29);
   await expect(page.locator(".v4-feature .copy-module")).toHaveCount(12);
   expect(
     await page.locator("#nav-links").evaluate((nav) => {
@@ -416,7 +416,7 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
     if ((request.url().includes("/api/v1/") || request.url().includes("socket.io")) && !request.url().endsWith("/auth/refresh")) requests.push(request.url());
   });
   await page.goto("/");
-  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(11);
+  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(12);
   await expect(page.locator(".future-disclaimer")).toContainText("Chưa phát hành");
   await page.locator(".future-index-link").click();
   await expect(page).toHaveURL(/#coming-soon$/);
@@ -445,7 +445,7 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   const library=page.getByTestId("future-library-demo");
   await library.getByRole("button",{name:/Đề kiểm tra/}).click();
   await expect(library.locator(".future-library-list")).toContainText("Đáp án.docx");
-  await expect(page.locator(".future-intro-cards a")).toHaveCount(4);
+  await expect(page.locator(".future-intro-cards a")).toHaveCount(5);
   const notebook=page.getByTestId("future-notebook-demo");
   await notebook.scrollIntoViewIfNeeded();
   await expect(notebook.locator(".journal-leaves")).toContainText("Thứ Ba, 15 tháng 12 ✦");
@@ -524,6 +524,19 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await briefing.getByRole("button",{name:/Mở thư/}).click();
   await expect(briefing.locator(".ai-letter")).toBeVisible();
   await expect(page.getByTestId("ai-modes-demo").locator("article")).toHaveCount(4);
+  const office=page.getByTestId("future-office-demo");
+  await expect(office.getByRole("button",{name:"Gặp Mèo Béo"})).toHaveAttribute("aria-pressed","true");
+  await office.getByRole("button",{name:"Báo lỗi hệ thống",exact:true}).click();
+  await expect(office.locator(".office-answer")).toContainText("Admin kiểm tra");
+  await office.getByRole("button",{name:"Gặp Mèo Gầy"}).click();
+  await expect(office.getByRole("button",{name:"Gặp Mèo Gầy"})).toHaveAttribute("aria-pressed","true");
+  await expect(office.locator(".office-answer")).toContainText("Chọn một việc");
+  await office.getByRole("button",{name:"Tổng hợp học phí",exact:true}).click();
+  await expect(office.locator(".office-answer")).toContainText("1.500.000đ");
+  await expect(office.getByRole("link",{name:"Khám phá Mèo Gầy AI"})).toHaveAttribute("href","#future-ai");
+  await office.getByRole("button",{name:"Đặt lại yêu cầu mẫu"}).click();
+  await expect(office.locator(".office-answer")).toContainText("Chọn một việc");
+
   for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

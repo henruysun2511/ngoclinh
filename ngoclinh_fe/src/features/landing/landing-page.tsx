@@ -5,6 +5,7 @@ import "./desk-showcases.css";
 import "./future-showcases.css";
 import "./notebook-showcase.css";
 import "./ai-roadmap.css";
+import "./office-showcase.css";
 import { LandingHeader } from "./components/header";
 import { LandingFooter } from "./components/footer";
 import { HeroSection } from "./components/hero-section";
