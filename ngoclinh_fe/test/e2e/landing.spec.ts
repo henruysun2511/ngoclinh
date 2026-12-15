@@ -53,7 +53,7 @@ test("homepage is public, indexable and never connects to business APIs", async 
     "content",
     "index, follow",
   );
-  await expect(page.locator("main section")).toHaveCount(17);
+  await expect(page.locator("main section")).toHaveCount(20);
   await expect(page.locator(".v4-feature .copy-module")).toHaveCount(12);
   expect(
     await page.locator("#nav-links").evaluate((nav) => {
@@ -410,4 +410,35 @@ test("remaining desk showcases use standalone components and work locally", asyn
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
+});
+
+test("future roadmap previews are local, clearly labeled and responsive", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const requests:string[]=[];
+  page.on("request", request=>{
+    if ((request.url().includes("/api/v1/") || request.url().includes("socket.io")) && !request.url().endsWith("/auth/refresh")) requests.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(3);
+  await expect(page.locator(".future-disclaimer")).toContainText("Chưa phát hành");
+  await page.locator(".future-index-link").click();
+  await expect(page).toHaveURL(/#coming-soon$/);
+  const attendance=page.getByTestId("future-attendance-demo");
+  const first=attendance.getByRole("button",{name:"Minh An – 03/12: Có mặt"});
+  await first.click();
+  await expect(attendance.getByRole("button",{name:"Minh An – 03/12: Đi muộn"})).toBeVisible();
+  await attendance.getByRole("button",{name:"Đặt lại",exact:true}).click();
+  await expect(first).toBeVisible();
+  const library=page.getByTestId("future-library-demo");
+  await library.getByRole("button",{name:/Đề kiểm tra/}).click();
+  await expect(library.locator(".future-library-list")).toContainText("Đáp án.docx");
+  const ai=page.getByTestId("future-ai-demo");
+  await ai.getByRole("button",{name:"Tháng này còn bao nhiêu học phí chưa thu?"}).click();
+  await expect(ai.locator(".future-ai-answer")).toContainText("500.000đ");
+  await expect(ai.locator(".future-demo-caption")).toContainText("chưa kết nối mô hình AI");
+  for(const width of [320,390,768,1024,1440]){
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  expect(requests).toEqual([]);
 });
