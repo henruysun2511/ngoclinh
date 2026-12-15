@@ -3906,9 +3906,9 @@ html:has(.landing) {
 }
 
 .landing #discover .discover-primary {
-  background: var(--foreground);
-  color: white;
-  box-shadow: 4px 4px 0 var(--pink);
+  background: var(--pink);
+  color: var(--foreground);
+  box-shadow: 4px 4px 0 var(--border);
 }
 .landing #discover .discover-feedback {
   background: var(--mint);

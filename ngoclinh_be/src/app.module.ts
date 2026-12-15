@@ -21,6 +21,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { PinboardModule } from './modules/pinboard/pinboard.module';
+import { FeedbackModule } from './modules/feedback/feedback.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { PinboardModule } from './modules/pinboard/pinboard.module';
     ChatModule,
     TasksModule,
     PinboardModule,
+    FeedbackModule,
     BroadcastsModule,
     AuditModule,
     ProductsModule, // Module CRUD mẫu, tách khỏi nghiệp vụ gia sư.

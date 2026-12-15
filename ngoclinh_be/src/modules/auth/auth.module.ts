@@ -42,6 +42,6 @@ import { AuthMapper } from './mapper/auth.mapper';
     JwtAuthGuard,
     AuthOriginGuard,
   ],
-  exports: [JwtAuthGuard],
+  exports: [JwtAuthGuard, AuthRateLimitService],
 })
 export class AuthModule {}

@@ -1,7 +1,7 @@
 /* Roadmap only. Existing sections and authenticated app styles are unchanged. */
 .landing .future-roadmap{scroll-margin-top:85px;background:var(--background)}
 .landing .wrap.future-intro-wrap{width:100%;max-width:none;margin-inline:0;padding-top:68px;padding-bottom:38px}
-.landing .future-intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:38px;padding:80px clamp(24px,6vw,112px);background:var(--primary);border-block:2px solid var(--border);box-shadow:0 7px 0 var(--border);position:relative}
+.landing .future-intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:38px;padding:80px max(32px,calc((100% - 1220px)/2));background:var(--primary);border-block:2px solid var(--border);box-shadow:0 7px 0 var(--border);position:relative}
 .landing .future-intro h2{font-size:clamp(31px,4.2vw,54px);line-height:1.12;letter-spacing:-.04em;font-weight:800;margin:9px 0 13px}
 .landing .future-intro h2 span{background:linear-gradient(transparent 64%,white 64%,white 94%,transparent 94%);box-decoration-break:clone}
 .landing .future-intro-copy>p:not(.future-hand){font-size:14px;line-height:1.65;max-width:530px}
@@ -42,8 +42,8 @@
 /* Lined attendance paper, adapted from the MGTA reference. */
 .landing .future-roadmap .future-attendance{padding:26px 10px 7px;min-width:0}
 .landing .future-attendance-paper{
-  --attendance-line:clamp(34px,3.05vw,43px);
-  --attendance-font:clamp(20px,2vw,27px);
+  --attendance-line:clamp(42px,3.6vw,52px);
+  --attendance-font:clamp(26px,2.4vw,32px);
   position:relative;min-width:0;margin:0 auto;max-width:650px;
   padding:calc(var(--attendance-line) - 6px) 22px calc(var(--attendance-line) - 8px) 54px;
   border:2px solid #2d2540;color:#2d2540;background-color:#fff;
@@ -62,7 +62,7 @@
 .landing .future-attendance-paper .future-attendance-title{font:400 var(--attendance-font)/var(--attendance-line) var(--font-handwriting,"Patrick Hand",cursive);letter-spacing:0;margin:0;color:#2d2540}
 .landing .future-attendance-list{list-style:none;margin:0;padding:0}
 .landing .future-attendance-list li{margin:0;padding:0}
-.landing .future-attendance-row{
+.landing .future-attendance .future-attendance-row{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;width:100%;
   min-height:var(--attendance-line);padding:0 4px;border:0;background:transparent;color:#2d2540;
   font:400 var(--attendance-font)/1.15 var(--font-handwriting,"Patrick Hand",cursive);
@@ -75,7 +75,7 @@
 .landing .future-attendance-mark[data-attendance-state="0"]{color:#2a49d8}
 .landing .future-attendance-mark[data-attendance-state="1"]{color:#c83d4e;border:2px solid #c83d4e;border-radius:50%;transform:rotate(-4deg)}
 .landing .future-attendance-mark[data-attendance-state="2"]{color:#b67527}
-.landing .future-attendance-hint{margin:22px 0 8px;text-align:center;font-size:11px;color:var(--muted-foreground)}
+.landing .future-attendance .future-attendance-hint{position:relative;margin:32px 0 12px;padding-inline:4px;text-align:center;font-size:14px;line-height:1.6;color:var(--muted-foreground)}
 .landing .future-attendance-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .landing .future-ai-header small{font-size:10px;font-weight:800;letter-spacing:.08em}
 .landing .future-folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px;padding:14px 2px 9px}
@@ -102,40 +102,102 @@
 .landing .future-library-list li>span:last-child{min-width:0;overflow-wrap:anywhere}
 .landing .future-library-list li b{display:block;font-size:12px}
 .landing .future-library-list li small{display:block;font-size:10px;color:var(--muted-foreground)}
-.landing .future-ai{background:#f8e6f1;border:2px solid var(--border);padding:17px;box-shadow:5px 5px 0 var(--border)}
-.landing .future-ai-header{display:flex;gap:14px;align-items:center;padding-bottom:12px}
-.landing .future-ai-avatar{position:relative;flex:none;width:76px;height:76px}
-.landing .future-ai-avatar img{width:100%;height:100%;border-radius:50%;border:2px solid var(--border);background:var(--mint)}
-.landing .future-ai-avatar svg{position:absolute;right:-7px;top:-6px;color:#a52b69;fill:var(--primary)}
-.landing .future-ai-header h3{font-size:27px}
-.landing .future-ai-header h3 span{color:var(--pink-strong)}
-.landing .future-ai-header p{font-size:12px;color:var(--muted-foreground)}
-.landing .future-ai-thread{display:grid;gap:10px;min-width:0}
-.landing .future-ai-question{justify-self:end;max-width:88%;padding:11px;background:var(--primary);border:1.5px solid var(--border);border-radius:9px 9px 2px 9px;font-size:13px;box-shadow:3px 3px 0 var(--border)}
-.landing .future-ai-answer{padding:12px;background:white;border:1.5px solid var(--border);border-radius:9px 9px 9px 2px;font-size:12px;box-shadow:3px 3px 0 var(--mint)}
-.landing .future-ai-answer>b{display:flex;align-items:center;gap:6px;color:var(--pink-strong);margin-bottom:7px}
-.landing .future-ai-answer ul{list-style:none;display:grid;gap:5px;padding:0;margin:9px 0 0}
-.landing .future-ai-answer li{border:1px solid #2d254044;padding:7px;background:#fffdfc}
-.landing .future-ai-prompts{margin-top:15px;display:grid;gap:6px}
-.landing .future-ai-prompts>small{font-size:10px;font-weight:800;letter-spacing:.05em}
-.landing .future-ai-prompts button{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px;background:white;border:1.5px solid var(--border);font-size:11px;text-align:left}
-.landing .future-ai-prompts button[aria-pressed="true"]{background:#dcfaf3}
-.landing .future-ai-prompts svg{flex:none}
+/* M?o's idea desk: floating stationery above a working notebook. */
+.landing .future-roadmap .future-ai{padding:0 0 18px;background:#f5f0e9;border:2px solid var(--border);border-radius:22px 22px 8px 8px;box-shadow:7px 7px 0 var(--border);isolation:isolate}
+.landing .future-ai-stage{position:relative;min-height:285px;padding:38px 16px 22px;text-align:center;border-radius:20px 20px 0 0;background-color:#e2f3ec;background-image:radial-gradient(#728c7b40 1px,transparent 1px);background-size:18px 18px;overflow:hidden}
+.landing .future-ai-edition,.landing .future-ai-preview{position:absolute;top:15px;font-size:9px;font-weight:800;letter-spacing:.08em}
+.landing .future-ai-edition{left:18px;color:#436650}
+.landing .future-ai-preview{right:16px;background:#fffdf4;border:1px solid var(--border);border-radius:20px;padding:3px 8px;transform:rotate(5deg)}
+.landing .future-ai-orbit{position:absolute;width:300px;height:146px;left:50%;top:63px;border:1px dashed #43665066;border-radius:50%;transform:translateX(-50%) rotate(-14deg);pointer-events:none}
+.landing .future-ai-avatar{position:relative;width:140px;height:140px;margin:0 auto 10px;z-index:1}
+.landing .future-ai-avatar:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#f6c964;box-shadow:0 0 0 12px #fffdf84d}
+.landing .future-ai-avatar img{position:relative;width:100%;height:100%;object-fit:contain;border-radius:44% 44% 40% 40%;border:1.5px solid var(--border);filter:drop-shadow(0 6px 0 #2d254018)}
+.landing .future-ai-star{position:absolute;right:-10px;top:20px;font-size:35px;color:#b9477f;text-shadow:2px 2px #fff}
+.landing .future-ai-satellite{position:absolute;display:flex;align-items:center;gap:6px;padding:10px;border:1.5px solid var(--border);box-shadow:3px 3px 0 #2d254025;font:18px/1.1 var(--font-handwriting);z-index:2}
+.landing .satellite-calendar{top:76px;left:7%;background:#fffdf4;rotate:-12deg}
+.landing .satellite-idea{top:115px;right:5%;background:#f7cde2;rotate:9deg}
+.landing .satellite-book{top:35px;right:18%;background:#f6c964;rotate:-8deg;padding:8px}
+.landing .future-ai-header{position:relative;z-index:2}
+.landing .future-ai-header small{font-size:8px;letter-spacing:.13em;color:#436650}
+.landing .future-ai .future-ai-header h3{font:36px/1.2 var(--font-handwriting);letter-spacing:-.025em;margin:5px 0;color:var(--foreground)}
+.landing .future-ai-header h3 span{color:#b9477f;margin-left:6px}
+.landing .future-ai .future-ai-header p{font-size:12px;margin:0;color:#436650}
+.landing .future-ai-workspace{padding:20px 22px 0}
+.landing .future-ai-prompts>small{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;margin-bottom:10px;color:var(--muted-foreground)}
+.landing .future-ai-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.landing .future-ai-prompts button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 4px;background:#fffdf8;border:1.5px solid var(--border);border-radius:7px;color:var(--foreground);font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #2d254020}
+.landing .future-ai-prompts button[aria-pressed="true"]{background:var(--primary);box-shadow:0 3px 0 var(--border)}
+.landing .future-ai-prompts button:focus-visible{outline:3px solid var(--pink-strong);outline-offset:3px}
+.landing .future-ai-thread{display:grid;gap:17px;margin-top:20px;min-width:0}
+.landing .future-ai-question{position:relative;display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:12px 14px;background:#e9dfef;border:1px solid #2d254050;border-radius:10px 10px 0 10px}
+.landing .future-ai-question>span{font-size:8px;font-weight:800;letter-spacing:.12em;color:#735278;grid-column:1}
+.landing .future-ai .future-ai-question p{font-size:13px;line-height:1.6;margin:4px 0 0;grid-column:1}
+.landing .future-ai-question>svg{grid-column:2;grid-row:1 / 3;align-self:center;color:#735278}
+.landing .future-ai-answer{position:relative;padding:22px 17px 15px;background:#fffdf8;border:1.5px solid var(--border);box-shadow:3px 4px 0 #c5d9cb;font-size:13px;border-radius:2px 2px 12px 2px}
+.landing .future-ai-answer:before{content:"";position:absolute;width:72px;height:17px;background:#f6c964a8;top:-9px;left:calc(50% - 36px);rotate:-3deg}
+.landing .future-ai-answer-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.landing .future-ai-answer-heading b{display:flex;align-items:center;gap:6px;color:#a23970;font-size:13px}
+.landing .future-ai-answer-heading small{font-size:8px;letter-spacing:.08em;color:var(--muted-foreground)}
+.landing .future-ai .future-ai-answer p{margin:0;font-size:13px;line-height:1.7}
+.landing .future-ai-answer ul{list-style:none;display:grid;gap:0;padding:0;margin:10px 0 0}
+.landing .future-ai-answer li{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px dashed #2d254025;font-size:13px;line-height:1.5}
+.landing .future-ai-answer li svg{color:#398368;flex:none}
+.landing .future-ai-signature{display:block;text-align:right;margin-top:14px;font:20px/1.3 var(--font-handwriting);color:#a23970}
+.landing .future-ai .future-demo-caption{padding-inline:18px;font-size:10px;line-height:1.7}
+@keyframes future-rise{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes future-stamp{0%{opacity:0;scale:1.3}65%{opacity:1;scale:.95}100%{scale:1}}
+@keyframes future-bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes future-twinkle{0%,100%{scale:1;rotate:-8deg}50%{scale:1.17;rotate:12deg}}
+@media(prefers-reduced-motion:no-preference){
+ .landing .future-intro-card,.landing .future-folder,.landing .future-ai-prompts button,.landing .future-attendance-row{transition:transform .25s,background-color .2s,box-shadow .25s}
+ .landing .future-intro-card:hover{transform:rotate(0) translateY(-4px);box-shadow:5px 7px 0 var(--border)}
+ .landing .future-folder:hover{transform:translateY(-5px) rotate(0)}
+ .landing .future-attendance-mark{animation:future-stamp .35s both}
+ .landing .future-intro[data-scroll-visible="true"] .future-intro-card{animation:future-rise .5s both}
+ .landing .future-intro[data-scroll-visible="true"] .future-intro-card-1{animation-delay:.1s}
+ .landing .future-intro[data-scroll-visible="true"] .future-intro-card-2{animation-delay:.2s}
+ .landing .future-feature .visual[data-scroll-visible="true"] .future-attendance-list li{animation:future-rise .4s both}
+ .landing .future-library-list li{animation:future-rise .4s both}
+ .landing .future-library-list li:nth-child(2){animation-delay:70ms}
+ .landing .future-library-list li:nth-child(3){animation-delay:140ms}
+ .landing #future-ai .visual[data-scroll-visible="true"] .future-ai-avatar{animation:future-bob 4s ease-in-out infinite}
+ .landing #future-ai .visual[data-scroll-visible="true"] .future-ai-satellite{animation:future-bob 5s ease-in-out infinite}
+ .landing #future-ai .visual[data-scroll-visible="true"] .satellite-idea{animation-delay:-2s}
+ .landing #future-ai .visual[data-scroll-visible="true"] .satellite-book{animation-delay:-3s}
+ .landing #future-ai .visual[data-scroll-visible="true"] .future-ai-star{animation:future-twinkle 3s ease-in-out infinite}
+ .landing .future-ai-question{animation:future-rise .3s both}
+ .landing .future-ai-answer{animation:future-rise .45s .08s both}
+ .landing .future-ai-answer li{animation:future-rise .35s both}
+ .landing .future-ai-prompts button:hover{transform:translateY(-3px);box-shadow:0 5px 0 #2d254040}
+ .landing .future-ai-prompts button:active{transform:translateY(2px);box-shadow:none}
+}
+@media(max-width:1000px){.landing .future-intro{padding-inline:22px}}
 @media(max-width:740px){
  .landing .wrap.future-intro-wrap{padding-top:34px;padding-bottom:22px}
- .landing .future-intro{grid-template-columns:minmax(0,1fr);padding:48px 21px;gap:16px}
+ .landing .future-intro{grid-template-columns:minmax(0,1fr);padding:48px 16px;gap:16px}
  .landing .future-intro-cards{padding:3px}
- .landing .future-attendance-paper{--attendance-line:36px;--attendance-font:clamp(18px,4.6vw,24px);padding:30px 12px 28px 30px;transform:none}
+ .landing .future-attendance-paper{--attendance-line:44px;--attendance-font:clamp(22px,5.5vw,28px);padding:30px 12px 28px 30px;transform:none}
  .landing .future-attendance-paper::before{left:20px}
  .landing .future-attendance-score{right:5px;font-size:22px;top:-18px;padding:3px 8px}
  .landing .future-attendance-tape{left:30%;width:75px;height:23px;top:-10px}
  .landing .future-attendance-mark{padding:0 4px}
  .landing .future-attendance-row{padding:0 1px;gap:3px}
- .landing .future-ai{padding:11px}
- .landing .future-ai-avatar{width:56px;height:56px}
+ .landing .future-ai-workspace{padding:18px 12px 0}
+ .landing .future-ai-stage{min-height:270px;padding-top:42px}
+ .landing .future-ai-avatar{width:124px;height:124px}
+ .landing .future-ai .future-ai-header h3{font-size:32px}
+ .landing .future-ai-satellite{font-size:15px;padding:7px}
+ .landing .satellite-calendar{left:4%;top:77px}
+ .landing .satellite-idea{right:4%;top:130px}
+ .landing .future-ai-answer{padding-inline:12px}
+ .landing .future-ai-answer-heading{flex-wrap:wrap}
+ .landing .future-ai-tabs{gap:5px}
+ .landing .future-ai-prompts button{font-size:10px;gap:4px}
+ .landing .future-ai-edition{font-size:8px;left:12px}
  .landing .future-folder-face{padding:8px 5px;gap:3px}
  .landing .future-folder-face b{font-size:11px}
 }
+@media(max-width:360px){.landing .future-intro{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.landing .future-folder-paper{transition:none}}
 
-@media(max-width:360px){.landing .future-attendance-paper{--attendance-font:17px;--attendance-line:34px;padding:28px 7px 26px 23px}.landing .future-attendance-paper::before{left:15px}.landing .future-attendance-mark{padding:0 3px}}
+@media(max-width:360px){.landing .future-attendance-paper{--attendance-font:21px;--attendance-line:42px;padding:28px 7px 26px 23px}.landing .future-attendance-paper::before{left:15px}.landing .future-attendance-mark{padding:0 3px}}
