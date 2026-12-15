@@ -31,9 +31,9 @@ export function WeeklyCalendarDemo() {
         </div>
         <div className="weekly-heading">
           <div><span>WEEKLY PLANNER</span><strong>Tháng 12</strong></div>
-          <div><b>14 – 20/12/2026</b><small>Tuần minh họa</small></div>
+          <div><b>14 – 20/12/2026</b><small>Lịch tuần</small></div>
         </div>
-        <div className="showcase-scroll" tabIndex={0} role="region" aria-label="Lịch tuần minh họa, cuộn ngang khi cần">
+        <div className="showcase-scroll" tabIndex={0} role="region" aria-label="Lịch tuần, cuộn ngang khi cần">
           <div className="weekly-grid">
             {week.map(({day, date, lessons}) => (
               <div key={date} className={"weekly-day" + (date === 15 ? " sample-today" : "")}>

@@ -86,9 +86,6 @@ export function StudentsSection() {
           className="visual object-visual"
         >
           <StudentFoldersDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

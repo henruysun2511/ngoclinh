@@ -60,7 +60,7 @@ export function HeroSection() {
         <div className="hero-art">
           <div className="window source-preview app-mini-shell">
             <aside
-              aria-label="Điều hướng minh họa của hệ thống"
+              aria-label="Điều hướng của hệ thống"
               className="app-mini-side"
             >
               <a className="brand" href="#top">
@@ -313,7 +313,6 @@ export function HeroSection() {
                     {"Nắm nhanh lịch dạy, học phí và các việc cần xử lý."}
                   </small>
                 </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
               </div>
               <div className="source-dash-toolbar">
                 <span className="hello-note">{"Chào cô Linh! ✦"}</span>

@@ -96,7 +96,7 @@ export function PinboardDemo() {
         <button
           aria-expanded={envelopeOpen}
           aria-label={
-            envelopeOpen ? "Đóng phong bì minh họa" : "Mở phong bì minh họa"
+            envelopeOpen ? "Đóng phong bì" : "Mở phong bì"
           }
           className={envelopeOpen ? "envelope open" : "envelope"}
           id="envelope"

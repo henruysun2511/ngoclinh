@@ -66,9 +66,6 @@ export function SessionsSection() {
           className="visual object-visual"
         >
           <SessionDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

@@ -66,7 +66,7 @@ export function BroadcastDemo() {
                     : ""}
                 </p>
               </div>
-              <small>Thông điệp minh họa</small>
+              <small>Thông điệp</small>
             </div>
           </div>,
           portalHost,

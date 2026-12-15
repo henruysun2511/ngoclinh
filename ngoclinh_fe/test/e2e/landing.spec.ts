@@ -64,9 +64,6 @@ test("homepage is public, indexable and never connects to business APIs", async 
   await page.locator("#chat-text").fill("Xin chào Mèo");
   await page.locator("#chat-send").click();
   await expect(page.getByRole("log")).toContainText("Xin chào Mèo");
-  await expect(page.locator("#chat-result")).toContainText(
-    "không gửi tới Admin",
-  );
   await page.getByRole("button", { name: "Xem thử thông điệp mini" }).click();
   await expect(page.locator(".landing").getByRole("status")).toContainText(
     "uống nước",
@@ -403,7 +400,7 @@ test("remaining desk showcases use standalone components and work locally", asyn
   await settings.getByLabel("Nhắc trước mỗi buổi").selectOption("60");
   await settings.getByLabel("Hiển thị nợ kỳ trước").check();
   await expect(settings.getByLabel("Hiển thị nợ kỳ trước")).toBeChecked();
-  await settings.getByRole("button",{name:"Đặt lại mẫu"}).click();
+  await settings.getByRole("button",{name:"Đặt lại",exact:true}).click();
   await expect(settings.getByLabel("Nhắc trước mỗi buổi")).toHaveValue("30");
   await expect(settings.getByLabel("Hiển thị nợ kỳ trước")).not.toBeChecked();
   for (const width of [320,390,768,1024,1440]) {
@@ -457,8 +454,8 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await expect(hero.getByRole("img",{name:"Admin Mèo Béo"})).toHaveAttribute("src",/ec5cce034e/);
   await hero.getByRole("button",{name:/Hành động/}).click();
   await expect(hero.locator(".ai-lab-thread")).toContainText("150.000đ");
-  await hero.getByRole("button",{name:"Cô xác nhận"}).click();
-  await expect(hero.getByRole("status")).toContainText("Đã ghi nhận buổi học (minh họa)");
+  await hero.getByRole("button",{name:"Cô xác nhận",exact:true}).click();
+  await expect(hero.getByRole("status")).toContainText("Đã ghi nhận buổi học");
   await expect(hero.locator(".ai-lab-chat header img")).toHaveAttribute("src",/done\.svg/);
   await hero.getByRole("button",{name:/Thử câu khác/}).click();
   await expect(hero.locator(".ai-lab-thread")).toContainText("giáo án 30 phút");
@@ -473,7 +470,7 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await expect(finance.locator(".ai-finance-stats")).toContainText("600.000đ");
   const action=page.getByTestId("ai-action-demo");
   await action.getByRole("button",{name:"Xác nhận chuyển lịch"}).click();
-  await expect(action.getByRole("status")).toContainText("Đã chuyển lịch trong bản minh họa");
+  await expect(action.getByRole("status")).toContainText("Đã chuyển lịch");
   await action.getByRole("button",{name:"Đặt lại"}).click();
   await action.getByRole("button",{name:"Hủy",exact:true}).click();
   await expect(action.getByRole("status")).toContainText("Đã hủy");
@@ -491,7 +488,6 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await briefing.getByRole("button",{name:/Mở thư/}).click();
   await expect(briefing.locator(".ai-letter")).toBeVisible();
   await expect(page.getByTestId("ai-modes-demo").locator("article")).toHaveCount(4);
-  await expect(data.locator(".ai-demo-note")).toContainText("chưa kết nối mô hình AI");
   for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

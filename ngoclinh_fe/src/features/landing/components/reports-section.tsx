@@ -70,9 +70,6 @@ export function ReportsSection() {
           className="visual object-visual"
         >
           <ReportPostersDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

@@ -75,9 +75,6 @@ export function PaymentsSection() {
           className="visual object-visual"
         >
           <PaymentDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

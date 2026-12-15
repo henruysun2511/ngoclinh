@@ -111,8 +111,7 @@ export function LandingFooter() {
           </span>
         </a>
         <p>
-          Mèo Béo · Sổ tay gia sư. Các số liệu, học sinh, lịch và hội thoại trên
-          trang là dữ liệu minh họa.
+          Mèo Béo · Sổ tay gia sư.
         </p>
         <div className="footer-links">
           <a href="#top">{"Về đầu trang ↑"}</a>

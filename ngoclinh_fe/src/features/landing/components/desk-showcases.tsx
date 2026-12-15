@@ -19,7 +19,7 @@ export function StudentFoldersDemo() {
   const student = students[selected];
   return (
     <div className="desk-folders" data-testid="student-folders-demo">
-      <div className="desk-folder-tabs" role="group" aria-label="Chọn hồ sơ học sinh mẫu">
+      <div className="desk-folder-tabs" role="group" aria-label="Chọn hồ sơ học sinh">
         {students.map((item,index) => (
           <button key={item.name} type="button" aria-pressed={index===selected} style={{backgroundColor:item.color}} onClick={()=>setSelected(index)}>
             <span>HS {String(index+1).padStart(2,"0")}</span><b>{item.name}</b>
@@ -125,14 +125,14 @@ export function PersonalSettingsDemo() {
         <small>Trong ứng dụng</small>
       </div>
       <div className="desk-setting-card setting-period"><CalendarDays size={22} aria-hidden="true"/><b>Kỳ tổng kết</b><strong>Hàng tháng</strong><small>Ngày nhắc: 1 · 08:00</small></div>
-      <div className="desk-setting-card setting-due"><Wallet size={20} aria-hidden="true"/><b>Thời hạn thanh toán</b><strong>7 ngày</strong><small>Sau khi chốt · cấu hình mẫu</small></div>
+      <div className="desk-setting-card setting-due"><Wallet size={20} aria-hidden="true"/><b>Thời hạn thanh toán</b><strong>7 ngày</strong><small>Sau khi chốt · cấu hình</small></div>
       <div className="desk-setting-card setting-template"><FileText size={20} aria-hidden="true"/><b>Mẫu bảng học phí</b>
         {([{label:"Hiển thị đơn giá",value:unit,set:setUnit},{label:"Hiển thị ghi chú buổi học",value:notes,set:setNotes},{label:"Hiển thị nợ kỳ trước",value:debt,set:setDebt}]).map(option=>
           <label className="desk-switch-row" key={option.label}><span>{option.label}</span><input type="checkbox" checked={option.value} onChange={event=>option.set(event.target.checked)}/></label>
         )}
-        <small>Thay đổi thử · không lưu vào hệ thống</small>
+
       </div>
-      <button type="button" className="mini-btn desk-setting-reset" onClick={()=>{setMinutes("30");setUnit(true);setNotes(true);setDebt(false);}}>Đặt lại mẫu</button>
+      <button type="button" className="mini-btn desk-setting-reset" onClick={()=>{setMinutes("30");setUnit(true);setNotes(true);setDebt(false);}}>Đặt lại</button>
     </div>
   );
 }

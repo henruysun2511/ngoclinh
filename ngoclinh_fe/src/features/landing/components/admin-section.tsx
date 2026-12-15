@@ -83,7 +83,6 @@ export function AdminSection() {
                     {"Quản lý tài khoản gia sư và vận hành hệ thống Mèo Béo."}
                   </small>
                 </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
               </div>
               <div className="stats">
                 <div className="stat pink">
@@ -111,9 +110,6 @@ export function AdminSection() {
                 <BroadcastDemo />
               </div>
             </div>
-          </div>
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>
         </div>
       </div>

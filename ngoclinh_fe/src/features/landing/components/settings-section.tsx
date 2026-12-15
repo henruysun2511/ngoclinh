@@ -104,9 +104,6 @@ export function SettingsSection() {
           className="visual object-visual"
         >
           <PersonalSettingsDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

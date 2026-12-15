@@ -48,9 +48,9 @@ export function TaskBoardDemo() {
     <div className="task-showcase" data-testid="task-board-demo">
       <div className="task-showcase-heading">
         <span>Từng việc một, rồi sẽ xong! ♡</span>
-        <button type="button" className="mini-btn" onClick={() => { setTasks(initialTasks); setDragged(null); setOver(null); setMessage("Đã đặt lại bảng minh họa."); }}>Đặt lại</button>
+        <button type="button" className="mini-btn" onClick={() => { setTasks(initialTasks); setDragged(null); setOver(null); setMessage("Đã đặt lại bảng."); }}>Đặt lại</button>
       </div>
-      <div className="showcase-scroll" tabIndex={0} role="region" aria-label="Ba cột Kanban minh họa, cuộn ngang khi cần">
+      <div className="showcase-scroll" tabIndex={0} role="region" aria-label="Ba cột Kanban, cuộn ngang khi cần">
         <div className="task-showcase-grid">
           {columns.map(status => (
             <div key={status} data-column={status} className={"task-showcase-column" + (over === status ? " drag-over" : "")}

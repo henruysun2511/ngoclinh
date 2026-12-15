@@ -62,9 +62,6 @@ export function ScheduleSection() {
           className="visual object-visual"
         >
           <WeeklyCalendarDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

@@ -15,7 +15,7 @@ export function SessionDemo() {
         <div className="desk-ticket-row"><span>Mức phí áp dụng</span><strong>150.000đ</strong></div>
         <div className="desk-ticket-row"><span>Trạng thái</span><span className={"tag "+(status==="taught"?"mint":status==="absent"?"pink":"yellow")}>{status==="taught"?"Đã dạy":status==="absent"?"Nghỉ học":"Chờ xác nhận"}</span></div>
         <div className="desk-ticket-perforation" aria-hidden="true"/>
-        <div className="desk-ticket-row"><span>Phí phát sinh minh họa</span><strong className="desk-ticket-amount">{status==="taught"?"150.000đ":"0đ"}</strong></div>
+        <div className="desk-ticket-row"><span>Phí phát sinh</span><strong className="desk-ticket-amount">{status==="taught"?"150.000đ":"0đ"}</strong></div>
         {status!=="reset"&&<div className={"desk-ticket-stamp "+status}>{status==="taught"?"✓ ĐÃ DẠY":"NGHỈ HỌC"}</div>}
         <div className="mini-actions desk-ticket-actions">
           <button type="button" className="mini-btn mint" data-session="taught" onClick={()=>setStatus("taught")}>Đã dạy</button>
@@ -67,9 +67,9 @@ export function TuitionDemo() {
       </div>
       <div className="tuition-showcase-actions">
         <button className="mini-btn" id="fee-preview" onClick={() => setPreview(true)} type="button">Xem trước</button>
-        <button className="mini-btn mint" id="fee-close" onClick={() => {setClosed(!closed); setPreview(false);}} type="button">{closed ? "Đặt lại minh họa" : "Chốt minh họa"}</button>
+        <button className="mini-btn mint" id="fee-close" onClick={() => {setClosed(!closed); setPreview(false);}} type="button">{closed ? "Đặt lại" : "Chốt học phí"}</button>
       </div>
-      <p aria-live="polite" className="small" id="fee-result">{closed ? "Đã chốt minh họa · Khoản phải thu 1.100.000đ." : preview ? "Xem trước: 1.100.000đ · Chưa tạo khoản phải thu." : "Chưa tạo khoản phải thu."}</p>
+      <p aria-live="polite" className="small" id="fee-result">{closed ? "Đã chốt học phí · Khoản phải thu 1.100.000đ." : preview ? "Xem trước: 1.100.000đ · Chưa tạo khoản phải thu." : "Chưa tạo khoản phải thu."}</p>
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function PaymentDemo() {
         <div className="desk-receipts">
           {receipts.map((receipt,index)=><article className="desk-receipt" key={receipt.date}><div><small>PHIẾU THU #{String(index+1).padStart(3,"0")}</small><b>{receipt.amount}</b></div><div><span>{receipt.date} · Chuyển khoản</span><small>✓ Có hiệu lực</small></div></article>)}
         </div>
-        <button className="mini-btn mint" id="pay-demo" type="button" onClick={()=>setPaid(!paid)}>{paid?"Đặt lại minh họa":"Thử ghi nhận 500.000đ"}</button>
+        <button className="mini-btn mint" id="pay-demo" type="button" onClick={()=>setPaid(!paid)}>{paid?"Đặt lại":"Thử ghi nhận 500.000đ"}</button>
         <p id="pay-result" aria-live="polite">{paid?"Đã thanh toán đủ · Còn nợ 0đ.":"Còn phải thu 500.000đ."}</p>
       </div>
       <p className="desk-hand">Từng khoản tiền, đều có dấu vết.</p>
@@ -121,7 +121,7 @@ export function ChatDemo() {
           />
           <div>
             <b>{"Admin Mèo"}</b>
-            <small>{"● Đang trực tuyến · minh họa"}</small>
+            <small>{"● Đang trực tuyến"}</small>
           </div>
           <span className="tag mint">{"1:1"}</span>
         </div>
@@ -135,7 +135,7 @@ export function ChatDemo() {
         <div
           className="demo-messages"
           role="log"
-          aria-label="Tin nhắn minh họa"
+          aria-label="Tin nhắn"
         >
           {messages.map((message, index) => (
             <div className="chat-msg mine" key={index}>
@@ -151,7 +151,7 @@ export function ChatDemo() {
           }}
         >
           <input
-            aria-label="Tin nhắn minh họa"
+            aria-label="Tin nhắn"
             id="chat-text"
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -167,11 +167,6 @@ export function ChatDemo() {
             {"Gửi"}
           </button>
         </form>
-        <p aria-live="polite" className="small" id="chat-result">
-          {messages.length
-            ? "Tin nhắn mẫu đã hiển thị cục bộ, không gửi tới Admin."
-            : "Mô phỏng cục bộ, không gửi tới Admin thật."}
-        </p>
       </div>
     </div>
   );

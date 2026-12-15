@@ -5,12 +5,12 @@ import Image from "next/image";
 import { ArrowDownRight, ArrowUpRight, Sparkles, RotateCcw, CalendarDays, Wallet, CheckCircle2, BookOpen, FileSearch, MailOpen, MessagesSquare } from "lucide-react";
 
 const scenarios = [
-  {id:"ai-data",title:"Hiểu dữ liệu",desc:"Tra cứu nghiệp vụ",icon:CalendarDays,tone:"yellow",thought:"Tuần này còn buổi nào chưa xác nhận nhỉ?",question:"Tuần này mình còn buổi nào chưa xác nhận không?",reply:"Cô còn 2 buổi đang chờ xác nhận nè!",rows:[["14/12 · 19:00","Minh An"],["08/12 · 18:30","Bảo Bình"]],note:"Chỉ đọc dữ liệu mẫu, không tự thay đổi."},
-  {id:"ai-finance",title:"Tài chính",desc:"Học phí và công nợ",icon:Wallet,tone:"mint",thought:"Tuần này ai chưa đóng học phí nhỉ?",question:"Tháng này còn khoản nào chưa thu?",reply:"Còn 500.000đ chưa thu của Minh An.",rows:[["Phải thu","1.100.000đ"],["Đã thu","600.000đ"],["Hạn thanh toán","20/12"]],note:"Số liệu minh họa từ sổ thu."},
-  {id:"ai-actions",title:"Hành động",desc:"Cô xác nhận mới làm",icon:CheckCircle2,tone:"pink",thought:"Nhắc cô xác nhận buổi 19:00 nhé!",question:"Đánh dấu buổi 19:00 hôm nay là đã dạy giúp mình.",reply:"Gầy chuẩn bị xong rồi, cô kiểm tra nhé:",rows:[["Buổi học","Minh An · 19:00"],["Trạng thái","Chờ dạy → Đã dạy"],["Phí áp dụng","150.000đ"]],note:"Không thực hiện nghiệp vụ thật."},
+  {id:"ai-data",title:"Hiểu dữ liệu",desc:"Tra cứu nghiệp vụ",icon:CalendarDays,tone:"yellow",thought:"Tuần này còn buổi nào chưa xác nhận nhỉ?",question:"Tuần này mình còn buổi nào chưa xác nhận không?",reply:"Cô còn 2 buổi đang chờ xác nhận nè!",rows:[["14/12 · 19:00","Minh An"],["08/12 · 18:30","Bảo Bình"]],note:"Chỉ đọc dữ liệu, không tự thay đổi."},
+  {id:"ai-finance",title:"Tài chính",desc:"Học phí và công nợ",icon:Wallet,tone:"mint",thought:"Tuần này ai chưa đóng học phí nhỉ?",question:"Tháng này còn khoản nào chưa thu?",reply:"Còn 500.000đ chưa thu của Minh An.",rows:[["Phải thu","1.100.000đ"],["Đã thu","600.000đ"],["Hạn thanh toán","20/12"]],note:""},
+  {id:"ai-actions",title:"Hành động",desc:"Cô xác nhận mới làm",icon:CheckCircle2,tone:"pink",thought:"Nhắc cô xác nhận buổi 19:00 nhé!",question:"Đánh dấu buổi 19:00 hôm nay là đã dạy giúp mình.",reply:"Gầy chuẩn bị xong rồi, cô kiểm tra nhé:",rows:[["Buổi học","Minh An · 19:00"],["Trạng thái","Chờ dạy → Đã dạy"],["Phí áp dụng","150.000đ"]],note:""},
   {id:"ai-teaching",title:"Giảng dạy",desc:"Soạn bài, hỗ trợ lớp",icon:BookOpen,tone:"yellow",thought:"Soạn bài Present Simple cho lớp 7…",question:"Soạn bài Present Simple cho bạn lớp 7 mất gốc.",reply:"Gầy gợi ý giáo án 30 phút:",rows:[["5 phút","Khởi động"],["15 phút","Cấu trúc S + V(s/es)"],["10 phút","Luyện 5 câu"]],note:"Bản nháp, cô kiểm tra trước khi dùng."},
-  {id:"ai-library",title:"Hiểu tài liệu",desc:"Đọc file giúp cô",icon:FileSearch,tone:"mint",thought:"Tóm tắt đề cương Unit 3 cho cô…",question:"Tóm tắt tài liệu de-cuong-unit3.pdf giúp mình.",reply:"Đề cương mẫu có 3 ý chính:",rows:[["Ngữ pháp","Present Simple"],["Từ vựng","24 từ về thói quen"],["Kiểm tra","15 phút cuối tuần"]],note:"Nội dung viết sẵn, không đọc file thật."},
-  {id:"ai-proactive",title:"Chủ động",desc:"Gợi ý đúng lúc",icon:MailOpen,tone:"pink",thought:"Buổi trước An còn yếu phần -s/-es.",question:"Gầy có gì nhắc mình không?",reply:"30 phút nữa cô có buổi với An. Gầy gom ghi chú mẫu rồi nè!",rows:[["Buổi trước","Ôn hiện tại đơn"],["Cần ôn","Thêm -s/-es"],["Bài tập","1 bài chưa chấm"]],note:"Thông báo mẫu, chưa chạy lịch tự động."},
+  {id:"ai-library",title:"Hiểu tài liệu",desc:"Đọc file giúp cô",icon:FileSearch,tone:"mint",thought:"Tóm tắt đề cương Unit 3 cho cô…",question:"Tóm tắt tài liệu de-cuong-unit3.pdf giúp mình.",reply:"Đề cương có 3 ý chính:",rows:[["Ngữ pháp","Present Simple"],["Từ vựng","24 từ về thói quen"],["Kiểm tra","15 phút cuối tuần"]],note:""},
+  {id:"ai-proactive",title:"Chủ động",desc:"Gợi ý đúng lúc",icon:MailOpen,tone:"pink",thought:"Buổi trước An còn yếu phần -s/-es.",question:"Gầy có gì nhắc mình không?",reply:"30 phút nữa cô có buổi với An. Gầy gom ghi chú rồi nè!",rows:[["Buổi trước","Ôn hiện tại đơn"],["Cần ôn","Thêm -s/-es"],["Bài tập","1 bài chưa chấm"]],note:""},
   {id:"ai-modes",title:"Có Gầy ở mọi nơi",desc:"Gọi Gầy từ mọi trang",icon:MessagesSquare,tone:"yellow",thought:"Cô cứ làm việc, có Gầy ở đây!",question:"Mình gọi Gầy ở trang nào được?",reply:"Dự kiến cô có thể hỏi ngay tại trang đang làm.",rows:[["Trang riêng","Lịch sử hội thoại"],["Side Panel","Mở bên cạnh"],["Floating / Contextual","Hỏi ngay tại dữ liệu"]],note:"Bốn hình thức sử dụng dự kiến."},
 ];
 
@@ -83,17 +83,16 @@ export function AiInteractiveHero(){
           {scenarios.map(({title,desc,icon:Icon,tone},i)=><button key={title} type="button" className={"ai-lab-option tone-"+tone} aria-pressed={selected===i} onClick={()=>choose(i)}><span className="ai-lab-num"><Icon size={20} aria-hidden="true"/><small>18.{i+2}</small></span><span><b>{title}</b><small>{desc}</small></span><Sparkles className="ai-option-star" size={19} aria-hidden="true"/></button>)}
         </div>
       </div>
-      <div className="ai-lab-chat" aria-label="Cuộc trò chuyện minh họa với Mèo Gầy AI">
-        <header><Image src={"/images/mascots/meo-gay/"+(!ready?"thinking":action==="confirmed"?"done":action==="cancelled"?"idle":"found")+".svg"} width={42} height={42} alt="Mèo Gầy"/><div><b>Mèo Gầy AI</b><small>Trợ lý của cô Linh</small></div><span>MINH HỌA</span></header>
+      <div className="ai-lab-chat" aria-label="Cuộc trò chuyện với Mèo Gầy AI">
+        <header><Image src={"/images/mascots/meo-gay/"+(!ready?"thinking":action==="confirmed"?"done":action==="cancelled"?"idle":"found")+".svg"} width={42} height={42} alt="Mèo Gầy"/><div><b>Mèo Gầy AI</b><small>Trợ lý của cô Linh</small></div></header>
         <div className="ai-lab-thread" key={run} aria-live="polite">
           <div className="ai-lab-message user">{sample.question}</div>
           {ready?<div className="ai-lab-message assistant"><b>{sample.reply}</b><div className="ai-lab-result">{sample.rows.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}{selected===1&&<div className="ai-lab-meter"><i/></div>}</div>
-            {selected===2&&<div className="ai-lab-actions">{action==="pending"?<><button type="button" className="mini-btn mint" onClick={()=>setAction("confirmed")}>Cô xác nhận</button><button type="button" className="mini-btn" onClick={()=>setAction("cancelled")}>Để sau</button></>:<p role="status">{action==="confirmed"?"✓ Đã ghi nhận buổi học (minh họa).":"Gầy giữ nguyên dữ liệu mẫu."}</p>}</div>}
-            <small>{sample.note}</small></div>:<div className="ai-lab-message assistant" role="status"><span className="ai-typing"><i/><i/><i/></span> Gầy đang nghĩ…</div>}
+            {selected===2&&<div className="ai-lab-actions">{action==="pending"?<><button type="button" className="mini-btn mint" onClick={()=>setAction("confirmed")}>Cô xác nhận</button><button type="button" className="mini-btn" onClick={()=>setAction("cancelled")}>Để sau</button></>:<p role="status">{action==="confirmed"?"✓ Đã ghi nhận buổi học.":"Gầy giữ nguyên thông tin."}</p>}</div>}
+            {sample.note&&<small>{sample.note}</small>}</div>:<div className="ai-lab-message assistant" role="status"><span className="ai-typing"><i/><i/><i/></span> Gầy đang nghĩ…</div>}
         </div>
         <footer><button className="mini-btn" type="button" onClick={()=>choose((selected+1)%scenarios.length)}><RotateCcw size={15} aria-hidden="true"/> Thử câu khác</button><a href={"#"+sample.id}>Xem chi tiết <ArrowDownRight size={17} aria-hidden="true"/></a></footer>
       </div>
     </div>
-    <p className="ai-demo-note">Tất cả hội thoại là kịch bản minh họa, chưa kết nối AI hay dữ liệu thật.</p>
   </div>;
 }

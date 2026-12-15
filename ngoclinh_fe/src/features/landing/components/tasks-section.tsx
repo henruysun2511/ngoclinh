@@ -58,9 +58,6 @@ export function TasksSection() {
           className="visual object-visual"
         >
           <TaskBoardDemo />
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
-          </div>
         </div>
       </div>
     </section>

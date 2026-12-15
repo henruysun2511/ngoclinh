@@ -114,7 +114,6 @@ export function DashboardSection() {
                     {"Nắm nhanh lịch dạy, học phí và các việc cần xử lý."}
                   </small>
                 </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
               </div>
               <div className="source-dash-toolbar">
                 <span className="hello-note">{"Chào cô Linh! ✦"}</span>
@@ -253,9 +252,6 @@ export function DashboardSection() {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="visual-caption">
-            {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>
         </div>
       </div>

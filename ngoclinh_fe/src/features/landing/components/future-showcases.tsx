@@ -59,17 +59,16 @@ export function LibraryShowcase() {
   const folder=folders[selected];
   return (
     <div className="future-library" data-testid="future-library-demo">
-      <div className="future-folder-grid" role="group" aria-label="Chọn thư mục tài liệu mẫu">
+      <div className="future-folder-grid" role="group" aria-label="Chọn thư mục tài liệu">
         {folders.map((item,i)=><button type="button" className="future-folder" key={item.name} aria-pressed={selected===i} onClick={()=>setSelected(i)} style={{backgroundColor:item.color}}>
           <span className="future-folder-paper" aria-hidden="true"><i/><i/><i/></span>
           <span className="future-folder-face" style={{backgroundColor:item.color}}><FolderOpen size={20} aria-hidden="true"/><b>{item.name}</b><small>{item.files.length} tài liệu</small>{selected===i&&<span className="future-folder-check" aria-hidden="true">✓</span>}</span>
         </button>)}
       </div>
       <div className="future-library-list">
-        <header><FolderOpen size={20} aria-hidden="true"/><h3>{folder.name}</h3><small>{folder.files.length} tệp mẫu</small></header>
+        <header><FolderOpen size={20} aria-hidden="true"/><h3>{folder.name}</h3><small>{folder.files.length} tệp</small></header>
         <ul key={selected} aria-live="polite">{folder.files.map(file=><li key={file.name}><span className={"future-file-icon type-"+file.type.toLowerCase()}>{file.type==="PNG"||file.type==="JPG"?<ImageIcon size={20} aria-hidden="true"/>:<FileText size={20} aria-hidden="true"/>}</span><span><b>{file.name}</b><small>{file.type} · {file.size}</small></span></li>)}</ul>
       </div>
-      <p className="future-demo-caption">Mở thư mục để xem danh sách mẫu · chưa có tệp tải lên hoặc tải xuống.</p>
     </div>
   );
 }
