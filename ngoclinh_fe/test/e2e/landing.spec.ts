@@ -1,0 +1,343 @@
+import { expect, test } from "@playwright/test";
+import { testSession, tutorProfile } from "../fixtures/session";
+
+async function hideDevIndicator(page: import("@playwright/test").Page) {
+  // The developer's movable Next.js badge can sit over the mobile menu.
+  // Hide only that badge in tests; keep runtime error overlays visible.
+  try {
+    await page
+      .locator("nextjs-portal [data-nextjs-toast]")
+      .first()
+      .waitFor({ state: "attached", timeout: 2000 });
+  } catch {
+    return; // Production builds have no developer badge.
+  }
+  await page.locator("nextjs-portal").evaluateAll((portals) => {
+    for (const portal of portals) {
+      const badge = portal.shadowRoot?.querySelector<HTMLElement>(
+        "[data-nextjs-toast]",
+      );
+      if (badge) badge.style.setProperty("display", "none", "important");
+    }
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({
+      status: 401,
+      json: { message: "Chưa đăng nhập" },
+    }),
+  );
+});
+
+test("homepage is public, indexable and never connects to business APIs", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  const apiRequests: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (
+      /\/api\/v1\/|socket\.io/.test(request.url()) &&
+      !request.url().endsWith("/auth/refresh")
+    )
+      apiRequests.push(request.url());
+  });
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL("/");
+  await expect(page).toHaveTitle("Mèo Béo · Sổ tay gia sư");
+  await expect(page.locator("h1")).toContainText("gia sư.");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "index, follow",
+  );
+  await expect(page.locator("main section")).toHaveCount(17);
+  await expect(page.locator(".v4-feature .copy-module")).toHaveCount(12);
+  expect(
+    await page.locator("#nav-links").evaluate((nav) => {
+      const bounds = nav.getBoundingClientRect();
+      return Math.abs(bounds.left + bounds.width / 2 - innerWidth / 2);
+    }),
+  ).toBeLessThan(2);
+  await page.locator("#chat-text").fill("Xin chào Mèo");
+  await page.locator("#chat-send").click();
+  await expect(page.getByRole("log")).toContainText("Xin chào Mèo");
+  await expect(page.locator("#chat-result")).toContainText(
+    "không gửi tới Admin",
+  );
+  await page.getByRole("button", { name: "Xem thử thông điệp mini" }).click();
+  await expect(page.locator(".landing").getByRole("status")).toContainText("uống nước");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Đóng thông điệp" }),
+  ).toBeHidden();
+  expect(errors).toEqual([]);
+  expect(apiRequests).toEqual([]);
+});
+
+test("teaching and financial demos update and reset locally", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator('[data-session="taught"]').click();
+  await expect(page.locator("#session-result")).toContainText("150.000đ");
+  await page.locator('[data-session="absent"]').click();
+  await expect(page.locator("#session-result")).toContainText(
+    "Nghỉ học · Phí phát sinh 0đ",
+  );
+  await page.locator('[data-session="reset"]').click();
+  await expect(page.locator("#session-result")).toContainText("Chờ xác nhận");
+  await page.locator("#fee-preview").click();
+  await expect(page.locator("#fee-result")).toContainText(
+    "Xem trước: 1.100.000đ",
+  );
+  await page.locator("#fee-close").click();
+  await expect(page.locator("#fee-result")).toContainText(
+    "Khoản phải thu 1.100.000đ",
+  );
+  await page.locator("#fee-close").click();
+  await expect(page.locator("#fee-result")).toHaveText(
+    "Chưa tạo khoản phải thu.",
+  );
+  await page.locator("#pay-demo").click();
+  await expect(page.locator("#pay-result")).toContainText("Còn nợ 0đ");
+  await expect(page.locator("#pay-meter")).toHaveAttribute(
+    "style",
+    "width: 100%;",
+  );
+  await page.locator("#pay-demo").click();
+  await expect(page.locator("#pay-result")).toHaveText(
+    "Còn phải thu 500.000đ.",
+  );
+});
+
+test("pinboard supports keyboard, pointer, checklist, strings and envelope", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const note = page.locator("#board-note");
+  await note.scrollIntoViewIfNeeded();
+  await note.focus();
+  const before = await note.evaluate(
+    (element) => (element as HTMLElement).offsetLeft,
+  );
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => note.evaluate((element) => (element as HTMLElement).offsetLeft))
+    .toBe(before + 10);
+  await expect(page.locator("#string-path")).toHaveAttribute("d", /^M.+ Q.+/);
+  const box = await note.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + 25);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2 + 40, box!.y + 45, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(() => note.evaluate((element) => (element as HTMLElement).offsetLeft))
+    .toBeGreaterThan(before + 10);
+  await note.getByRole("checkbox", { name: "Đọc sách" }).check();
+  await expect(note.getByRole("checkbox", { name: "Đọc sách" })).toBeChecked();
+  await page.locator("#toggle-string").click();
+  await expect(page.locator("#strings")).toHaveCSS("visibility", "hidden");
+  await page.locator("#toggle-string").click();
+  await expect(page.locator("#strings")).toHaveCSS("visibility", "visible");
+  await page.locator("#envelope").click();
+  await expect(page.locator("#envelope")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await page.locator("#envelope").click();
+  await expect(page.locator("#envelope")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
+test("mobile menu, anchors, login link and responsive layout work", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await hideDevIndicator(page);
+  await page.getByRole("button", { name: "Mở menu" }).click();
+  await page
+    .locator("#nav-links")
+    .getByRole("link", { name: "Góc ghi chú" })
+    .click();
+  await expect(page.getByRole("button", { name: "Mở menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect
+    .poll(() =>
+      page
+        .locator("#pinboard")
+        .evaluate((element) => element.getBoundingClientRect().top),
+    )
+    .toBeGreaterThan(60);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Mở menu" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Mở menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await page.getByRole("button", { name: "Mở menu" }).click();
+  await page
+    .locator(".landing .nav")
+    .getByRole("link", { name: "Đăng nhập" })
+    .click();
+  await expect(page).toHaveURL("/login");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, nofollow",
+  );
+});
+
+test("authenticated header restores the avatar after reload and opens the workspace", async ({
+  page,
+}) => {
+  let refreshes = 0;
+  let profileRequests = 0;
+  const user = { ...tutorProfile, avatar_url: "/images/teacher-avatar.jpg" };
+  await page.route("**/api/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/auth/refresh")) {
+      refreshes += 1;
+      return route.fulfill({ json: { data: { ...testSession, user } } });
+    }
+    if (path.endsWith("/users/me")) {
+      profileRequests += 1;
+      return route.fulfill({ json: { data: user } });
+    }
+    return route.fulfill({
+      status: 503,
+      json: { message: "Không có dữ liệu nghiệp vụ trong kiểm thử header." },
+    });
+  });
+  await page.goto("/");
+  const header = page.locator(".landing .nav");
+  await expect(
+    header.getByRole("img", { name: "Ảnh đại diện của Ngọc Linh" }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("link", { name: "Đăng nhập", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    header.getByRole("link", { name: "Tổng quan sổ gia sư" }),
+  ).toHaveAttribute("href", "/dashboard");
+  expect(
+    await page.locator("#nav-links").evaluate((nav) => {
+      const bounds = nav.getBoundingClientRect();
+      return Math.abs(bounds.left + bounds.width / 2 - innerWidth / 2);
+    }),
+  ).toBeLessThan(2);
+  expect(refreshes).toBe(1);
+  expect(profileRequests).toBe(0);
+  await page.reload();
+  await expect(
+    header.getByRole("img", { name: "Ảnh đại diện của Ngọc Linh" }),
+  ).toBeVisible();
+  expect(refreshes).toBe(2);
+  await header.getByRole("link", { name: "Tổng quan sổ gia sư" }).click();
+  await expect(page).toHaveURL("/dashboard");
+});
+
+test("mobile account has an avatar fallback and returns to login when the session expires", async ({
+  page,
+}) => {
+  let expired = false;
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    expired
+      ? route.fulfill({ status: 401, json: { message: "Phiên hết hạn" } })
+      : route.fulfill({
+          json: {
+            data: {
+              ...testSession,
+              user: { ...tutorProfile, avatar_url: "/broken-avatar.jpg" },
+            },
+          },
+        }),
+  );
+  await page.route("**/broken-avatar.jpg", (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+  const header = page.locator(".landing .nav");
+  await expect(
+    header.getByRole("link", { name: "Hồ sơ của Ngọc Linh" }),
+  ).toHaveText("NL");
+  await expect(
+    header.getByRole("link", { name: "Tổng quan sổ gia sư" }),
+  ).toBeVisible();
+  await hideDevIndicator(page);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await header.getByRole("button", { name: "Mở menu" }).click();
+  await page
+    .locator("#nav-links")
+    .getByRole("link", { name: "Góc ghi chú" })
+    .click();
+  await expect(header.getByRole("button", { name: "Mở menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  expired = true;
+  await page.reload();
+  await expect(
+    header.getByRole("link", { name: "Đăng nhập", exact: true }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("link", { name: "Tổng quan sổ gia sư" }),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/#pinboard/);
+});
+
+test("public homepage stays usable when session restoration is unavailable", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { message: "Tạm thời không kết nối được." },
+    }),
+  );
+  await page.goto("/");
+  await expect(page.locator("h1")).toContainText("gia sư.");
+  await expect(
+    page
+      .locator(".landing .nav")
+      .getByRole("link", { name: "Đăng nhập", exact: true }),
+  ).toBeVisible();
+  await page.locator("#fee-preview").click();
+  await expect(page.locator("#fee-result")).toContainText("1.100.000đ");
+  await expect(page).toHaveURL("/");
+});
+
+test("public content is rendered without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator("h1")).toContainText("gia sư.");
+  await expect(page.locator("#tuition h2")).toContainText("tổng");
+  await expect(
+    page.locator("#hero").getByRole("link", { name: "Đăng nhập" }),
+  ).toHaveAttribute("href", "/login");
+  await context.close();
+});

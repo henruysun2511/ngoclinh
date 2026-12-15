@@ -4,6 +4,16 @@ Next.js App Router, React, TypeScript, Tailwind CSS. Tổ chức theo feature th
 
 ## Chạy dự án
 
+Trang `/` là landing page public với phần chức năng chuyển từ `../ngoclinh_ui/ngoclinh-landing-v4.html`, không yêu cầu đăng nhập. Các preview và demo chạy trong bộ nhớ của trang, không gọi API nghiệp vụ, upload hay gửi chat thật. CTA đăng nhập dẫn tới `/login`; `/dashboard` và các trang workspace vẫn được bảo vệ. Bản xem thử `/home` đã được gỡ bỏ.
+
+Khi triển khai, đặt `SITE_URL` thành origin public thực tế (ví dụ `https://ten-mien-cua-ban.vn`) trong môi trường build và chạy. Giá trị này dùng cho canonical, Open Graph/Twitter và sitemap chỉ chứa trang chủ. Khi chưa cấu hình, ứng dụng không tự tạo domain, canonical hoặc mục sitemap. Trang public cho phép index; các trang khác tiếp tục kế thừa `noindex` từ layout gốc. `robots.txt` cho phép crawler đọc metadata này.
+
+Landing nằm ở `src/features/landing/`: nội dung section được render trên server; menu, các demo tài chính, pinboard và chat là các component client. CSS giới hạn trong `.landing`; font và ảnh được phục vụ cục bộ. Ảnh chia sẻ nằm tại `public/images/landing/share.png`.
+
+Header đặt menu ở giữa trên desktop và khôi phục phiên qua `/auth/refresh` bằng cookie HttpOnly khi mở trực tiếp trang chủ. Nếu đã đăng nhập, header hiện avatar (hoặc chữ viết tắt khi chưa có ảnh/ảnh lỗi) và liên kết `/dashboard`; avatar dẫn tới `/profile`. Hồ sơ dùng chung React Query cache với workspace. Phiên hết hạn hoặc lỗi mạng không ngăn khách xem trang public; các demo vẫn không gọi API nghiệp vụ.
+
+Section 16 có nút “Góp ý cho Admin Mèo”, gọi API thật `/feedback` khi người dùng xác nhận gửi. Khách nhập tên và email tùy chọn; người đã đăng nhập dùng danh tính tài khoản. Form giữ bản nháp khi lỗi và dùng lại `request_id` nếu thử lại cùng nội dung. Admin quản lý tại `/admin/feedback` qua menu “Góp ý & đề xuất”, có tìm kiếm, lọc, phân trang, trạng thái và ghi chú nội bộ. Khi nhận 409, admin có thể tải bản mới trước khi sửa tiếp. Backend cần migration `CreateFeedback1797336000000`.
+
 Yêu cầu Node.js >= 20.9, npm.
 
 ```sh

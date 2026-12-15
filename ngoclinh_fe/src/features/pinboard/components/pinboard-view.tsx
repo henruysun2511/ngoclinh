@@ -1204,47 +1204,6 @@ function Pinboard({
             <button
               type="button"
               className="btn"
-              aria-expanded={botanicalMenuOpen}
-              onClick={() => {
-                setBotanicalMenuOpen((v) => !v);
-                setArtMenuOpen(false);
-                setStampMenuOpen(false);
-                setSmartMenuOpen(false);
-              }}
-            >
-              <Flower2 />
-              Hoa khô
-            </button>
-            {botanicalMenuOpen && (
-              <div className="absolute top-full left-0 z-40 mt-2 max-h-80 w-72 overflow-y-auto rounded-lg border-2 border-border bg-card p-2.5 shadow-paper-ink">
-                <p className="mb-2 text-xs font-extrabold">
-                  Chọn hoa ép & lá cây (20 loại)
-                </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(Object.entries(botanicals) as [BotanicalId, string][]).map(
-                    ([kind, label]) => (
-                      <button
-                        type="button"
-                        key={kind}
-                        className="flex flex-col items-center gap-1 rounded-md border border-[#ded4e4] bg-white p-1.5 text-[11px] font-bold hover:border-border hover:bg-pink/20"
-                        onClick={() => {
-                          add('botanical', { botanical_kind: kind });
-                          setBotanicalMenuOpen(false);
-                        }}
-                      >
-                        <BotanicalSvg kind={kind} className="h-12 w-full" />
-                        <span>{label}</span>
-                      </button>
-                    ),
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="relative">
-            <button
-              type="button"
-              className="btn"
               aria-expanded={musicMenuOpen}
               onClick={() => {
                 setMusicMenuOpen((v) => !v);
