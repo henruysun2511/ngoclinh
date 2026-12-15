@@ -451,10 +451,15 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await expect(page.getByTestId("ai-roadmap").locator("section")).toHaveCount(8);
   const hero=page.getByTestId("ai-interactive-hero");
   await expect(hero.locator(".ai-lab-option")).toHaveCount(7);
+  await expect(hero.locator("h2")).toContainText("Có Gầy đây!");
+  await expect(hero.getByRole("img",{name:/Mèo Gầy AI, tai dài/})).toBeVisible();
+  await expect(hero.locator(".ai-lab-chat header img")).toHaveAttribute("src",/meo-gay/);
+  await expect(hero.getByRole("img",{name:"Admin Mèo Béo"})).toHaveAttribute("src",/ec5cce034e/);
   await hero.getByRole("button",{name:/Hành động/}).click();
   await expect(hero.locator(".ai-lab-thread")).toContainText("150.000đ");
   await hero.getByRole("button",{name:"Cô xác nhận"}).click();
   await expect(hero.getByRole("status")).toContainText("Đã ghi nhận buổi học (minh họa)");
+  await expect(hero.locator(".ai-lab-chat header img")).toHaveAttribute("src",/done\.svg/);
   await hero.getByRole("button",{name:/Thử câu khác/}).click();
   await expect(hero.locator(".ai-lab-thread")).toContainText("giáo án 30 phút");
   await expect(hero.getByRole("link",{name:"Xem chi tiết"})).toHaveAttribute("href","#ai-teaching");
