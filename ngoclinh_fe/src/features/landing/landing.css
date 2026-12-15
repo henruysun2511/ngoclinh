@@ -1,5 +1,14 @@
 /* Scoped styles from ngoclinh_ui/landing-v3.html. */
 
+html:has(.landing) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) {
+    scroll-behavior: auto;
+  }
+}
+
 .landing {
   color-scheme: light;
   --background: #fffdfc;

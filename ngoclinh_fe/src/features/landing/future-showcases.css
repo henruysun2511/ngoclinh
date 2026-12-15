@@ -1,7 +1,7 @@
 /* Roadmap only. Existing sections and authenticated app styles are unchanged. */
 .landing .future-roadmap{scroll-margin-top:85px;background:var(--background)}
-.landing .future-intro-wrap{padding-top:68px;padding-bottom:38px}
-.landing .future-intro{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:38px;padding:34px;background:var(--primary);border:2px solid var(--border);box-shadow:7px 7px 0 var(--border);position:relative}
+.landing .wrap.future-intro-wrap{width:100%;max-width:none;margin-inline:0;padding-top:68px;padding-bottom:38px}
+.landing .future-intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:38px;padding:80px clamp(24px,6vw,112px);background:var(--primary);border-block:2px solid var(--border);box-shadow:0 7px 0 var(--border);position:relative}
 .landing .future-intro h2{font-size:clamp(31px,4.2vw,54px);line-height:1.12;letter-spacing:-.04em;font-weight:800;margin:9px 0 13px}
 .landing .future-intro h2 span{background:linear-gradient(transparent 64%,white 64%,white 94%,transparent 94%);box-decoration-break:clone}
 .landing .future-intro-copy>p:not(.future-hand){font-size:14px;line-height:1.65;max-width:530px}
@@ -122,8 +122,8 @@
 .landing .future-ai-prompts button[aria-pressed="true"]{background:#dcfaf3}
 .landing .future-ai-prompts svg{flex:none}
 @media(max-width:740px){
- .landing .future-intro-wrap{padding-top:34px;padding-bottom:22px}
- .landing .future-intro{grid-template-columns:minmax(0,1fr);padding:21px;gap:16px}
+ .landing .wrap.future-intro-wrap{padding-top:34px;padding-bottom:22px}
+ .landing .future-intro{grid-template-columns:minmax(0,1fr);padding:48px 21px;gap:16px}
  .landing .future-intro-cards{padding:3px}
  .landing .future-attendance-paper{--attendance-line:36px;--attendance-font:clamp(18px,4.6vw,24px);padding:30px 12px 28px 30px;transform:none}
  .landing .future-attendance-paper::before{left:20px}
