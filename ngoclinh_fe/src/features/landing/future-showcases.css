@@ -39,32 +39,45 @@
 .landing .future-ai-distinction a{display:inline-flex;gap:4px;align-items:center;font-weight:700;text-decoration:underline!important}
 .landing .future-demo-caption{font-size:10px;color:var(--muted-foreground);text-align:center;margin:14px 0 0!important}
 .landing .future-attendance,.landing .future-library,.landing .future-ai{min-width:0;position:relative;padding:10px 6px}
-.landing .future-attendance-book{position:relative;border:2px solid var(--border);background:#fffdfc;box-shadow:6px 6px 0 var(--pink);padding:20px 13px 13px}
-.landing .future-book-rings{position:absolute;top:-13px;left:20px;right:20px;display:flex;justify-content:space-between}
-.landing .future-book-rings i{width:12px;height:23px;border:3px solid var(--border);border-radius:50%;transform:rotate(-12deg)}
-.landing .future-attendance-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8d7eb;border:1.5px solid var(--border);padding:12px;margin-bottom:12px}
-.landing .future-attendance-head small,.landing .future-ai-header small{font-size:10px;font-weight:800;letter-spacing:.08em}
-.landing .future-attendance-head h3{font-size:22px;margin-top:3px}
-.landing .future-attendance-scroll{overflow-x:auto;max-width:100%}
-.landing .future-attendance-table{width:100%;min-width:330px;border-collapse:collapse;font-size:11px;text-align:center}
-.landing .future-attendance-table th,.landing .future-attendance-table td{padding:7px 3px;border-bottom:1px solid #2d254033}
-.landing .future-attendance-table thead th{background:var(--primary);border:1px solid var(--border);font-size:10px}
-.landing .future-attendance-table tbody th{text-align:left;font-size:11px;white-space:nowrap}
-.landing .future-attendance-table button,.landing .future-attendance-legend i{display:inline-grid;place-items:center;width:27px;height:27px;border:1.5px solid var(--border);font-size:13px;font-style:normal;font-weight:800;line-height:1;border-radius:3px}
-.landing .future-roadmap [data-attendance-state="0"]{background:#f5f0f6}
-.landing .future-roadmap [data-attendance-state="1"]{background:var(--mint)}
-.landing .future-roadmap [data-attendance-state="2"]{background:var(--primary)}
-.landing .future-roadmap [data-attendance-state="3"]{background:#f8d7eb}
-.landing .future-roadmap [data-attendance-state="4"]{background:var(--pink)}
-.landing .future-attendance-legend{display:flex;flex-wrap:wrap;gap:7px 10px;margin:12px 0;font-size:10px}
-.landing .future-attendance-legend span{display:flex;align-items:center;gap:4px}
-.landing .future-attendance-legend i{width:16px;height:16px;font-size:10px}
-.landing .future-attendance-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:2px solid var(--border);padding-top:12px;text-align:center}
-.landing .future-attendance-totals div{display:grid;padding:7px;background:#f5f0f6;border:1px solid var(--border)}
-.landing .future-attendance-totals b{font-size:24px}
-.landing .future-attendance-totals small{font-size:10px}
-.landing .future-demo-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
-.landing .future-demo-actions small{font-size:10px;color:var(--muted-foreground)}
+/* Lined attendance paper, adapted from the MGTA reference. */
+.landing .future-roadmap .future-attendance{padding:26px 10px 7px;min-width:0}
+.landing .future-attendance-paper{
+  --attendance-line:clamp(34px,3.05vw,43px);
+  --attendance-font:clamp(20px,2vw,27px);
+  position:relative;min-width:0;margin:0 auto;max-width:650px;
+  padding:calc(var(--attendance-line) - 6px) 22px calc(var(--attendance-line) - 8px) 54px;
+  border:2px solid #2d2540;color:#2d2540;background-color:#fff;
+  background-image:repeating-linear-gradient(transparent 0 calc(var(--attendance-line) - 1px),rgba(60,90,200,.26) calc(var(--attendance-line) - 1px) var(--attendance-line));
+  background-position:0 0;box-shadow:8px 8px 0 var(--pink);
+  transform:rotate(-1deg);font-family:var(--font-handwriting,"Patrick Hand",cursive);
+  font-weight:400;letter-spacing:0;
+}
+.landing .future-attendance-paper::before{content:"";position:absolute;top:0;bottom:0;left:37px;width:2px;background:#e63950;opacity:.48;pointer-events:none}
+.landing .future-attendance-tape{position:absolute;top:-13px;left:42%;width:108px;height:29px;transform:translateX(-50%) rotate(-3deg);background:rgba(79,216,217,.64);pointer-events:none}
+.landing .future-attendance-score{
+  position:absolute;right:12px;top:-22px;padding:3px 12px;transform:rotate(4deg);
+  border:2px solid #2d2540;background:var(--primary);color:#bd3d4d;
+  box-shadow:3px 3px 0 var(--mint);font-size:clamp(21px,2.2vw,29px);line-height:1.2;white-space:nowrap
+}
+.landing .future-attendance-paper .future-attendance-title{font:400 var(--attendance-font)/var(--attendance-line) var(--font-handwriting,"Patrick Hand",cursive);letter-spacing:0;margin:0;color:#2d2540}
+.landing .future-attendance-list{list-style:none;margin:0;padding:0}
+.landing .future-attendance-list li{margin:0;padding:0}
+.landing .future-attendance-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;width:100%;
+  min-height:var(--attendance-line);padding:0 4px;border:0;background:transparent;color:#2d2540;
+  font:400 var(--attendance-font)/1.15 var(--font-handwriting,"Patrick Hand",cursive);
+  text-align:left;cursor:pointer;letter-spacing:0
+}
+.landing .future-attendance-row:hover{background:rgba(246,201,100,.24)}
+.landing .future-attendance-row:focus-visible,.landing .future-attendance-actions button:focus-visible{outline:3px solid #c9468f;outline-offset:2px}
+.landing .future-attendance-name{min-width:0;overflow-wrap:anywhere}
+.landing .future-attendance-mark{white-space:nowrap;justify-self:end;padding:0 8px;line-height:1.12;font-weight:400}
+.landing .future-attendance-mark[data-attendance-state="0"]{color:#2a49d8}
+.landing .future-attendance-mark[data-attendance-state="1"]{color:#c83d4e;border:2px solid #c83d4e;border-radius:50%;transform:rotate(-4deg)}
+.landing .future-attendance-mark[data-attendance-state="2"]{color:#b67527}
+.landing .future-attendance-hint{margin:22px 0 8px;text-align:center;font-size:11px;color:var(--muted-foreground)}
+.landing .future-attendance-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.landing .future-ai-header small{font-size:10px;font-weight:800;letter-spacing:.08em}
 .landing .future-folder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px;padding:14px 2px 9px}
 .landing .future-folder{position:relative;min-width:0;min-height:120px;border:2px solid var(--border);border-radius:5px;box-shadow:4px 4px 0 var(--border);padding:0;text-align:left;isolation:isolate}
 .landing .future-folder:nth-child(odd){transform:rotate(-2deg)}
@@ -112,10 +125,17 @@
  .landing .future-intro-wrap{padding-top:34px;padding-bottom:22px}
  .landing .future-intro{grid-template-columns:minmax(0,1fr);padding:21px;gap:16px}
  .landing .future-intro-cards{padding:3px}
- .landing .future-attendance-book{padding:18px 8px 10px}
+ .landing .future-attendance-paper{--attendance-line:36px;--attendance-font:clamp(18px,4.6vw,24px);padding:30px 12px 28px 30px;transform:none}
+ .landing .future-attendance-paper::before{left:20px}
+ .landing .future-attendance-score{right:5px;font-size:22px;top:-18px;padding:3px 8px}
+ .landing .future-attendance-tape{left:30%;width:75px;height:23px;top:-10px}
+ .landing .future-attendance-mark{padding:0 4px}
+ .landing .future-attendance-row{padding:0 1px;gap:3px}
  .landing .future-ai{padding:11px}
  .landing .future-ai-avatar{width:56px;height:56px}
  .landing .future-folder-face{padding:8px 5px;gap:3px}
  .landing .future-folder-face b{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.landing .future-folder-paper{transition:none}}
+
+@media(max-width:360px){.landing .future-attendance-paper{--attendance-font:17px;--attendance-line:34px;padding:28px 7px 26px 23px}.landing .future-attendance-paper::before{left:15px}.landing .future-attendance-mark{padding:0 3px}}

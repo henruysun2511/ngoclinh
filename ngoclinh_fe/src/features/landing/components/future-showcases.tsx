@@ -2,41 +2,49 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowUpRight, ClipboardCheck, FileText, FolderOpen, ImageIcon, Sparkles } from "lucide-react";
+import { ArrowUpRight, FileText, FolderOpen, ImageIcon, Sparkles } from "lucide-react";
 
-const attendanceStates = ["Chưa điểm danh", "Có mặt", "Đi muộn", "Vắng có phép", "Vắng không phép"] as const;
-const symbols = ["—", "✓", "!", "P", "×"];
-const pupils = ["Minh An", "Bảo Bình", "Minh Chi", "Khánh Mai"];
-const dates = ["03", "07", "10", "14", "17"];
-const initialAttendance = [[1,1,1,1,0],[1,2,1,1,0],[1,1,3,1,0],[1,1,1,4,0]];
+const attendanceStates = ["có mặt", "vắng", "muộn"] as const;
+const attendanceNames = [
+  "Nguyễn Minh An", "Trần Gia Bảo", "Lê Thu Cúc", "Phạm Quốc Dũng",
+  "Đỗ Ngọc Hà", "Vũ Khánh Huyền", "Bùi Tuấn Kiệt", "Hoàng Mai Linh",
+];
+const initialAttendance = [0, 0, 0, 1, 0, 0, 2, 0];
 
 export function AttendanceShowcase() {
-  const [cells,setCells] = useState(initialAttendance);
-  const counts = attendanceStates.map((_,i)=>cells.flat().filter(value=>value===i).length);
+  const [marks, setMarks] = useState(initialAttendance);
+  const present = marks.filter(mark => mark === 0).length;
+
   return (
     <div className="future-attendance" data-testid="future-attendance-demo">
-      <div className="future-attendance-book">
-        <div className="future-book-rings" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>
-        <header className="future-attendance-head">
-          <div><small>SỔ ĐIỂM DANH · 12/2026</small><h3>Lớp Tiếng Anh</h3></div>
-          <ClipboardCheck size={30} aria-hidden="true"/>
-        </header>
-        <div className="future-attendance-scroll" role="region" aria-label="Bảng điểm danh mẫu" tabIndex={0}>
-          <table className="future-attendance-table">
-            <caption className="sr-only">Điểm danh minh họa theo học sinh và ngày trong tháng 12</caption>
-            <thead><tr><th scope="col">Học sinh</th>{dates.map(day=><th scope="col" key={day}>{day}/12</th>)}</tr></thead>
-            <tbody>{pupils.map((name,i)=><tr key={name}><th scope="row">{name}</th>{cells[i].map((state,j)=><td key={dates[j]}><button type="button" data-attendance-state={state} aria-label={name+" – "+dates[j]+"/12: "+attendanceStates[state]} title={attendanceStates[state]} onClick={()=>setCells(old=>old.map((row,ri)=>ri===i?row.map((value,ci)=>ci===j?(value+1)%attendanceStates.length:value):row))}>{symbols[state]}</button></td>)}</tr>)}</tbody>
-          </table>
-        </div>
-        <div className="future-attendance-legend">{attendanceStates.map((state,i)=><span key={state}><i data-attendance-state={i}>{symbols[i]}</i>{state}</span>)}</div>
-        <div className="future-attendance-totals" aria-live="polite">
-          <div><b>{counts[1]}</b><small>Có mặt</small></div>
-          <div><b>{counts[2]}</b><small>Đi muộn</small></div>
-          <div><b>{counts[3]+counts[4]}</b><small>Vắng</small></div>
-        </div>
-        <div className="future-demo-actions"><small>Bấm vào ô để đổi trạng thái.</small><button type="button" className="mini-btn" onClick={()=>setCells(initialAttendance)}>Đặt lại</button></div>
+      <div className="future-attendance-paper">
+        <span className="future-attendance-tape" aria-hidden="true" />
+        <span className="future-attendance-score" aria-live="polite">
+          Có mặt {present}/{attendanceNames.length}
+        </span>
+        <h3 className="future-attendance-title">Lớp 7A – Thứ Ba</h3>
+        <ol className="future-attendance-list">
+          {attendanceNames.map((name, index) => (
+            <li key={name}>
+              <button
+                type="button"
+                className="future-attendance-row"
+                aria-label={name + ": " + attendanceStates[marks[index]]}
+                onClick={() => setMarks(old => old.map((mark, i) => i === index ? (mark + 1) % attendanceStates.length : mark))}
+              >
+                <span className="future-attendance-name">{index + 1}. {name}</span>
+                <span className="future-attendance-mark" data-attendance-state={marks[index]}>{attendanceStates[marks[index]]}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
-      <p className="future-demo-caption">Mô phỏng điểm danh · không lưu dữ liệu thật.</p>
+      <p className="future-attendance-hint">Bấm vào tên để đổi: có mặt → vắng → muộn.</p>
+      <div className="future-attendance-actions">
+        <button type="button" className="mini-btn mint" onClick={() => setMarks(attendanceNames.map(() => 0))}>Cả lớp có mặt</button>
+        <button type="button" className="mini-btn" onClick={() => setMarks(initialAttendance)}>Đặt lại</button>
+      </div>
+      <p className="future-demo-caption">Số có mặt không gồm đi muộn · Dữ liệu minh họa, không lưu dữ liệu thật.</p>
     </div>
   );
 }
