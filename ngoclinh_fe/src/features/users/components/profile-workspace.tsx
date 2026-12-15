@@ -60,17 +60,22 @@ export function ProfileWorkspace({ profile }: { profile: UserProfile }) {
           <span aria-hidden="true" className="paper-tape" />
 
           <div className="group relative overflow-hidden border-2 border-[#2d2540]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                currentAvatarUrl ||
-                (profile.role === 'admin'
-                  ? '/images/admin-meo-avatar.svg'
-                  : '/images/teacher-avatar.jpg')
-              }
-              alt={`Ảnh chân dung ${profile.full_name}`}
-              className="block aspect-square w-full object-cover"
-            />
+            {currentAvatarUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={currentAvatarUrl}
+                alt={`Ảnh chân dung ${profile.full_name}`}
+                className="block aspect-square w-full object-cover"
+              />
+            ) : (
+              <div
+                role="img"
+                aria-label={`Ảnh đại diện ${profile.full_name}`}
+                className="grid aspect-square w-full place-items-center bg-mint text-8xl font-extrabold leading-none text-[#2d2540]"
+              >
+                {profile.full_name.trim().slice(0, 1).toUpperCase() || '?'}
+              </div>
+            )}
 
             <input
               ref={fileInputRef}
