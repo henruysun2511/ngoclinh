@@ -1,5 +1,5 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
+import { ReportPostersDemo } from "./desk-showcases";
 
 export function ReportsSection() {
   return (
@@ -67,99 +67,9 @@ export function ReportsSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#d5c3eb" } as CSSProperties}
+          className="visual object-visual"
         >
-          <div className="window source-preview">
-            <div className="windowbody">
-              <div className="source-pageheader">
-                <div>
-                  <p>{"BÁO CÁO & THỐNG KÊ"}</p>
-                  <h3>
-                    <span className="highlight">{"Báo cáo"}</span>
-                  </h3>
-                  <small>
-                    {"Nhìn lại hoạt động giảng dạy và tình hình tài chính."}
-                  </small>
-                </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-              </div>
-              <div className="mock-toolbar">
-                <b>{"Báo cáo tháng 12"}</b>
-                <span className="tag yellow">{"Tất cả học sinh"}</span>
-              </div>
-              <div className="source-tabs">
-                <span className="on">{"Giảng dạy"}</span>
-                <span>{"Học phí phát sinh"}</span>
-                <span>{"Thực thu"}</span>
-                <span>{"Công nợ"}</span>
-              </div>
-              <div className="chart-wrap">
-                <div className="bars">
-                  <div>
-                    <span
-                      className="bar"
-                      style={
-                        {
-                          height: "45%",
-                          background: "#e88ec6",
-                        } as CSSProperties
-                      }
-                    ></span>
-                    <small>{"T1"}</small>
-                  </div>
-                  <div>
-                    <span
-                      className="bar"
-                      style={
-                        {
-                          height: "75%",
-                          background: "#69dfe1",
-                        } as CSSProperties
-                      }
-                    ></span>
-                    <small>{"T2"}</small>
-                  </div>
-                  <div>
-                    <span
-                      className="bar"
-                      style={
-                        {
-                          height: "60%",
-                          background: "#f6c964",
-                        } as CSSProperties
-                      }
-                    ></span>
-                    <small>{"T3"}</small>
-                  </div>
-                  <div>
-                    <span
-                      className="bar"
-                      style={
-                        {
-                          height: "92%",
-                          background: "#e88ec6",
-                        } as CSSProperties
-                      }
-                    ></span>
-                    <small>{"T4"}</small>
-                  </div>
-                </div>
-                <div className="donut">
-                  <div>
-                    <strong>{"28"}</strong>
-                    <small>{"đã dạy"}</small>
-                  </div>
-                </div>
-              </div>
-              <div className="legend">
-                <span>{"■ Giảng dạy"}</span>
-                <span>{"■ Học phí"}</span>
-                <span>{"■ Thực thu"}</span>
-                <span>{"■ Công nợ"}</span>
-              </div>
-            </div>
-          </div>
+          <ReportPostersDemo />
           <div className="visual-caption">
             {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>

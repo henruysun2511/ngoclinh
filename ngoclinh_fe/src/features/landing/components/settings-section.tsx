@@ -1,5 +1,5 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
+import { PersonalSettingsDemo } from "./desk-showcases";
 
 export function SettingsSection() {
   return (
@@ -101,64 +101,9 @@ export function SettingsSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#69dfe1" } as CSSProperties}
+          className="visual object-visual"
         >
-          <div className="window source-preview">
-            <div className="windowbody">
-              <div className="source-pageheader">
-                <div>
-                  <p>{"CẤU HÌNH HỆ THỐNG"}</p>
-                  <h3>
-                    <span className="highlight">{"Cài đặt"}</span>
-                  </h3>
-                  <small>
-                    {
-                      "Thiết lập nhắc nhở, kỳ tổng kết học phí, thời hạn thanh toán và mẫu phiếu."
-                    }
-                  </small>
-                </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-              </div>
-              <div className="mock-toolbar">
-                <b>{"Hồ sơ & cài đặt"}</b>
-                <span className="tag mint">{"Gia sư"}</span>
-              </div>
-              <div className="preview-settings-panel">
-                <div className="profile">
-                  <span className="avatar pink">{"L"}</span>
-                  <div>
-                    <b>{"Cô Linh"}</b>
-                    <small>
-                      {"Ảnh đại diện · Thông tin cá nhân · Mật khẩu"}
-                    </small>
-                  </div>
-                </div>
-                <div className="mrow">
-                  <span>{"Nhắc trước buổi học"}</span>
-                  <span>{"30 phút"}</span>
-                </div>
-                <div className="mrow">
-                  <span>{"Nhắc xác nhận"}</span>
-                  <span>{"Sau buổi học"}</span>
-                </div>
-                <div className="mrow">
-                  <span>{"Kỳ tổng kết"}</span>
-                  <span>{"Theo tháng"}</span>
-                </div>
-                <div className="mrow">
-                  <span>{"Hạn thanh toán"}</span>
-                  <span>{"Theo cấu hình"}</span>
-                </div>
-                <div className="mrow">
-                  <span>{"Mẫu bảng học phí"}</span>
-                  <span>
-                    <span className="tag yellow">{"Tùy chỉnh"}</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <PersonalSettingsDemo />
           <div className="visual-caption">
             {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>

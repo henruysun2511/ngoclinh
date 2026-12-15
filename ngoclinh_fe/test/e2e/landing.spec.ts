@@ -373,3 +373,41 @@ test("three product-object showcases match the sample business UI and stay local
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test("remaining desk showcases use standalone components and work locally", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const id of ["students","sessions","payments","reports","notifications","chat","settings"]) {
+    await expect(page.locator(`#${id} .window.source-preview`)).toHaveCount(0);
+    await expect(page.locator(`#${id} .copy-module`)).toHaveCount(1);
+  }
+  const folders = page.getByTestId("student-folders-demo");
+  await folders.getByRole("button", { name: /Bảo Bình/ }).click();
+  await expect(folders.locator(".desk-folder-sheet")).toContainText("200.000đ");
+  await folders.getByRole("button", { name: /Minh Chi/ }).click();
+  await expect(folders.locator(".desk-folder-sheet")).toContainText("Tạm nghỉ");
+  await page.locator('[data-session="taught"]').click();
+  await expect(page.locator(".desk-ticket-stamp")).toContainText("ĐÃ DẠY");
+  await page.locator("#pay-demo").click();
+  await expect(page.locator(".desk-receipt")).toHaveCount(2);
+  await expect(page.locator("#pay-result")).toContainText("Còn nợ 0đ");
+  await expect(page.getByTestId("report-posters-demo").locator(".desk-report-card")).toHaveCount(4);
+  const notices = page.getByTestId("notification-cards-demo");
+  await notices.getByRole("button", { name: /Sắp đến giờ dạy/ }).click();
+  await expect(notices.locator(".desk-notice-heading")).toContainText("3 chưa đọc");
+  await notices.getByRole("button", { name: "Đọc tất cả" }).click();
+  await expect(notices.locator(".desk-notice-heading")).toContainText("0 chưa đọc");
+  await notices.getByRole("button", { name: "Đặt lại" }).click();
+  await expect(notices.locator(".desk-notice-heading")).toContainText("4 chưa đọc");
+  const settings = page.getByTestId("personal-settings-demo");
+  await settings.getByLabel("Nhắc trước mỗi buổi").selectOption("60");
+  await settings.getByLabel("Hiển thị nợ kỳ trước").check();
+  await expect(settings.getByLabel("Hiển thị nợ kỳ trước")).toBeChecked();
+  await settings.getByRole("button",{name:"Đặt lại mẫu"}).click();
+  await expect(settings.getByLabel("Nhắc trước mỗi buổi")).toHaveValue("30");
+  await expect(settings.getByLabel("Hiển thị nợ kỳ trước")).not.toBeChecked();
+  for (const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});

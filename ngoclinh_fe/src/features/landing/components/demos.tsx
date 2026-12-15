@@ -6,44 +6,25 @@ export { PinboardDemo } from "./pinboard-demo";
 
 export function SessionDemo() {
   const [status, setStatus] = useState<"taught" | "absent" | "reset">("reset");
-  const results = {
-    taught: "Đã dạy · Phí phát sinh 150.000đ",
-    absent: "Nghỉ học · Phí phát sinh 0đ",
-    reset: "Chờ xác nhận · Phí phát sinh 0đ",
-  };
+  const results = { taught: "Đã dạy · Phí phát sinh 150.000đ", absent: "Nghỉ học · Phí phát sinh 0đ", reset: "Chờ xác nhận · Phí phát sinh 0đ" };
   return (
-    <div className="mini-paper session-demo">
-      <b>{"Thử xác nhận buổi học A"}</b>
-      <p>{"Mức phí áp dụng: 150.000đ"}</p>
-      <div className="mini-actions">
-        <button
-          className="mini-btn mint"
-          data-session="taught"
-          onClick={() => setStatus("taught")}
-          type="button"
-        >
-          {"Đã dạy"}
-        </button>
-        <button
-          className="mini-btn pink"
-          data-session="absent"
-          onClick={() => setStatus("absent")}
-          type="button"
-        >
-          {"Nghỉ"}
-        </button>
-        <button
-          className="mini-btn"
-          data-session="reset"
-          onClick={() => setStatus("reset")}
-          type="button"
-        >
-          {"Đặt lại"}
-        </button>
+    <div className="desk-session" data-testid="lesson-ticket-demo">
+      <div className="desk-session-ticket">
+        <div className="desk-ticket-top"><span>PHIẾU BUỔI HỌC</span><b>#0015</b></div>
+        <div className="desk-ticket-student"><span className="desk-profile-avatar">A</span><div><h3>Buổi học của An</h3><small>15/12/2026 · 19:00 – 20:30</small></div></div>
+        <div className="desk-ticket-row"><span>Mức phí áp dụng</span><strong>150.000đ</strong></div>
+        <div className="desk-ticket-row"><span>Trạng thái</span><span className={"tag "+(status==="taught"?"mint":status==="absent"?"pink":"yellow")}>{status==="taught"?"Đã dạy":status==="absent"?"Nghỉ học":"Chờ xác nhận"}</span></div>
+        <div className="desk-ticket-perforation" aria-hidden="true"/>
+        <div className="desk-ticket-row"><span>Phí phát sinh minh họa</span><strong className="desk-ticket-amount">{status==="taught"?"150.000đ":"0đ"}</strong></div>
+        {status!=="reset"&&<div className={"desk-ticket-stamp "+status}>{status==="taught"?"✓ ĐÃ DẠY":"NGHỈ HỌC"}</div>}
+        <div className="mini-actions desk-ticket-actions">
+          <button type="button" className="mini-btn mint" data-session="taught" onClick={()=>setStatus("taught")}>Đã dạy</button>
+          <button type="button" className="mini-btn pink" data-session="absent" onClick={()=>setStatus("absent")}>Nghỉ</button>
+          <button type="button" className="mini-btn" data-session="reset" onClick={()=>setStatus("reset")}>Đặt lại</button>
+        </div>
+        <p aria-live="polite" id="session-result">{results[status]}</p>
       </div>
-      <p aria-live="polite" id="session-result">
-        {results[status]}
-      </p>
+      <p className="desk-hand">Từng buổi nhỏ, từng bước tiến.</p>
     </div>
   );
 }
@@ -95,67 +76,24 @@ export function TuitionDemo() {
 
 export function PaymentDemo() {
   const [paid, setPaid] = useState(false);
+  const receipts = [{date:"05/12",amount:"600.000đ"},...(paid?[{date:"15/12",amount:"500.000đ"}]:[])];
   return (
-    <div className="window source-preview">
-      <div className="windowbody">
-        <div className="source-pageheader">
-          <div>
-            <p>{"THANH TOÁN & CÔNG NỢ"}</p>
-            <h3>
-              <span className="highlight">{"Thanh toán"}</span>
-            </h3>
-            <small>{"Theo dõi tiền thực nhận, khoản còn nợ và lịch sử."}</small>
-          </div>
-          <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
+    <div className="desk-payment" data-testid="payment-ledger-demo">
+      <div className="desk-payment-book">
+        <div className="desk-payment-head"><div><small>SỔ THU · KỲ 12/2026</small><h3>Tiền đã nhận</h3></div><span className={"tag "+(paid?"mint":"yellow")}>{paid?"Đã đóng đủ":"Đóng một phần"}</span></div>
+        <div className="desk-payment-metrics">
+          <div className="yellow"><small>Phải thu</small><b>1.100.000đ</b></div>
+          <div className="mint"><small>Đã thu</small><b>{paid?"1.100.000đ":"600.000đ"}</b></div>
+          <div className="pink"><small>Còn nợ</small><b>{paid?"0đ":"500.000đ"}</b></div>
         </div>
-        <div className="source-tabs">
-          <span className="on">{"Công nợ theo kỳ"}</span>
-          <span>{"Công nợ theo học sinh"}</span>
-          <span>{"Sổ thu"}</span>
+        <div className="desk-payment-progress"><div className="desk-pay-meter"><i id="pay-meter" style={{width:paid?"100%":"54.55%"}}/></div><small id="pay-label">{paid?"1.100.000 / 1.100.000đ":"600.000 / 1.100.000đ"}</small></div>
+        <div className="desk-receipts">
+          {receipts.map((receipt,index)=><article className="desk-receipt" key={receipt.date}><div><small>PHIẾU THU #{String(index+1).padStart(3,"0")}</small><b>{receipt.amount}</b></div><div><span>{receipt.date} · Chuyển khoản</span><small>✓ Có hiệu lực</small></div></article>)}
         </div>
-        <div className="stats">
-          <div className="stat yellow">
-            <small>{"Phải thu"}</small>
-            <strong>{"1.100k"}</strong>
-            <small>{"Đã chốt"}</small>
-          </div>
-          <div className="stat mint">
-            <small>{"Đã đóng"}</small>
-            <strong>{paid ? "1.100k" : "600k"}</strong>
-            <small>{paid ? "2 lần nhận" : "Lần 1"}</small>
-          </div>
-          <div className="stat pink">
-            <small>{"Còn nợ"}</small>
-            <strong>{paid ? "0đ" : "500k"}</strong>
-            <small>{paid ? "Đã tất toán" : "Chưa tất toán"}</small>
-          </div>
-        </div>
-        <div className="mini-paper">
-          <b>{"Tiến độ thanh toán"}</b>
-          <div className="meter">
-            <i id="pay-meter" style={{ width: paid ? "100%" : "54.55%" }}></i>
-          </div>
-          <div className="mock-toolbar">
-            <small id="pay-label">
-              {paid ? "1.100.000 / 1.100.000đ" : "600.000 / 1.100.000đ"}
-            </small>
-            <span className={paid ? "tag mint" : "tag yellow"}>
-              {paid ? "Đã đủ" : "Một phần"}
-            </span>
-          </div>
-          <button
-            className="mini-btn mint"
-            id="pay-demo"
-            onClick={() => setPaid(!paid)}
-            type="button"
-          >
-            {paid ? "Đặt lại minh họa" : "Thử ghi nhận 500.000đ"}
-          </button>
-          <p aria-live="polite" id="pay-result">
-            {paid ? "Đã thanh toán đủ · Còn nợ 0đ." : "Còn phải thu 500.000đ."}
-          </p>
-        </div>
+        <button className="mini-btn mint" id="pay-demo" type="button" onClick={()=>setPaid(!paid)}>{paid?"Đặt lại minh họa":"Thử ghi nhận 500.000đ"}</button>
+        <p id="pay-result" aria-live="polite">{paid?"Đã thanh toán đủ · Còn nợ 0đ.":"Còn phải thu 500.000đ."}</p>
       </div>
+      <p className="desk-hand">Từng khoản tiền, đều có dấu vết.</p>
     </div>
   );
 }
@@ -169,18 +107,8 @@ export function ChatDemo() {
     setText("");
   }
   return (
-    <div className="window source-preview">
-      <div className="windowbody">
-        <div className="source-pageheader">
-          <div>
-            <p>{"HỖ TRỢ TRỰC TUYẾN · 1:1"}</p>
-            <h3>
-              <span className="highlight">{"Admin Mèo hỗ trợ"}</span>
-            </h3>
-            <small>{"Chọn một Admin để trao đổi trực tiếp realtime."}</small>
-          </div>
-          <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-        </div>
+    <div className="desk-chat" data-testid="chat-showcase-demo">
+      <div className="desk-chat-thread">
         <div className="chat-head">
           <Image
             alt="Admin Mèo"
@@ -193,7 +121,7 @@ export function ChatDemo() {
           />
           <div>
             <b>{"Admin Mèo"}</b>
-            <small>{"● Đang trực tuyến"}</small>
+            <small>{"● Đang trực tuyến · minh họa"}</small>
           </div>
           <span className="tag mint">{"1:1"}</span>
         </div>

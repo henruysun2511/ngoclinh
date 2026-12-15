@@ -1,5 +1,4 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
 import { PaymentDemo } from "./demos";
 
 export function PaymentsSection() {
@@ -73,8 +72,7 @@ export function PaymentsSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#69dfe1" } as CSSProperties}
+          className="visual object-visual"
         >
           <PaymentDemo />
           <div className="visual-caption">

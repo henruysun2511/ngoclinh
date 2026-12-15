@@ -1,5 +1,5 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
+import { StudentFoldersDemo } from "./desk-showcases";
 
 export function StudentsSection() {
   return (
@@ -83,74 +83,9 @@ export function StudentsSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#e88ec6" } as CSSProperties}
+          className="visual object-visual"
         >
-          <div className="window source-preview">
-            <div className="windowbody">
-              <div className="source-pageheader">
-                <div>
-                  <p>{"QUẢN LÝ HỌC SINH"}</p>
-                  <h3>
-                    <span className="highlight">{"Học sinh"}</span>
-                  </h3>
-                  <small>
-                    {"Sổ hồ sơ, trạng thái học và mức phí theo từng bạn."}
-                  </small>
-                </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-              </div>
-              <div className="source-tabs">
-                <span className="on">{"Tất cả"}</span>
-                <span>{"Đang học"}</span>
-                <span>{"Tạm nghỉ"}</span>
-                <span>{"Ngừng học"}</span>
-              </div>
-              <div className="searchbox">{"⌕   Tìm học sinh..."}</div>
-              <div className="source-table">
-                <div className="source-table-head">
-                  <span>{"Học sinh"}</span>
-                  <span>{"Mức phí"}</span>
-                  <span>{"Trạng thái"}</span>
-                </div>
-                <div className="mrow">
-                  <span>
-                    <i className="avatar pink">{"A"}</i>
-                    <b>{"Học sinh A"}</b>
-                  </span>
-                  <span>{"150.000đ/buổi"}</span>
-                  <span>
-                    <span className="tag mint">{"Đang học"}</span>
-                  </span>
-                </div>
-                <div className="mrow">
-                  <span>
-                    <i className="avatar yellow">{"B"}</i>
-                    <b>{"Học sinh B"}</b>
-                  </span>
-                  <span>{"200.000đ/buổi"}</span>
-                  <span>
-                    <span className="tag mint">{"Đang học"}</span>
-                  </span>
-                </div>
-                <div className="mrow">
-                  <span>
-                    <i className="avatar mint">{"C"}</i>
-                    <b>{"Học sinh C"}</b>
-                  </span>
-                  <span>{"180.000đ/buổi"}</span>
-                  <span>
-                    <span className="tag yellow">{"Tạm nghỉ"}</span>
-                  </span>
-                </div>
-              </div>
-              <div className="mini-paper">
-                <b>{"Hồ sơ học sinh A"}</b>
-                <p>{"Lịch cố định: Thứ 2 · Thứ 5"}</p>
-                <p>{"Lịch sử buổi học · Lịch sử mức phí · Học phí theo kỳ"}</p>
-              </div>
-            </div>
-          </div>
+          <StudentFoldersDemo />
           <div className="visual-caption">
             {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>

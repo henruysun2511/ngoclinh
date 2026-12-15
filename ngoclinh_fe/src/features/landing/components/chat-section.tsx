@@ -1,5 +1,4 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
 import { ChatDemo } from "./demos";
 
 export function ChatSection() {
@@ -32,34 +31,16 @@ export function ChatSection() {
               "Một kênh hỗ trợ riêng giữa gia sư và quản trị viên, ngay trong không gian làm việc."
             }
           </p>
-          <div className="copy-module copy-chat">
-            <div className="copy-kicker">{"MỘT CUỘC TRÒ CHUYỆN NHỎ"}</div>
-            <div className="copy-chat-thread">
-              <div className="copy-bubble me">
-                <small>{"Cô Linh"}</small>
-                {" Mèo ơi, mình cần hỗ trợ!"}
-              </div>
-              <div className="copy-bubble meo">
-                <small>{"Admin Mèo"}</small>
-                {" Có Mèo ở đây rồi ♡"}
-                <span>{"Trò chuyện 1:1 theo thời gian thực"}</span>
-              </div>
-              <div className="chat-capabilities">
-                <div className="copy-info-row">
-                  <b>{"Chia sẻ"}</b>
-                  <span>{"Gửi ảnh, tìm kiếm tin nhắn"}</span>
-                </div>
-                <div className="copy-info-row">
-                  <b>{"Kết nối"}</b>
-                  <span>{"Trạng thái trực tuyến, đang nhập và đã đọc"}</span>
-                </div>
-              </div>
-            </div>
+          <div className="copy-module copy-chat desk-chat-copy">
+            <div className="copy-kicker">LUÔN CÓ MÈO Ở ĐÂY</div>
+            <div className="desk-chat-note">“Có Mèo ở đây rồi ♡”</div>
+            <div className="copy-info-row"><b>Trò chuyện</b><span>Hỗ trợ 1:1 theo thời gian thực.</span></div>
+            <div className="copy-info-row"><b>Chia sẻ</b><span>Gửi ảnh, tìm kiếm tin nhắn.</span></div>
+            <div className="copy-info-row"><b>Kết nối</b><span>Trực tuyến, đang nhập và đã đọc.</span></div>
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#e88ec6" } as CSSProperties}
+          className="visual object-visual"
         >
           <ChatDemo />
           <div className="visual-caption">
