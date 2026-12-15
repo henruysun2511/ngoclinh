@@ -2,88 +2,72 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Headset, Sparkles, Coffee, RotateCcw } from "lucide-react";
+import type { CSSProperties } from "react";
+import { BookOpen, Calculator, CalendarDays, Coffee, FolderOpen, Headset, Palette, Sparkles, ChartNoAxesCombined } from "lucide-react";
 
 const members = [
-  {name:"Mèo Béo",role:"Admin · Người hỗ trợ thật",avatar:"/images/landing/ec5cce034e.svg",greeting:"Cô Linh cần Béo hỗ trợ gì không?",actions:[
-    {label:"Gửi phản hồi",answer:"Đây sẽ là nơi cô gửi góp ý để Béo cải thiện cuốn sổ gia sư."},
-    {label:"Báo lỗi hệ thống",answer:"Cô có thể mô tả lỗi và gửi thông tin cho Admin kiểm tra."},
-    {label:"Chat với Admin",answer:"Kết nối với kênh hỗ trợ hiện tại của Mèo Béo."}
-  ]},
-  {name:"Mèo Gầy",role:"Trợ lý AI · Dự kiến",avatar:"/images/mascots/meo-gay/idle.svg",greeting:"Hôm nay cô muốn Gầy giúp việc gì?",actions:[
-    {label:"Kiểm tra lịch dạy",answer:"Ví dụ: hôm nay cô có 2 buổi, lúc 18:00 và 20:00."},
-    {label:"Tổng hợp học phí",answer:"Ví dụ: tháng này đã thu 6.900.000đ, còn 1.500.000đ phải thu."},
-    {label:"Soạn giáo án",answer:"Ví dụ: giáo án Present Simple gồm khởi động, kiến thức và luyện tập."}
-  ]}
+  {id:"beo",name:"Mèo Béo",role:"Trưởng phòng · Admin",avatar:"/images/landing/ec5cce034e.svg",tone:"#e88ec6",icon:Headset,greeting:"Chào cô, Béo đây!",mission:"Béo là Admin hỗ trợ thật. Béo quản trị hệ thống, tiếp nhận góp ý và giúp cô xử lý vấn đề kỹ thuật."},
+  {id:"gay",name:"Mèo Gầy",role:"Trợ lý điều hành AI",avatar:"/images/mascots/meo-gay/idle.svg",tone:"#69dfe1",icon:Sparkles,greeting:"Cô cứ hỏi, có Gầy đây!",mission:"Gầy tiếp nhận yêu cầu, điều phối các trợ lý và tổng hợp kết quả để cô dễ dàng làm việc."},
+  {id:"muop",name:"Mèo Mướp",role:"Thư ký điều phối",avatar:"/images/mascots/meo-muop/idle.svg",tone:"#e88ec6",icon:CalendarDays,greeting:"Mướp chào cô Linh!",mission:"Mướp sẽ sắp xếp lịch dạy, tìm giờ trống, nhắc việc và chuẩn bị kế hoạch mỗi ngày."},
+  {id:"mun",name:"Mèo Mun",role:"Kế toán trưởng",avatar:"/images/mascots/meo-mun/idle.svg",tone:"#f6c964",icon:Calculator,greeting:"Chào cô, Mun giữ sổ tiền nhé!",mission:"Mun sẽ theo dõi học phí, công nợ, doanh thu và đối soát các khoản thanh toán."},
+  {id:"mot",name:"Mèo Mọt",role:"Trưởng ban học thuật",avatar:"/images/mascots/meo-mot/idle.svg",tone:"#d5c3eb",icon:BookOpen,greeting:"Mọt chào cô, mình cùng học nhé!",mission:"Mọt sẽ soạn giáo án, bài tập, đề kiểm tra và tìm phương pháp giảng dạy phù hợp."},
+  {id:"ti",name:"Mèo Tí",role:"Theo dõi học sinh",avatar:"/images/mascots/meo-ti/idle.svg",tone:"#f8b9d5",icon:ChartNoAxesCombined,greeting:"Chào cô, Tí có mặt!",mission:"Tí sẽ theo dõi chuyên cần, tiến bộ và kết quả học tập, giúp cô tổng hợp nhận xét học sinh."},
+  {id:"bong",name:"Mèo Bông",role:"Thủ thư",avatar:"/images/mascots/meo-bong/idle.svg",tone:"#69dfe1",icon:FolderOpen,greeting:"Chào cô đến thư viện của Bông!",mission:"Bông sẽ phân loại, sắp xếp và tìm lại giáo án, bài tập cùng các tài liệu giảng dạy."},
+  {id:"tam-the",name:"Mèo Tam Thể",role:"Chuyên viên sáng tạo",avatar:"/images/mascots/meo-tam-the/idle.svg",tone:"#f6c964",icon:Palette,greeting:"Tam Thể chào cô!",mission:"Tam Thể sẽ giúp cô thiết kế học liệu, hình minh họa, flashcard, sticker và trang trí sổ."},
+  {id:"mo",name:"Mèo Mơ",role:"Chăm sóc tinh thần",avatar:"/images/mascots/meo-mo/idle.svg",tone:"#d5c3eb",icon:Coffee,greeting:"Mơ chào cô, nghỉ một chút nhé!",mission:"Mơ sẽ đồng hành trong Focus Room, nhắc cô nghỉ ngơi và hỗ trợ thói quen, nhật ký cảm xúc."},
 ] as const;
 
-function RoomArt(){
-  return <svg className="office-room-art" viewBox="0 0 720 444" aria-hidden="true">
-    <defs>
-      <pattern id="office-floor" width="86" height="30" patternUnits="userSpaceOnUse"><rect width="86" height="30" fill="#ecd7be"/><path d="M0 0H86M43 0V15M0 15H86M0 15V30" stroke="#d0b394" strokeWidth="1.3"/></pattern>
-      <pattern id="office-wall" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#f9e8f0"/><path d="M14 0V28" stroke="#eed5e3" strokeWidth="1"/></pattern>
-      <pattern id="office-rug" width="21" height="21" patternUnits="userSpaceOnUse"><rect width="21" height="21" fill="#f6d4e8"/><path d="M10.5 3L18 10.5 10.5 18 3 10.5Z" stroke="#d9a8c9" strokeWidth=".8" fill="none"/></pattern>
-    </defs>
+function OfficeWall(){
+  return <svg className="office-wall-art" viewBox="0 0 1060 156" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g stroke="#2d2540" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
-      <rect x="2" y="2" width="716" height="440" rx="7" fill="url(#office-wall)"/>
-      <path d="M3 177H717V441H3Z" fill="url(#office-floor)"/>
-      <path d="M3 177H717V186H3Z" fill="#b98e78"/>
-      <rect x="23" y="22" width="133" height="125" rx="3" fill="#fffdfc"/>
-      <rect x="31" y="30" width="117" height="109" fill="#bde6e8"/>
-      <circle cx="120" cy="52" r="14" fill="#f6c964" stroke="none"/>
-      <path d="M31 114Q56 64 86 112Q116 77 148 113V139H31Z" fill="#9ac6a0" stroke="none"/>
-      <path d="M89.5 30V139M31 84H148" stroke="#fffdfc" strokeWidth="6"/>
-      <path d="M31 30Q52 40 55 67L31 91ZM148 30Q127 40 124 67L148 91Z" fill="#e88ec6"/>
-      <rect x="205" y="21" width="310" height="47" rx="4" fill="#2d2540" stroke="none"/>
-      <rect x="201" y="17" width="310" height="47" rx="4" fill="#f6c964"/>
-      <text x="356" y="37" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2d2540" stroke="none" letterSpacing="2">PHÒNG LÀM VIỆC NHỎ</text>
-      <text x="356" y="54" textAnchor="middle" fontSize="17" fontWeight="800" fill="#2d2540" stroke="none">MÈO OFFICE ♡</text>
-      <rect x="291" y="83" width="133" height="76" fill="#fffdfc" transform="rotate(-2 357 121)"/>
-      <path d="M308 103H407M308 119H398M308 135H389" stroke="#d4c4d5" strokeWidth="1.5"/>
-      <rect x="304" y="91" width="25" height="24" fill="#f6c964" transform="rotate(-5 316 103)"/>
-      <rect x="382" y="119" width="27" height="24" fill="#69dfe1" transform="rotate(5 395 131)"/>
-      <text x="357" y="128" textAnchor="middle" fontSize="10" fill="#c9468f" stroke="none">việc nhỏ hôm nay</text>
-      <rect x="565" y="22" width="132" height="127" fill="#fffdfc"/>
-      {[0,1].map(row=><g key={row} transform={"translate(0 "+row*55+")"}>{[0,1,2,3,4,5].map((i)=><rect key={i} x={573+i*19} y={35+(i%3)*5} width="15" height={40-(i%3)*5} rx="1" fill={["#e88ec6","#69dfe1","#f6c964","#d5c3eb","#f6c964","#e88ec6"][i]}/>)}<path d="M565 75H697V81H565Z" fill="#d4ae8e"/></g>)}
-      <rect x="230" y="292" width="260" height="136" rx="28" fill="url(#office-rug)" stroke="#c28caa" strokeDasharray="4 5"/>
-      <ellipse cx="360" cy="381" rx="89" ry="24" fill="#b99782" opacity=".28" stroke="none"/>
-      <path d="M291 352V390M429 352V390" stroke="#88614f" strokeWidth="6"/>
-      <ellipse cx="360" cy="349" rx="78" ry="31" fill="#d8b18d"/>
-      <rect x="323" y="332" width="39" height="26" rx="2" fill="#fffdfc" transform="rotate(-12 342 345)"/>
-      <path d="M330 340L354 335M331 345L355 340M332 350L356 345" stroke="#c5b8c7" strokeWidth="1"/>
-      <path d="M383 333H405V352Q394 360 383 352ZM405 337Q420 337 411 348H405" fill="#f6c964"/>
-      <path d="M390 329Q382 320 392 313M399 328Q391 319 401 311" fill="none" stroke="#fffdfc" strokeWidth="2"/>
-      <g transform="translate(16 324)"><path d="M16 55Q-1 26 24 15Q43 28 29 55M27 55Q29 9 51 3Q68 27 41 55M37 55Q60 29 72 41Q69 58 45 65" fill="#87b78e"/><path d="M8 55H58L51 98H15Z" fill="#e88ec6"/><path d="M6 55H60V65H6Z" fill="#f6c964"/></g>
-      <g transform="translate(626 318)"><rect x="4" y="14" width="63" height="94" rx="4" fill="#d4ae8e"/><path d="M5 45H66M5 76H66"/><path d="M24 30H46M24 60H46M24 91H46" strokeWidth="3"/><rect x="15" y="0" width="40" height="15" fill="#69dfe1"/><path d="M35 0V-12" fill="none"/></g>
+      <rect x="35" y="14" width="142" height="110" rx="3" fill="#fffdfc"/>
+      <rect x="43" y="22" width="126" height="94" fill="#bde6e8"/>
+      <circle cx="139" cy="43" r="13" fill="#f6c964" stroke="none"/>
+      <path d="M43 98Q67 55 96 97Q128 62 169 95V116H43Z" fill="#9ac6a0" stroke="none"/>
+      <path d="M106 22V116M43 68H169" stroke="#fffdfc" strokeWidth="6"/>
+      <path d="M43 22Q63 35 66 55L43 79ZM169 22Q149 35 146 55L169 79Z" fill="#e88ec6"/>
+      <rect x="376" y="18" width="316" height="70" rx="4" fill="#2d2540" stroke="none"/>
+      <rect x="370" y="12" width="316" height="70" rx="4" fill="#f6c964"/>
+      <text x="528" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2d2540" stroke="none" letterSpacing="2">PHÒNG LÀM VIỆC NHỎ</text>
+      <text x="528" y="65" textAnchor="middle" fontSize="27" fontWeight="800" fill="#2d2540" stroke="none">MÈO OFFICE ♡</text>
+      <rect x="224" y="26" width="98" height="73" fill="#fffdfc" transform="rotate(-4 273 62)"/>
+      <path d="M237 44H307M237 60H298M237 76H302" stroke="#d4c4d5" strokeWidth="1.5"/>
+      <rect x="235" y="34" width="23" height="24" fill="#e88ec6" transform="rotate(-5 246 46)"/>
+      <rect x="281" y="65" width="29" height="24" fill="#69dfe1" transform="rotate(5 295 77)"/>
+      <rect x="760" y="16" width="158" height="112" fill="#fffdfc"/>
+      {[0,1].map(row=><g key={row} transform={"translate(0 "+row*49+")"}>{[0,1,2,3,4,5,6].map(i=><rect key={i} x={769+i*20} y={27+(i%3)*4} width="15" height={34-(i%3)*4} rx="1" fill={["#e88ec6","#69dfe1","#f6c964","#d5c3eb","#f6c964","#e88ec6","#69dfe1"][i]}/>)}<path d="M760 61H918V68H760Z" fill="#d4ae8e"/></g>)}
+      <g transform="translate(957 21)"><path d="M16 55Q-1 26 24 15Q43 28 29 55M27 55Q29 9 51 3Q68 27 41 55M37 55Q60 29 72 41Q69 58 45 65" fill="#87b78e"/><path d="M8 55H58L51 98H15Z" fill="#e88ec6"/><path d="M6 55H60V65H6Z" fill="#f6c964"/></g>
+      <path d="M0 143H1060V153H0Z" fill="#b98e78"/>
     </g>
   </svg>;
 }
 
 export function OfficeShowcase(){
-  const [selected,setSelected]=useState<0|1>(0);
-  const [action,setAction]=useState<number|null>(null);
-  const member=members[selected];
+  const [selected,setSelected]=useState<string|null>(null);
   return <div className="office-demo" data-testid="future-office-demo">
     <div className="office-scene">
-      <RoomArt/>
-      {members.map((m,i)=><button key={m.name} type="button" className={"office-station station-"+i} aria-label={"Gặp "+m.name} aria-pressed={selected===i} onClick={()=>{setSelected(i===0?0:1);setAction(null);}}>
-        <span className="office-bubble">{selected===i?"Chào cô Linh!":i===0?"Hỗ trợ cô ♡":"Gầy ở đây!"}</span>
-        <span className="office-chair"/>
-        <Image className="office-avatar" src={m.avatar} alt="" width={112} height={112}/>
-        <span className="office-desk"><span className="office-monitor"><i/><b/></span><span className="office-book"/><span className="office-mug"><Coffee size={15} aria-hidden="true"/></span><span className="office-drawer"/></span>
-        <span className="office-nameplate"><b>{m.name}</b><small>{i===0?"ADMIN":"TRỢ LÝ AI"}</small></span>
-      </button>)}
-      <span className="office-common-note">Góc nghỉ một chút ♡</span>
-    </div>
-    <div className={"office-request tone-"+selected}>
-      <div className="office-request-head"><Image src={member.avatar} width={46} height={46} alt=""/><div><b>{member.name}</b><small>{member.role}</small></div><span>MINH HỌA</span></div>
-      <p className="office-greeting">{member.greeting}</p>
-      <div className="office-actions" role="group" aria-label={"Yêu cầu mẫu cho "+member.name}>
-        {member.actions.map((a,i)=><button type="button" key={a.label} aria-pressed={action===i} onClick={()=>setAction(i)}>{a.label}<ArrowUpRight size={13} aria-hidden="true"/></button>)}
+      <div className="office-wall"><OfficeWall/><span className="office-wall-mobile">MÈO OFFICE ♡</span></div>
+      <div className="office-room-grid">
+        {members.map(m=>{
+          const isSelected=selected===m.id;
+          const Icon=m.icon;
+          return <div key={m.id} className={"office-workplace"+(isSelected?" is-selected":"")} style={{"--station-tone":m.tone} as CSSProperties}>
+            <button type="button" className="office-station" aria-label={"Gặp "+m.name} aria-expanded={isSelected} aria-controls={isSelected?"office-greeting-"+m.id:undefined} onClick={()=>setSelected(old=>old===m.id?null:m.id)}>
+              <span className="office-rug" aria-hidden="true"/>
+              <span className="office-chair" aria-hidden="true"/>
+              <Image className="office-avatar" src={m.avatar} alt="" width={112} height={112}/>
+              <span className="office-desk" aria-hidden="true">
+                <span className="office-monitor"><Icon size={23}/><i/></span>
+                <span className="office-book"/><span className="office-mug"><Coffee size={15}/></span><span className="office-drawer"/>
+              </span>
+              <span className="office-nameplate"><b>{m.name}</b><small>{m.role}</small></span>
+            </button>
+            {isSelected&&<div className="office-greeting-bubble" id={"office-greeting-"+m.id} role="status"><b>{m.greeting}</b><p>{m.mission}</p>{m.id!=="beo"&&<small>Trợ lý AI · Dự kiến</small>}</div>}
+          </div>;
+        })}
       </div>
-      <div className="office-answer" aria-live="polite">{action===null?<span>Chọn một việc để xem cách văn phòng hỗ trợ cô.</span>:<><span>{member.actions[action].answer}</span><button type="button" aria-label="Đặt lại yêu cầu mẫu" onClick={()=>setAction(null)}><RotateCcw size={15}/></button></>}</div>
-      <a className="office-detail" href={selected===0?"#chat":"#future-ai"}>{selected===0?<Headset size={14}/>:<Sparkles size={14}/>} {selected===0?"Xem hỗ trợ Admin hiện tại":"Khám phá Mèo Gầy AI"} <ArrowUpRight size={13}/></a>
+      <div className="office-room-footer" aria-hidden="true"><span>♡</span><i/><Coffee size={19}/><span>Góc nghỉ một chút</span><i/><span>✦</span></div>
     </div>
-    <p className="future-demo-caption">Bấm vào từng nhân vật để gặp gỡ · Kịch bản minh họa, không gửi yêu cầu thật.</p>
+    <p className="future-demo-caption">Chạm vào từng mèo để xem lời chào và biết mèo ấy phụ trách việc gì · Mèo Office là ý tưởng dự kiến.</p>
   </div>;
 }
