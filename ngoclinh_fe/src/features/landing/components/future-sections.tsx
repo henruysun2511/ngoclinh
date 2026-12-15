@@ -1,6 +1,7 @@
-import { ArrowDownRight, BookOpen, ClipboardCheck, Folders, Sparkles } from "lucide-react";
+import { ArrowDownRight, BookOpen, ClipboardCheck, Folders, Sparkles, Building2 } from "lucide-react";
 import { AttendanceShowcase, LibraryShowcase } from "./future-showcases";
 import { NotebookShowcase } from "./notebook-showcase";
+import { OfficeShowcase } from "./office-showcase";
 import { AiRoadmap } from "./ai-roadmap";
 
 const links = [
@@ -8,6 +9,7 @@ const links = [
   {id:"future-library",label:"Kho tài liệu",icon:Folders},
   {id:"future-notebook",label:"Sổ ghi chú",icon:BookOpen},
   {id:"future-ai",label:"Mèo Gầy AI",icon:Sparkles},
+  {id:"future-office",label:"Mèo Office",icon:Building2},
 ];
 
 export function FutureSections() {
@@ -77,6 +79,22 @@ export function FutureSections() {
         </div>
       </section>
       <AiRoadmap />
+      <section className="section feature reverse alt-bg v4-feature future-feature" id="future-office">
+        <div className="wrap feature-grid2 office-feature-grid reveal">
+          <div className="feature-copy">
+            <div className="feature-label future-label"><Building2 size={17} aria-hidden="true"/> 20 / MÈO OFFICE · DỰ KIẾN</div>
+            <p className="future-hand">Một văn phòng nhỏ, dành riêng cho cô ♡</p>
+            <h2>Mỗi người một việc, <span className="copy-em em-mint">cùng cô mỗi ngày.</span></h2>
+            <p>Ghé phòng làm việc của Mèo Béo và Mèo Gầy. Một không gian tương tác để gặp gỡ, chọn người hỗ trợ phù hợp và theo dõi công việc, thay vì phải tìm qua nhiều màn hình.</p>
+            <div className="office-copy-members">
+              <div><span><Building2 size={19} aria-hidden="true"/></span><div><b>Mèo Béo · Trưởng phòng</b><p>Admin là người hỗ trợ thật, tiếp nhận phản hồi và vấn đề hệ thống.</p></div></div>
+              <div><span><Sparkles size={19} aria-hidden="true"/></span><div><b>Mèo Gầy · Trợ lý AI</b><p>Hỗ trợ lịch dạy, tài chính, học liệu và các nghiệp vụ dự kiến.</p></div></div>
+            </div>
+            <p className="office-copy-future">Dự kiến có thể trang trí văn phòng, thay đổi không gian theo thời gian, hiển thị trạng thái công việc và đón thêm thành viên chuyên trách.</p>
+          </div>
+          <div className="visual object-visual"><OfficeShowcase/></div>
+        </div>
+      </section>
     </div>
   );
 }
