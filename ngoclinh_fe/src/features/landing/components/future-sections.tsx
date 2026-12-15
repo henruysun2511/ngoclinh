@@ -1,10 +1,12 @@
-import { ArrowDownRight, ClipboardCheck, Folders, Sparkles } from "lucide-react";
+import { ArrowDownRight, BookOpen, ClipboardCheck, Folders, Sparkles } from "lucide-react";
 import { AttendanceShowcase, LibraryShowcase } from "./future-showcases";
+import { NotebookShowcase } from "./notebook-showcase";
 import { AiRoadmap } from "./ai-roadmap";
 
 const links = [
   {id:"future-attendance",label:"Điểm danh",icon:ClipboardCheck},
   {id:"future-library",label:"Kho tài liệu",icon:Folders},
+  {id:"future-notebook",label:"Sổ ghi chú",icon:BookOpen},
   {id:"future-ai",label:"Mèo Gầy AI",icon:Sparkles},
 ];
 
@@ -55,6 +57,23 @@ export function FutureSections() {
             </div>
           </div>
           <div className="visual object-visual"><LibraryShowcase/></div>
+        </div>
+      </section>
+      <section className="section feature v4-feature future-feature" id="future-notebook">
+        <div className="wrap feature-grid2 reveal">
+          <div className="feature-copy">
+            <div className="feature-label future-label"><BookOpen size={17} aria-hidden="true"/> 18 / SỔ GHI CHÚ · DỰ KIẾN</div>
+            <h2>Ghi lại những điều nhỏ, <span className="copy-em em-mint">lưu giữ những điều quan trọng.</span></h2>
+            <p>Một cuốn sổ riêng cho những ghi chép công việc, giảng dạy và cá nhân. Mở sổ, lật từng trang và nhìn lại những điều cô đã ghi theo thời gian.</p>
+            <div className="notebook-copy">
+              <div><span>01</span><div><b>Những trang sổ của riêng cô</b><p>Nhiều cuốn sổ, bìa riêng, mục lục, đánh dấu trang và tìm kiếm.</p></div></div>
+              <div><span>02</span><div><b>Viết theo cách mình thích</b><p>Viết tay, gõ chữ, chọn giấy, thêm ảnh, sticker và trang trí.</p></div></div>
+              <div><span>03</span><div><b>Lưu lại từng chặng đường</b><p>Ghi chép buổi dạy, tiến bộ học sinh và những điều đáng nhớ; có thể đính kèm dữ liệu nghiệp vụ khi được triển khai.</p></div></div>
+            </div>
+            <p className="future-hand">Góc ghi chú để ghim điều cần nhớ. Sổ ghi chú để lưu lại từng trang ♡</p>
+            <a className="notebook-pinboard-link" href="#pinboard">Xem Góc ghi chú hiện tại ↗</a>
+          </div>
+          <div className="visual object-visual"><NotebookShowcase/></div>
         </div>
       </section>
       <AiRoadmap />

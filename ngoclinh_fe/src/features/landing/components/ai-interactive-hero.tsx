@@ -63,7 +63,7 @@ export function AiInteractiveHero(){
   return <div className="wrap ai-hero ai-interactive-hero" data-testid="ai-interactive-hero">
     <div className="ai-hero-top">
       <div className="ai-hero-heading">
-        <div className="future-kicker"><Sparkles size={16} aria-hidden="true"/>18.1 / MÈO GẦY AI <span className="ai-coming-tag">DỰ KIẾN</span></div>
+        <div className="future-kicker"><Sparkles size={16} aria-hidden="true"/>19.1 / MÈO GẦY AI <span className="ai-coming-tag">DỰ KIẾN</span></div>
         <p className="future-hand">Gầy nghĩ cùng cô ♡</p>
         <h2>Cô cứ hỏi.<br/><span>Có Gầy đây!</span></h2>
         <p>Không chỉ là chatbot. Mèo Gầy AI được định hướng trở thành người bạn đồng hành hiểu dữ liệu, hỗ trợ giảng dạy và giúp cô thực hiện nghiệp vụ.</p>
@@ -80,7 +80,7 @@ export function AiInteractiveHero(){
         <h3 className="future-hand">Bảy việc Gầy sẽ làm cùng cô.</h3>
         <p>Chọn một khả năng để xem thử:</p>
         <div className="ai-lab-options" role="group" aria-label="Khả năng Mèo Gầy AI">
-          {scenarios.map(({title,desc,icon:Icon,tone},i)=><button key={title} type="button" className={"ai-lab-option tone-"+tone} aria-pressed={selected===i} onClick={()=>choose(i)}><span className="ai-lab-num"><Icon size={20} aria-hidden="true"/><small>18.{i+2}</small></span><span><b>{title}</b><small>{desc}</small></span><Sparkles className="ai-option-star" size={19} aria-hidden="true"/></button>)}
+          {scenarios.map(({title,desc,icon:Icon,tone},i)=><button key={title} type="button" className={"ai-lab-option tone-"+tone} aria-pressed={selected===i} onClick={()=>choose(i)}><span className="ai-lab-num"><Icon size={20} aria-hidden="true"/><small>19.{i+2}</small></span><span><b>{title}</b><small>{desc}</small></span><Sparkles className="ai-option-star" size={19} aria-hidden="true"/></button>)}
         </div>
       </div>
       <div className="ai-lab-chat" aria-label="Cuộc trò chuyện minh họa với Mèo Gầy AI">

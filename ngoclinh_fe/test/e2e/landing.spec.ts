@@ -53,7 +53,7 @@ test("homepage is public, indexable and never connects to business APIs", async 
     "content",
     "index, follow",
   );
-  await expect(page.locator("main section")).toHaveCount(27);
+  await expect(page.locator("main section")).toHaveCount(28);
   await expect(page.locator(".v4-feature .copy-module")).toHaveCount(12);
   expect(
     await page.locator("#nav-links").evaluate((nav) => {
@@ -419,7 +419,7 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
     if ((request.url().includes("/api/v1/") || request.url().includes("socket.io")) && !request.url().endsWith("/auth/refresh")) requests.push(request.url());
   });
   await page.goto("/");
-  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(10);
+  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(11);
   await expect(page.locator(".future-disclaimer")).toContainText("Chưa phát hành");
   await page.locator(".future-index-link").click();
   await expect(page).toHaveURL(/#coming-soon$/);
@@ -448,6 +448,23 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   const library=page.getByTestId("future-library-demo");
   await library.getByRole("button",{name:/Đề kiểm tra/}).click();
   await expect(library.locator(".future-library-list")).toContainText("Đáp án.docx");
+  await expect(page.locator(".future-intro-cards a")).toHaveCount(4);
+  const notebook=page.getByTestId("future-notebook-demo");
+  await expect(notebook.getByLabel("Tiêu đề ghi chú")).toHaveValue("Sau buổi dạy");
+  await notebook.getByLabel("Nội dung ghi chú").fill("Nội dung thử");
+  await notebook.getByRole("button",{name:"Trang sau"}).click();
+  await expect(notebook.getByLabel("Tiêu đề ghi chú")).toHaveValue("Những việc cần nhớ");
+  await notebook.getByRole("button",{name:"Đánh dấu trang",exact:true}).click();
+  await expect(notebook.getByRole("button",{name:"Bỏ đánh dấu trang"})).toHaveAttribute("aria-pressed","true");
+  await notebook.getByRole("button",{name:"Chấm bi",exact:true}).click();
+  await expect(notebook.locator(".notebook-sheet")).toHaveClass(/paper-dots/);
+  await notebook.getByRole("button",{name:"Trang trước"}).click();
+  await expect(notebook.getByLabel("Nội dung ghi chú")).toHaveValue("Nội dung thử");
+  await notebook.getByRole("button",{name:"Thêm trang"}).click();
+  await expect(notebook.getByLabel("Tiêu đề ghi chú")).toHaveValue("Trang ghi chú mới");
+  await expect(notebook.locator(".notebook-page-nav")).toContainText("Trang 4/4");
+  await notebook.getByRole("button",{name:"Đặt lại"}).click();
+  await expect(notebook.locator(".notebook-page-nav")).toContainText("Trang 1/3");
   await expect(page.getByTestId("ai-roadmap").locator("section")).toHaveCount(8);
   const hero=page.getByTestId("ai-interactive-hero");
   await expect(hero.locator(".ai-lab-option")).toHaveCount(7);
