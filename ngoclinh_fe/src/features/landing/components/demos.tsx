@@ -48,78 +48,47 @@ export function SessionDemo() {
   );
 }
 
+const feeLessons = [
+  { date: "03/12", taught: true }, { date: "07/12", taught: true },
+  { date: "10/12", taught: false }, { date: "14/12", taught: true },
+  { date: "17/12", taught: true }, { date: "21/12", taught: true },
+  { date: "24/12", taught: true }, { date: "28/12", taught: true },
+  { date: "29/12", taught: true }, { date: "31/12", taught: false },
+];
+
 export function TuitionDemo() {
   const [closed, setClosed] = useState(false);
   const [preview, setPreview] = useState(false);
   return (
-    <div className="window source-preview">
-      <div className="windowbody">
-        <div className="source-pageheader">
-          <div>
-            <p>{"QUẢN LÝ HỌC PHÍ"}</p>
-            <h3>
-              <span className="highlight">{"Học phí"}</span>
-            </h3>
-            <small>{"Tổng hợp, xem trước và chốt học phí theo từng kỳ."}</small>
-          </div>
-          <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
+    <div className="tuition-showcase" data-testid="tuition-paper-demo">
+      <div className={"tuition-paper" + (closed ? " is-closed" : "")}>
+        <span className="tuition-paperclip" aria-hidden="true" />
+        <header className="tuition-paper-heading">
+          <p>Sổ gia sư · Cô Linh</p>
+          <h3>Bảng tổng kết học phí</h3>
+          <small>Kỳ 12/2026 · {closed ? "ĐÃ CHỐT" : "DỰ KIẾN – CHƯA CHỐT"}</small>
+        </header>
+        <p className="tuition-paper-student"><b>Học sinh:</b> Nguyễn Minh An</p>
+        <div className="tuition-table-wrap">
+          <table className="tuition-paper-table">
+            <thead><tr><th>Ngày dạy</th><th>Giờ</th><th>Trạng thái</th><th>Thành tiền</th></tr></thead>
+            <tbody>
+              {feeLessons.map(lesson => <tr key={lesson.date}>
+                <td>{lesson.date}</td><td>19:00–20:30</td><td>{lesson.taught ? "Đã dạy" : "Nghỉ học"}</td><td>{lesson.taught ? "150.000đ" : "0đ"}</td>
+              </tr>)}
+              <tr className="tuition-adjustment"><td colSpan={3}>Giảm: Hỗ trợ học phí</td><td>−100.000đ</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div className="mock-toolbar">
-          <b>{"Bảng học phí · A"}</b>
-          <span className={closed ? "tag mint" : "tag yellow"}>
-            {closed ? "Đã chốt" : "Chưa chốt"}
-          </span>
-        </div>
-        <div className="preview-ledger">
-          <div className="mrow">
-            <span>{"8 buổi đã dạy"}</span>
-            <span>{"× 150.000đ"}</span>
-            <span>{"1.200.000đ"}</span>
-          </div>
-          <div className="mrow">
-            <span>{"2 buổi nghỉ"}</span>
-            <span>{"× 0đ"}</span>
-            <span>{"0đ"}</span>
-          </div>
-          <div className="mrow">
-            <span>{"Giảm học phí"}</span>
-            <span>{"Có lý do"}</span>
-            <span>{"−100.000đ"}</span>
-          </div>
-          <div className="total">
-            <small>{"Tổng học phí kỳ này"}</small>
-            <strong>{"1.100.000đ"}</strong>
-          </div>
-        </div>
-        <div className="mini-actions">
-          <button
-            className="mini-btn"
-            id="fee-preview"
-            onClick={() => setPreview(true)}
-            type="button"
-          >
-            {"Xem trước"}
-          </button>
-          <button
-            className="mini-btn yellow"
-            id="fee-close"
-            onClick={() => {
-              setClosed(!closed);
-              setPreview(false);
-            }}
-            type="button"
-          >
-            {closed ? "Đặt lại minh họa" : "Chốt minh họa"}
-          </button>
-        </div>
-        <p aria-live="polite" className="small" id="fee-result">
-          {closed
-            ? "Đã chốt minh họa · Khoản phải thu 1.100.000đ."
-            : preview
-              ? "Xem trước: 1.100.000đ · Chưa tạo khoản phải thu."
-              : "Chưa tạo khoản phải thu."}
-        </p>
+        <div className="tuition-paper-total">Tổng học phí: <strong>1.100.000đ</strong></div>
+        <p className="tuition-paper-note">Cảm ơn phụ huynh đã đồng hành cùng cô!</p>
+        {closed && <div className="tuition-stamp" aria-hidden="true">ĐÃ CHỐT ✓</div>}
       </div>
+      <div className="tuition-showcase-actions">
+        <button className="mini-btn" id="fee-preview" onClick={() => setPreview(true)} type="button">Xem trước</button>
+        <button className="mini-btn mint" id="fee-close" onClick={() => {setClosed(!closed); setPreview(false);}} type="button">{closed ? "Đặt lại minh họa" : "Chốt minh họa"}</button>
+      </div>
+      <p aria-live="polite" className="small" id="fee-result">{closed ? "Đã chốt minh họa · Khoản phải thu 1.100.000đ." : preview ? "Xem trước: 1.100.000đ · Chưa tạo khoản phải thu." : "Chưa tạo khoản phải thu."}</p>
     </div>
   );
 }

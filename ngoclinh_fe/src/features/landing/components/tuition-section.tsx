@@ -1,5 +1,4 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
 import { TuitionDemo } from "./demos";
 
 export function TuitionSection() {
@@ -66,8 +65,7 @@ export function TuitionSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#f6c964" } as CSSProperties}
+          className="visual object-visual"
         >
           <TuitionDemo />
           <div className="visual-caption">

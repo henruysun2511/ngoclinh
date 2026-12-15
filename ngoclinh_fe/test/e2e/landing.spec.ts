@@ -343,3 +343,33 @@ test("public content is rendered without JavaScript", async ({ browser }) => {
   ).toHaveAttribute("href", "/login");
   await context.close();
 });
+
+
+test("three product-object showcases match the sample business UI and stay local", async ({ page }) => {
+  await page.goto("/");
+  for (const id of ["schedule", "tuition", "tasks"]) {
+    await expect(page.locator(`#${id} .window.source-preview`)).toHaveCount(0);
+    await expect(page.locator(`#${id} .copy-module`)).toHaveCount(1);
+  }
+  await expect(page.locator("#schedule .weekly-day")).toHaveCount(7);
+  await expect(page.locator("#schedule [data-status=PENDING]")).toHaveCount(3);
+  await expect(page.locator("#schedule [data-status=TAUGHT]")).toHaveCSS("background-color", "rgb(105, 223, 225)");
+  await expect(page.locator("#tuition .tuition-paper-table tbody tr")).toHaveCount(11);
+  await expect(page.locator("#tuition .tuition-paper-total")).toContainText("1.100.000đ");
+  await page.locator("#fee-close").click();
+  await expect(page.locator("#tuition .tuition-stamp")).toBeVisible();
+  await page.locator("#fee-close").click();
+  await expect(page.locator("#tuition .tuition-stamp")).toHaveCount(0);
+  const board = page.getByTestId("task-board-demo");
+  await expect(board.locator("[data-column]")).toHaveCount(3);
+  await board.getByRole("button", { name: "Bắt đầu: Soạn bài cho An" }).click();
+  await expect(board.locator('[data-column="IN_PROGRESS"] [data-task="prep"]')).toBeVisible();
+  await board.getByRole("button", { name: "Hoàn thành: Soạn bài cho An" }).click();
+  await expect(board.locator('[data-column="DONE"] [data-task="prep"]')).toBeVisible();
+  await board.getByRole("button", { name: "Đặt lại", exact: true }).click();
+  await expect(board.locator('[data-column="TODO"] [data-task="prep"]')).toBeVisible();
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

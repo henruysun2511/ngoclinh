@@ -1,5 +1,5 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
+import { WeeklyCalendarDemo } from "./weekly-calendar-demo";
 
 export function ScheduleSection() {
   return (
@@ -59,98 +59,9 @@ export function ScheduleSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#f6c964" } as CSSProperties}
+          className="visual object-visual"
         >
-          <div className="window source-preview">
-            <div className="windowbody">
-              <div className="source-pageheader">
-                <div>
-                  <p>{"QUẢN LÝ LỊCH DẠY"}</p>
-                  <h3>
-                    <span className="highlight">{"Lịch dạy"}</span>
-                  </h3>
-                  <small>
-                    {
-                      "Theo dõi lịch dạy theo ngày, tuần, tháng và quản lý lịch cố định."
-                    }
-                  </small>
-                </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-              </div>
-              <div className="source-tabs">
-                <span className="on">{"Lịch dạy"}</span>
-                <span>{"Chờ xác nhận"}</span>
-                <span>{"Lịch cố định"}</span>
-              </div>
-              <div className="mock-toolbar">
-                <b>{"Tuần 14 – 20/12"}</b>
-                <span className="tiny-tabs">
-                  {"Ngày "}
-                  <b>{"Tuần"}</b>
-                  {" Tháng"}
-                </span>
-              </div>
-              <div className="calendar">
-                <div className="cal-day">
-                  <b>{"T2"}</b>
-                  <small>{"14"}</small>
-                  <div className="event pink">
-                    {"19:00"}
-                    <br />
-                    {"A"}
-                  </div>
-                </div>
-                <div className="cal-day">
-                  <b>{"T3"}</b>
-                  <small>{"15"}</small>
-                  <div className="event mint">
-                    {"18:30"}
-                    <br />
-                    {"B"}
-                  </div>
-                </div>
-                <div className="cal-day">
-                  <b>{"T4"}</b>
-                  <small>{"16"}</small>
-                  <span className="free">{"—"}</span>
-                </div>
-                <div className="cal-day">
-                  <b>{"T5"}</b>
-                  <small>{"17"}</small>
-                  <div className="event pink">
-                    {"19:00"}
-                    <br />
-                    {"A"}
-                  </div>
-                </div>
-                <div className="cal-day">
-                  <b>{"T6"}</b>
-                  <small>{"18"}</small>
-                  <div className="event yellow">
-                    {"17:00"}
-                    <br />
-                    {"C"}
-                  </div>
-                </div>
-                <div className="cal-day">
-                  <b>{"T7"}</b>
-                  <small>{"19"}</small>
-                  <span className="free">{"—"}</span>
-                </div>
-                <div className="cal-day">
-                  <b>{"CN"}</b>
-                  <small>{"20"}</small>
-                  <span className="free">{"—"}</span>
-                </div>
-              </div>
-              <div className="mini-paper">
-                <b>{"Lịch cố định của A"}</b>
-                <p>{"Thứ 2, thứ 5 · 19:00 – 20:30"}</p>
-                <p>{"Thiết lập một lần, sinh các buổi theo mẫu."}</p>
-              </div>
-            </div>
-          </div>
+          <WeeklyCalendarDemo />
           <div className="visual-caption">
             {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>
