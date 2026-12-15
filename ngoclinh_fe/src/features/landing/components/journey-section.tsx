@@ -1,5 +1,6 @@
 /* Layout adapted from ngoclinh_ui/landing-v3.html. */
 import type { CSSProperties } from "react";
+import { JourneyMiniBroadcast } from "./journey-mini-broadcast";
 
 export function JourneySection() {
   return (
@@ -9,7 +10,7 @@ export function JourneySection() {
           <span className="hand-kick">{"từ sáng đến cuối tháng"}</span>
           <h2>
             {"Một ngày của "}
-            <span className="highlight">{"cô Linh."}</span>
+            <span className="highlight">{"cô giáo."}</span>
           </h2>
           <p>
             {
@@ -49,6 +50,7 @@ export function JourneySection() {
           </li>
         </ol>
       </div>
+      <JourneyMiniBroadcast />
     </section>
   );
 }

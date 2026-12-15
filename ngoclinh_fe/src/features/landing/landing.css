@@ -3923,3 +3923,42 @@
     grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   }
 }
+
+.landing .journey {
+  position: relative;
+  padding-bottom: 160px !important;
+}
+.landing .journey-mini-broadcast {
+  --mini-play-state: paused;
+  position: absolute;
+  inset: auto 0 12px;
+  height: 100px;
+  overflow: hidden;
+}
+.landing .journey-mini-broadcast [data-mini-track],
+.landing .journey-mini-broadcast .mini-bob {
+  animation-play-state: var(--mini-play-state);
+}
+.landing .journey-mini-broadcast [role="region"] {
+  flex-direction: row-reverse;
+}
+.landing .journey-mini-broadcast [role="region"] > :first-child {
+  border-radius: 14px 14px 14px 3px;
+}
+.landing .journey-mini-broadcast .mini-bob {
+  background: var(--y);
+}
+.landing .journey-mini-broadcast [data-mini-track]:hover,
+.landing .journey-mini-broadcast [data-mini-track]:focus-within {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .journey-mini-broadcast [data-mini-track] {
+    animation: none;
+    left: 50% !important;
+    transform: translateX(-50%);
+  }
+  .landing .journey-mini-broadcast .mini-bob {
+    animation: none;
+  }
+}

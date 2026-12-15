@@ -68,7 +68,9 @@ test("homepage is public, indexable and never connects to business APIs", async 
     "không gửi tới Admin",
   );
   await page.getByRole("button", { name: "Xem thử thông điệp mini" }).click();
-  await expect(page.locator(".landing").getByRole("status")).toContainText("uống nước");
+  await expect(page.locator(".landing").getByRole("status")).toContainText(
+    "uống nước",
+  );
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", { name: "Đóng thông điệp" }),

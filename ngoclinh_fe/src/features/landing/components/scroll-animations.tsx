@@ -146,11 +146,27 @@ export function LandingScrollAnimations() {
       schedule();
     }
 
+    let pointerBlock: HTMLElement | null = null;
+    let pointerRelease: ReturnType<typeof setTimeout> | undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      pointerBlock = (event.target as Element).closest<HTMLElement>(
+        "[data-scroll-entry]",
+      );
+      if (pointerBlock) animations.get(pointerBlock)?.pause();
+    };
+    const onPointerUp = () => {
+      // Keep the hit target still through mouseup/click, then restore CSS.
+      clearTimeout(pointerRelease);
+      pointerRelease = setTimeout(() => {
+        if (pointerBlock) cancel(pointerBlock);
+        pointerBlock = null;
+      }, 0);
+    };
     const onFocus = (event: FocusEvent) => {
       const target = (event.target as Element).closest<HTMLElement>(
         "[data-scroll-entry]",
       );
-      if (target) cancel(target);
+      if (target && target !== pointerBlock) cancel(target);
     };
     const resize = new ResizeObserver(schedule);
     resize.observe(root);
@@ -160,6 +176,9 @@ export function LandingScrollAnimations() {
     configure();
     reduced.addEventListener("change", configure);
     root.addEventListener("focusin", onFocus);
+    root.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -168,6 +187,10 @@ export function LandingScrollAnimations() {
       window.removeEventListener("resize", schedule);
       reduced.removeEventListener("change", configure);
       root.removeEventListener("focusin", onFocus);
+      root.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      clearTimeout(pointerRelease);
       for (const element of animations.keys()) cancel(element);
       delete root.dataset.scrollMotion;
       for (const element of targets) {
