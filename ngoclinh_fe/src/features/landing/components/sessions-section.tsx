@@ -1,5 +1,4 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
 import { SessionDemo } from "./demos";
 
 export function SessionsSection() {
@@ -64,53 +63,9 @@ export function SessionsSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#d5c3eb" } as CSSProperties}
+          className="visual object-visual"
         >
-          <div className="window source-preview">
-            <div className="windowbody">
-              <div className="source-pageheader">
-                <div>
-                  <p>{"QUẢN LÝ BUỔI HỌC"}</p>
-                  <h3>
-                    <span className="highlight">{"Buổi học"}</span>
-                  </h3>
-                  <small>
-                    {"Xác nhận kết quả buổi học, ghi chú và mức phí áp dụng."}
-                  </small>
-                </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-              </div>
-              <div className="mock-toolbar">
-                <b>{"Sổ buổi học"}</b>
-                <span className="tag yellow">{"2 cần xác nhận"}</span>
-              </div>
-              <div className="preview-session-list">
-                <div className="mrow">
-                  <span>{"14/12 · 19:00"}</span>
-                  <span>{"Học sinh A"}</span>
-                  <span>
-                    <span className="tag yellow">{"Chờ dạy"}</span>
-                  </span>
-                </div>
-                <div className="mrow">
-                  <span>{"10/12 · 19:00"}</span>
-                  <span>{"Học sinh A"}</span>
-                  <span>
-                    <span className="tag mint">{"Đã dạy"}</span>
-                  </span>
-                </div>
-                <div className="mrow">
-                  <span>{"08/12 · 18:30"}</span>
-                  <span>{"Học sinh B"}</span>
-                  <span>
-                    <span className="tag pink">{"Nghỉ"}</span>
-                  </span>
-                </div>
-              </div>
-              <SessionDemo />
-            </div>
-          </div>
+          <SessionDemo />
           <div className="visual-caption">
             {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>
