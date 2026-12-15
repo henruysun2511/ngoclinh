@@ -53,7 +53,7 @@ test("homepage is public, indexable and never connects to business APIs", async 
     "content",
     "index, follow",
   );
-  await expect(page.locator("main section")).toHaveCount(20);
+  await expect(page.locator("main section")).toHaveCount(27);
   await expect(page.locator(".v4-feature .copy-module")).toHaveCount(12);
   expect(
     await page.locator("#nav-links").evaluate((nav) => {
@@ -419,7 +419,7 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
     if ((request.url().includes("/api/v1/") || request.url().includes("socket.io")) && !request.url().endsWith("/auth/refresh")) requests.push(request.url());
   });
   await page.goto("/");
-  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(3);
+  await expect(page.locator("#coming-soon .future-feature")).toHaveCount(10);
   await expect(page.locator(".future-disclaimer")).toContainText("Chưa phát hành");
   await page.locator(".future-index-link").click();
   await expect(page).toHaveURL(/#coming-soon$/);
@@ -448,10 +448,34 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   const library=page.getByTestId("future-library-demo");
   await library.getByRole("button",{name:/Đề kiểm tra/}).click();
   await expect(library.locator(".future-library-list")).toContainText("Đáp án.docx");
-  const ai=page.getByTestId("future-ai-demo");
-  await ai.getByRole("button",{name:"Tháng này còn bao nhiêu học phí chưa thu?"}).click();
-  await expect(ai.locator(".future-ai-answer")).toContainText("500.000đ");
-  await expect(ai.locator(".future-demo-caption")).toContainText("chưa kết nối mô hình AI");
+  await expect(page.getByTestId("ai-roadmap").locator("section")).toHaveCount(8);
+  const data=page.getByTestId("ai-data-demo");
+  await data.getByRole("button",{name:"Học sinh",exact:true}).click();
+  await expect(data.locator(".ai-answer")).toContainText("8 buổi");
+  const finance=page.getByTestId("ai-finance-demo");
+  await finance.getByRole("button",{name:"Tháng 11",exact:true}).click();
+  await expect(finance.locator(".ai-finance-stats")).toContainText("600.000đ");
+  const action=page.getByTestId("ai-action-demo");
+  await action.getByRole("button",{name:"Xác nhận chuyển lịch"}).click();
+  await expect(action.getByRole("status")).toContainText("Đã chuyển lịch trong bản minh họa");
+  await action.getByRole("button",{name:"Đặt lại"}).click();
+  await action.getByRole("button",{name:"Hủy",exact:true}).click();
+  await expect(action.getByRole("status")).toContainText("Đã hủy");
+  const teaching=page.getByTestId("ai-teaching-demo");
+  await teaching.getByRole("button",{name:"Lật flashcard"}).click();
+  await expect(teaching.locator(".ai-flashcard")).toContainText("Quả táo");
+  await teaching.getByRole("button",{name:/goes/}).click();
+  await expect(teaching.getByRole("status")).toContainText("Chính xác");
+  const aiLibrary=page.getByTestId("ai-library-demo");
+  await aiLibrary.getByRole("button",{name:/Bài tập hiện tại đơn/}).click();
+  await expect(aiLibrary.getByRole("status")).toContainText("Bài chia động từ");
+  const briefing=page.getByTestId("ai-briefing-demo");
+  await briefing.getByRole("button",{name:/Gấp thư/}).click();
+  await expect(briefing.locator(".ai-letter")).toHaveCount(0);
+  await briefing.getByRole("button",{name:/Mở thư/}).click();
+  await expect(briefing.locator(".ai-letter")).toBeVisible();
+  await expect(page.getByTestId("ai-modes-demo").locator("article")).toHaveCount(4);
+  await expect(data.locator(".ai-demo-note")).toContainText("chưa kết nối mô hình AI");
   for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

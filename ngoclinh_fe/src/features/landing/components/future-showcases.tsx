@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, Check, FileText, FolderOpen, ImageIcon, ListChecks, Sparkles, Wallet } from "lucide-react";
+import { FileText, FolderOpen, ImageIcon } from "lucide-react";
 
 const attendanceStates = ["có mặt", "vắng", "muộn"] as const;
 const attendanceNames = [
@@ -75,39 +74,3 @@ export function LibraryShowcase() {
   );
 }
 
-const prompts = [
-  {q:"Hôm nay mình có lịch dạy gì?",a:"Cô có 2 buổi dạy hôm nay nhé!",items:["18:00 – 19:30 · Minh An","20:00 – 21:00 · Bảo Bình"]},
-  {q:"Tháng này còn bao nhiêu học phí chưa thu?",a:"Theo dữ liệu minh họa, cô còn 500.000đ cần thu.",items:["Phải thu: 4.200.000đ","Đã thu: 3.700.000đ","Còn nợ: 500.000đ"]},
-  {q:"Giúp mình soạn bài thì hiện tại đơn.",a:"Mèo gợi ý giáo án 60 phút:",items:["10 phút · Ôn tập","15 phút · Giải thích cấu trúc","25 phút · Bài tập thực hành","10 phút · Tổng kết"]},
-  {q:"Tổng kết công việc hôm nay giúp mình.",a:"Đây là tổng kết ngày minh họa của cô:",items:["2 buổi đã dạy","3 công việc hoàn thành","1 công việc cần xử lý"]},
-];
-
-export function AiShowcase() {
-  const [selected,setSelected]=useState(0);
-  const sample=prompts[selected];
-  return (
-    <div className="future-ai" data-testid="future-ai-demo">
-      <div className="future-ai-stage">
-        <span className="future-ai-edition">MÈO LAB / Ý TƯỞNG SỐ 18</span>
-        <span className="future-ai-preview">Bản xem trước</span>
-        <div className="future-ai-orbit" aria-hidden="true" />
-        <span className="future-ai-satellite satellite-calendar" aria-hidden="true"><CalendarDays size={21}/><span>Lịch dạy</span></span>
-        <span className="future-ai-satellite satellite-idea" aria-hidden="true"><Sparkles size={21}/><span>Ý tưởng!</span></span>
-        <span className="future-ai-satellite satellite-book" aria-hidden="true"><BookOpen size={21}/></span>
-        <div className="future-ai-avatar"><Image src="/images/landing/ec5cce034e.svg" alt="Mèo Béo" width={148} height={148}/><span className="future-ai-star" aria-hidden="true">✦</span></div>
-        <header className="future-ai-header"><small>MỘT CHÚT PHÉP MÀU CHO NGÀY DẠY</small><h3>Mèo nghĩ cùng cô<span aria-hidden="true">✧</span></h3><p>Cô mang câu hỏi, Mèo góp ý tưởng.</p></header>
-      </div>
-      <div className="future-ai-workspace">
-        <div className="future-ai-prompts" role="group" aria-label="Câu hỏi minh họa"><small>HÔM NAY CÔ CẦN GÌ?</small><div className="future-ai-tabs">{prompts.map((item,i)=>{
-          const Icon=[CalendarDays,Wallet,BookOpen,ListChecks][i];
-          return <button type="button" key={item.q} aria-label={item.q} aria-pressed={selected===i} onClick={()=>setSelected(i)}><Icon size={17} aria-hidden="true"/><span>{["Lịch dạy","Học phí","Soạn bài","Tổng kết"][i]}</span></button>;
-        })}</div></div>
-        <div className="future-ai-thread" key={selected}>
-          <div className="future-ai-question"><span>CÔ HỎI</span><p>{sample.q}</p><ArrowUpRight size={18} aria-hidden="true"/></div>
-          <div className="future-ai-answer" aria-live="polite" aria-atomic="true"><div className="future-ai-answer-heading"><b><Sparkles size={16} aria-hidden="true"/> Mèo có ý này…</b><small>TRẢ LỜI MẪU</small></div><p>{sample.a}</p><ul>{sample.items.map((item,i)=><li key={item} style={{animationDelay:`${180+i*90}ms`}}><Check size={16} aria-hidden="true"/><span>{item}</span></li>)}</ul><span className="future-ai-signature" aria-hidden="true">Gửi cô, từ Mèo ♡</span></div>
-        </div>
-      </div>
-      <p className="future-demo-caption">Câu trả lời viết sẵn · chưa kết nối mô hình AI hoặc dữ liệu cá nhân.</p>
-    </div>
-  );
-}
