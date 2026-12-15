@@ -1,5 +1,5 @@
 /* Feature layout from ngoclinh_ui/ngoclinh-landing-v4.html. */
-import type { CSSProperties } from "react";
+import { TaskBoardDemo } from "./task-board-demo";
 
 export function TasksSection() {
   return (
@@ -55,62 +55,9 @@ export function TasksSection() {
           </div>
         </div>
         <div
-          className="visual"
-          style={{ "--accent": "#e88ec6" } as CSSProperties}
+          className="visual object-visual"
         >
-          <div className="window source-preview">
-            <div className="windowbody">
-              <div className="source-pageheader">
-                <div>
-                  <p>{"TỪNG VIỆC NHỎ · MỘT NGÀY THẬT GỌN"}</p>
-                  <h3>
-                    <span className="highlight">{"Sổ công việc"}</span>
-                  </h3>
-                  <small>
-                    {
-                      "Dành một chỗ cho những điều cần làm, rồi nhẹ nhàng hoàn thành từng việc."
-                    }
-                  </small>
-                </div>
-                <span className="sample-label">{"DỮ LIỆU MẪU"}</span>
-              </div>
-              <div className="mock-toolbar">
-                <b>{"Sổ công việc"}</b>
-                <span className="tiny-tabs">
-                  {"Hôm nay "}
-                  <b>{"Kanban"}</b>
-                  <span>{"Danh sách"}</span>
-                </span>
-              </div>
-              <div className="kanban">
-                <div className="kan-col yellow">
-                  <b>{"Cần làm"}</b>
-                  <div className="kan-task">
-                    {"Soạn bài cho A"}
-                    <small>{"Hôm nay"}</small>
-                  </div>
-                  <div className="kan-task">
-                    {"Chuẩn bị tài liệu"}
-                    <small>{"Ngày mai"}</small>
-                  </div>
-                </div>
-                <div className="kan-col pink">
-                  <b>{"Đang làm"}</b>
-                  <div className="kan-task">
-                    {"Tổng hợp học phí"}
-                    <small>{"Cuối tháng"}</small>
-                  </div>
-                </div>
-                <div className="kan-col mint">
-                  <b>{"Hoàn thành"}</b>
-                  <div className="kan-task">
-                    {"Cập nhật lịch tuần"}
-                    <small>{"✓ Xong"}</small>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <TaskBoardDemo />
           <div className="visual-caption">
             {"Mô phỏng giao diện · không phải dữ liệu thật"}
           </div>
