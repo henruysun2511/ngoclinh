@@ -60,7 +60,7 @@ export function FutureSections() {
         </div>
       </section>
       <section className="section feature v4-feature future-feature" id="future-notebook">
-        <div className="wrap feature-grid2 reveal">
+        <div className="wrap feature-grid2 journal-feature-grid reveal">
           <div className="feature-copy">
             <div className="feature-label future-label"><BookOpen size={17} aria-hidden="true"/> 18 / SỔ GHI CHÚ · DỰ KIẾN</div>
             <h2>Ghi lại những điều nhỏ, <span className="copy-em em-mint">lưu giữ những điều quan trọng.</span></h2>
