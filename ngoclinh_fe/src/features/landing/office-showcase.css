@@ -67,3 +67,15 @@
 @media(max-width:900px){.landing .office-room-grid{gap:16px;padding:16px}.landing .office-wall{height:120px}.landing .office-greeting-bubble{position:relative;bottom:auto;left:auto;right:auto;margin-top:12px}.landing .office-greeting-bubble::after{bottom:auto;top:-9px;border:0;border-left:2px solid var(--border);border-top:2px solid var(--border)}}
 @media(max-width:640px){.landing #future-office .office-feature-grid{gap:20px}.landing .office-wall{height:82px}.landing .office-wall-art{display:none}.landing .office-wall-mobile{display:block;position:absolute;top:15px;left:50%;transform:translateX(-50%);background:var(--primary);border:2px solid var(--border);box-shadow:3px 3px 0 var(--border);padding:8px 14px;white-space:nowrap;font-size:18px;font-weight:800}.landing .office-room-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:12px 8px}.landing .office-station{aspect-ratio:1.04}.landing .office-avatar{width:53%;left:24%;top:0}.landing .office-nameplate{left:0;right:0;padding:5px 2px}.landing .office-nameplate b{font-size:12px}.landing .office-nameplate small{font-size:9px;overflow-wrap:anywhere}.landing .office-desk{left:3%;right:3%}.landing .office-monitor svg{padding:1px}.landing .office-greeting-bubble{padding:8px;box-shadow:2px 2px 0 var(--station-tone)}.landing .office-greeting-bubble b{font-size:16px}.landing .office-greeting-bubble p{font-size:11px}.landing .office-room-footer{font-size:14px;gap:5px}.landing .office-room-footer i{width:12px}}
 @media(prefers-reduced-motion:reduce){.landing .office-avatar{transition:none}}
+
+/* Security station: a distinct blue-gray guard desk, independent of the admin. */
+.landing .office-security .office-chair{background:#596a8c;border-color:var(--border)}
+.landing .office-security .office-desk{background:#7b8ba8;box-shadow:3px 4px 0 #45536f}
+.landing .office-security .office-desk::before{background:#a9bde1}
+.landing .office-security .office-desk::after{border-color:#596a8c}
+.landing .office-security .office-drawer{background:#637590;border-color:var(--border)}
+.landing .office-security .office-drawer::after{background:#f6c964}
+.landing .office-security .office-mug{background:#fff5da;color:var(--foreground)}
+.landing .office-security .office-nameplate{background:#e5edf9}
+.landing .office-security-badge{position:absolute;z-index:3;right:2%;top:-4px;display:inline-flex;align-items:center;gap:4px;padding:5px 8px;background:#a9bde1;color:var(--foreground);border:1.5px solid var(--border);border-radius:5px;box-shadow:2px 2px 0 var(--border);font-size:10px;font-weight:800;transform:rotate(5deg)}
+@media(max-width:640px){.landing .office-security-badge{right:0;top:-5px;gap:3px;padding:3px 5px;font-size:8px}.landing .office-security-badge svg{width:11px;height:11px}}

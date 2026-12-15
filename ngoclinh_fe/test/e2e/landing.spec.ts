@@ -528,7 +528,7 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await expect(office.locator(".office-station")).toHaveCount(9);
   await expect(office.locator("button")).toHaveCount(9);
   await expect(office.locator(".office-greeting-bubble")).toHaveCount(0);
-  const cats=[["Mèo Béo","Admin hỗ trợ thật"],["Mèo Gầy","điều phối các trợ lý"],["Mèo Mướp","sắp xếp lịch dạy"],["Mèo Mun","công nợ"],["Mèo Mọt","soạn giáo án"],["Mèo Tí","chuyên cần"],["Mèo Bông","tìm lại giáo án"],["Mèo Tam Thể","flashcard"],["Mèo Mơ","Focus Room"]];
+  const cats=[["Mèo Béo","Admin hỗ trợ thật"],["Mèo Gầy","điều phối các trợ lý"],["Mèo Mướp","sắp xếp lịch dạy"],["Mèo Mun","công nợ"],["Mèo Mọt","soạn giáo án"],["Mèo Tí","chuyên cần"],["Mèo Bông","tìm lại giáo án"],["Mèo Tam Thể","flashcard"],["Mèo Gác","xác thực đăng nhập"]];
   for(const [name,mission] of cats){
     const station=office.getByRole("button",{name:"Gặp "+name,exact:true});
     await station.click();
@@ -536,7 +536,11 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
     await expect(office.locator(".office-greeting-bubble")).toHaveCount(1);
     await expect(office.locator(".office-greeting-bubble")).toContainText(mission);
   }
-  await office.getByRole("button",{name:"Gặp Mèo Mơ",exact:true}).click();
+  await expect(office.locator(".office-greeting-bubble")).toContainText("quản lý và thu hồi phiên");
+  await expect(office.locator(".office-greeting-bubble")).toContainText("kiểm soát quyền truy cập");
+  await expect(office.locator(".office-security .office-avatar")).toHaveAttribute("src",/meo-gac\/idle\.svg/);
+  await expect(office.getByRole("button",{name:"Gặp Mèo Mơ",exact:true})).toHaveCount(0);
+  await office.getByRole("button",{name:"Gặp Mèo Gác",exact:true}).click();
   await expect(office.locator(".office-greeting-bubble")).toHaveCount(0);
   await expect(page.locator("#future-office .office-heading h2")).toContainText("Mỗi người một việc, cùng cô mỗi ngày.");
   const officeLayout=await page.locator("#future-office").evaluate(el=>{
