@@ -2,18 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { BookOpen, Bookmark, ChevronLeft, ChevronRight, Plus, RotateCcw, CalendarDays, UserRound, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, UserRound, Wallet } from "lucide-react";
 
 type Paper = "lined" | "grid" | "dots" | "rose";
-type NotePage = { title:string; category:string; paper:Paper; body:string; marked:boolean; kind:"day"|"lesson"|"plan"|"personal"|"blank" };
-type Flip = { from:number; to:number; activeTo?:number; direction:1|-1; progress:number; settling:boolean; commit:boolean };
+type NotePage = { title:string; category:string; paper:Paper; body:string; marked:boolean; kind:"day"|"lesson"|"plan"|"personal" };
+type Flip = { from:number; to:number; direction:1|-1; progress:number; settling:boolean; commit:boolean };
 const seed:NotePage[]=[
   {title:"Thứ Ba, 15 tháng 12 ✦",category:"Một ngày của Linh",paper:"lined",body:"Một ngày thật nhẹ nhàng.\nHôm nay mình sẽ dạy thật vui và nhớ dành một chút thời gian cho bản thân.",marked:true,kind:"day"},
   {title:"Nhật ký giảng dạy",category:"Những điều cần nhớ",paper:"dots",body:"Mục tiêu: ôn thì hiện tại đơn, luyện 5 câu hỏi và giao bài tập về nhà.",marked:false,kind:"lesson"},
   {title:"Kế hoạch tuần tới",category:"Công việc",paper:"grid",body:"Chuẩn bị flashcard Unit 3.\nIn bài tập cho lớp 7A.\nXem lại lịch dạy tuần tới.",marked:false,kind:"plan"},
   {title:"Một chút cho mình ♡",category:"Cá nhân",paper:"rose",body:"Hôm nay đã làm tốt rồi.\nDành một chút thời gian cho bản thân.\nUống trà, đọc sách, nghỉ ngơi.",marked:false,kind:"personal"},
 ];
-const papers:{value:Paper;label:string}[]=[{value:"lined",label:"Kẻ ngang"},{value:"grid",label:"Ô vuông"},{value:"dots",label:"Chấm bi"},{value:"rose",label:"Hồng"}];
 
 function PhotoArt(){return <svg viewBox="0 0 160 108" role="img" aria-label="Góc học nhỏ bên cửa sổ">
   <rect width="160" height="108" fill="#d8ecec"/><rect x="10" y="8" width="92" height="76" fill="#fff9e8" stroke="#2d2540" strokeWidth="2"/>
@@ -29,16 +28,16 @@ function Flowers(){return <svg viewBox="0 0 95 136" aria-hidden="true">
   {[[22,20],[28,32],[33,44],[39,56],[65,9],[63,23],[60,35],[58,48],[83,46],[79,58],[74,68],[12,65],[21,77],[30,89]].map(([x,y],i)=><g key={i} transform={"translate("+x+" "+y+") rotate("+(i%2?20:-22)+")"}><ellipse cx="-3" cy="0" rx="4" ry="6" fill="#9c83ad"/><ellipse cx="3" cy="-3" rx="3.7" ry="6" fill="#c1a1cb"/><ellipse cy="-6" rx="3.3" ry="5" fill="#ad91b8"/></g>)}
 </svg>}
 
-function PageArt({page,number,active=false,preview=false,checks,onCheck,onSelect,onChange}:{page?:NotePage;number:number;active?:boolean;preview?:boolean;checks:boolean[];onCheck?:(i:number)=>void;onSelect?:()=>void;onChange?:(changes:Partial<NotePage>)=>void}){
+function PageArt({page,number}:{page?:NotePage;number:number}){
   if(!page)return <div className="journal-page paper-lined journal-empty"><span>Những trang còn đang chờ… ♡</span></div>;
-  return <article className={"journal-page paper-"+page.paper+" kind-"+page.kind+(active?" is-active":"")} onFocus={onSelect}>
+  return <article className={"journal-page paper-"+page.paper+" kind-"+page.kind}>
     <header className="journal-page-head"><span>MÈO BÉO · {page.category}</span><span>12 / 2026</span></header>
     {page.marked&&<span className="journal-ribbon" aria-hidden="true">♥</span>}
-    {preview?<div className="journal-title">{page.title}</div>:<input className="journal-title" aria-label={"Tiêu đề trang "+number} value={page.title} maxLength={70} onChange={e=>onChange?.({title:e.target.value})}/>}
-    {preview?<div className="journal-writing">{page.body}</div>:<textarea className="journal-writing" aria-label={"Nội dung trang "+number} value={page.body} maxLength={500} onChange={e=>onChange?.({body:e.target.value})} placeholder="Viết điều cô muốn nhớ…"/>}
+    <h3 className="journal-title">{page.title}</h3>
+    <div className="journal-writing">{page.body}</div>
     {page.kind==="day"&&<>
       <div className="journal-collage">
-        <div className="journal-sticky"><b>Việc nhỏ hôm nay</b>{["Soạn bài cho An","Chuẩn bị đề ôn","Uống đủ nước"].map((item,i)=><label key={item} className={checks[i]?"checked":""}>{preview?<span>{checks[i]?"☑":"□"}</span>:<input type="checkbox" checked={checks[i]} onChange={()=>onCheck?.(i)}/>}<span>{item}</span></label>)}</div>
+        <div className="journal-sticky"><b>Việc nhỏ hôm nay</b>{["Soạn bài cho An","Chuẩn bị đề ôn","Uống đủ nước"].map((item,i)=><div key={item} className={"journal-check"+(i===0?" checked":"")}><span>{i===0?"☑":"□"}</span><span>{item}</span></div>)}</div>
         <figure className="journal-photo"><PhotoArt/><figcaption>góc học nhỏ ♡</figcaption></figure>
       </div>
       <div className="journal-quote"><p>Chậm một chút cũng được,<br/>miễn là vẫn tiến về phía trước.</p><Flowers/></div>
@@ -59,12 +58,18 @@ function PageArt({page,number,active=false,preview=false,checks,onCheck,onSelect
 }
 
 export function NotebookShowcase(){
-  const [pages,setPages]=useState(seed);
+  const pages=seed;
   const [index,setIndex]=useState(0);
-  const [active,setActive]=useState(0);
   const [single,setSingle]=useState(false);
   const [flip,setFlip]=useState<Flip|null>(null);
-  const [checks,setChecks]=useState([true,false,false]);
+  const spreadRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const el=spreadRef.current;
+    if(!el)return;
+    const measure=()=>{const leaf=el.querySelector<HTMLDivElement>(".journal-leaf");if(leaf)el.style.setProperty("--journal-scale",String(leaf.clientWidth/440));};
+    measure();const observer=new ResizeObserver(measure);observer.observe(el);
+    return()=>observer.disconnect();
+  },[single]);
   const drag=useRef<{id:number;x:number;width:number;direction:1|-1;target:number}|null>(null);
   const step=single?1:2;
   const start=single?index:Math.floor(index/2)*2;
@@ -77,20 +82,18 @@ export function NotebookShowcase(){
   useEffect(()=>{
     if(!flip?.settling)return;
     const timer=window.setTimeout(()=>{
-      if(flip.commit){setIndex(flip.to);setActive(flip.activeTo??flip.to);}
+      if(flip.commit)setIndex(flip.to);
       setFlip(null);
     },480);
     return()=>window.clearTimeout(timer);
   },[flip]);
-  function update(i:number,changes:Partial<NotePage>){setPages(old=>old.map((p,n)=>n===i?{...p,...changes}:p));setActive(i);}
   function destination(dir:1|-1){return start+dir*step;}
   function canTurn(dir:1|-1){const to=destination(dir);return to>=0&&to<pages.length;}
-  function turn(to:number,activeTo=to){
+  function turn(to:number){
     if(busy||to<0||to>=pages.length||to===start)return;
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setIndex(to);setActive(activeTo);return;}
-    setFlip({from:start,to,activeTo,direction:to>start?1:-1,progress:0,settling:true,commit:true});
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setIndex(to);return;}
+    setFlip({from:start,to,direction:to>start?1:-1,progress:0,settling:true,commit:true});
   }
-  function jump(i:number){if(busy)return;const to=single?i:Math.floor(i/2)*2;if(to===start){setActive(i);return;}turn(to,i);}
   function begin(e:ReactPointerEvent<HTMLButtonElement>,dir:1|-1){
     if(busy||!canTurn(dir)||e.button!==0)return;
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -111,12 +114,7 @@ export function NotebookShowcase(){
     const tap=Math.abs(d.x-e.clientX)<5;
     setFlip({from:start,to:d.target,direction:d.direction,progress,settling:true,commit:!cancel&&(tap||progress>=.22)});
   }
-  function addPage(){
-    if(busy||pages.length>=6)return;
-    const i=pages.length;setPages(old=>[...old,{title:"Trang ghi chú mới",category:"Ghi chú",paper:"lined",body:"",marked:false,kind:"blank"}]);setIndex(i);setActive(i);
-  }
-  const selected=pages[active]||pages[start];
-  function renderPage(i:number,preview=false){return <PageArt page={pages[i]} number={i+1} active={!preview&&i===active} preview={preview} checks={checks} onSelect={()=>setActive(i)} onChange={changes=>update(i,changes)} onCheck={n=>setChecks(old=>old.map((v,j)=>j===n?!v:v))}/>;}
+  function renderPage(i:number){return <PageArt page={pages[i]} number={i+1}/>;}
   const left=flip?(single?flip.to:flip.direction===1?flip.from:flip.to):start;
   const right=flip?(flip.direction===1?flip.to+1:flip.from+1):start+1;
   const front=flip?(single?flip.from:flip.direction===1?flip.from+1:flip.from):0;
@@ -124,16 +122,15 @@ export function NotebookShowcase(){
   function corner(dir:1|-1){return <button type="button" className={"journal-corner "+(dir===1?"next":"prev")} aria-label={dir===1?"Lật góc trang sang trang sau":"Lật góc trang về trang trước"} disabled={!canTurn(dir)||!!flip?.settling} onPointerDown={e=>begin(e,dir)} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onClick={e=>{if(e.detail===0||window.matchMedia("(prefers-reduced-motion: reduce)").matches)turn(destination(dir))}}><span aria-hidden="true">{dir===1?"↗":"↖"}</span></button>;}
   const angle=flip?-flip.direction*180*flip.progress:0;
   const flipStyle=flip?{"--flip-start":angle+"deg","--flip-end":(flip.commit?-flip.direction*180:0)+"deg",transform:"rotateY("+angle+"deg)"} as CSSProperties:undefined;
-  return <div className="notebook-demo journal-demo" data-testid="future-notebook-demo" onKeyDown={e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turn(destination(e.key==="ArrowRight"?1:-1));}}}>
-    <div className="journal-desk-top"><span className="journal-tag"><BookOpen size={17} aria-hidden="true"/> NHẬT KÝ THÁNG 12</span><span className="journal-desk-hand">viết một chút, vui một chút ♡</span></div>
+  return <div className="notebook-demo journal-demo" data-testid="future-notebook-demo" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turn(destination(e.key==="ArrowRight"?1:-1));}}}>
     <div className={"journal-book-space"+(single?" is-single":"")}>
-      <div className="journal-spread" data-testid="notebook-spread" data-flipping={busy}>
+      <div className="journal-spread" ref={spreadRef} data-testid="notebook-spread" data-flipping={busy}>
         <div className="journal-leaves" aria-hidden={busy?true:undefined}>
-          <div className="journal-leaf left">{renderPage(left,busy)}</div>
-          {!single&&<div className="journal-leaf right">{renderPage(right,busy)}</div>}
+          <div className="journal-leaf left">{renderPage(left)}</div>
+          {!single&&<div className="journal-leaf right">{renderPage(right)}</div>}
         </div>
         {!single&&<div className="journal-binding" aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i}/>)}</div>}
-        {flip&&<div className={"journal-flip "+(flip.direction===1?"forward":"backward")+(flip.settling?" settling":"")} style={flipStyle} aria-hidden="true"><div className="journal-face front">{renderPage(front,true)}</div><div className="journal-face back">{renderPage(back,true)}</div></div>}
+        {flip&&<div className={"journal-flip "+(flip.direction===1?"forward":"backward")+(flip.settling?" settling":"")} style={flipStyle} aria-hidden="true"><div className="journal-face front">{renderPage(front)}</div><div className="journal-face back">{renderPage(back)}</div></div>}
         {corner(-1)}{corner(1)}
       </div>
     </div>
@@ -142,11 +139,6 @@ export function NotebookShowcase(){
       <span aria-live="polite">Trang {start+1}{!single&&start+1<pages.length?"–"+(start+2):""} / {pages.length}</span>
       <button type="button" className="mini-btn" aria-label="Trang sau" disabled={busy||!canTurn(1)} onClick={()=>turn(destination(1))}><ChevronRight size={19}/></button>
     </div>
-    <div className="journal-thumbnails" role="group" aria-label="Chọn trang ghi chú mẫu">{pages.map((p,i)=><button type="button" className={"journal-thumb paper-"+p.paper} key={i} aria-pressed={i===active} aria-label={"Mở trang "+(i+1)+": "+p.title} disabled={busy} onClick={()=>jump(i)}><i/><small>{String(i+1).padStart(2,"0")}{p.marked?" ♥":""}</small></button>)}</div>
-    <div className="journal-controls">
-      <div className="journal-paper-options" role="group" aria-label="Chọn loại giấy">{papers.map(p=><button type="button" key={p.value} className={"paper-"+p.value} disabled={busy} aria-pressed={selected.paper===p.value} onClick={()=>update(active,{paper:p.value})}>{p.label}</button>)}</div>
-      <div className="journal-actions"><button type="button" className="mini-btn" disabled={busy} aria-pressed={selected.marked} aria-label={selected.marked?"Bỏ đánh dấu trang":"Đánh dấu trang"} onClick={()=>update(active,{marked:!selected.marked})}><Bookmark size={15} fill={selected.marked?"currentColor":"none"}/> Đánh dấu</button><button type="button" className="mini-btn mint" disabled={busy||pages.length>=6} onClick={addPage}><Plus size={15}/> Thêm trang</button><button type="button" className="mini-btn" disabled={busy} onClick={()=>{setPages(seed);setIndex(0);setActive(0);setChecks([true,false,false]);}}><RotateCcw size={14}/> Đặt lại</button></div>
-    </div>
-    <p className="future-demo-caption">Bấm hoặc kéo góc giấy để lật trang · Có thể sửa chữ, tick checklist và đánh dấu · Dữ liệu mẫu, không lưu thật.</p>
+    <p className="future-demo-caption">Bấm hoặc kéo góc giấy để lật trang · Minh họa tính năng dự kiến.</p>
   </div>;
 }
