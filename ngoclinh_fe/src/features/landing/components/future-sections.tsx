@@ -1,5 +1,6 @@
-import { ArrowDownRight, ArrowUpRight, ClipboardCheck, Folders, Sparkles } from "lucide-react";
-import { AttendanceShowcase, LibraryShowcase, AiShowcase } from "./future-showcases";
+import { ArrowDownRight, ClipboardCheck, Folders, Sparkles } from "lucide-react";
+import { AttendanceShowcase, LibraryShowcase } from "./future-showcases";
+import { AiRoadmap } from "./ai-roadmap";
 
 const links = [
   {id:"future-attendance",label:"Điểm danh",icon:ClipboardCheck},
@@ -56,22 +57,7 @@ export function FutureSections() {
           <div className="visual object-visual"><LibraryShowcase/></div>
         </div>
       </section>
-      <section className="section feature v4-feature future-feature" id="future-ai">
-        <div className="wrap feature-grid2 reveal">
-          <div className="feature-copy">
-            <div className="feature-label future-label"><Sparkles size={17} aria-hidden="true"/> 18 / MÈO AI · DỰ KIẾN</div>
-            <h2>Một trợ lý nhỏ, giúp bạn <span className="copy-em em-mint">làm những việc lớn.</span></h2>
-            <p>Trợ lý AI dự kiến giúp tra cứu lịch, tổng hợp học phí, soạn giáo án và tìm tài liệu ngay trong sổ tay gia sư.</p>
-            <div className="future-copy-ai">
-              <div><Sparkles size={18} aria-hidden="true"/><b>Hỏi về công việc</b><span>Lịch dạy, học phí, công nợ.</span></div>
-              <div><Sparkles size={18} aria-hidden="true"/><b>Chuẩn bị bài dạy</b><span>Giáo án, bài tập và đề kiểm tra.</span></div>
-              <div><Sparkles size={18} aria-hidden="true"/><b>Tìm và tổng hợp</b><span>Tài liệu, kế hoạch, tổng kết ngày.</span></div>
-            </div>
-            <div className="future-ai-distinction"><b>Admin Mèo ≠ Mèo AI</b><p>Admin Mèo là người hỗ trợ thật. Mèo AI là trợ lý tự động dự kiến; chỉ truy cập dữ liệu được phép và yêu cầu xác nhận trước thao tác thay đổi.</p><a href="#chat">Xem chat hỗ trợ hiện tại <ArrowUpRight size={14} aria-hidden="true"/></a></div>
-          </div>
-          <div className="visual object-visual"><AiShowcase/></div>
-        </div>
-      </section>
+      <AiRoadmap />
     </div>
   );
 }
