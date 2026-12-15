@@ -1,6 +1,6 @@
-import Image from "next/image";
+import { AiInteractiveHero } from "./ai-interactive-hero";
 import type { ReactNode } from "react";
-import { ArrowDownRight, BookOpen, CalendarDays, FileSearch, MailOpen, MessagesSquare, ShieldCheck, Sparkles, Wallet, CalendarCheck } from "lucide-react";
+import { BookOpen, CalendarDays, FileSearch, MailOpen, MessagesSquare, ShieldCheck, Wallet, CalendarCheck } from "lucide-react";
 import { AiDataDemo, AiFinanceDemo, AiActionDemo, AiTeachingDemo, AiLibraryDemo, AiBriefingDemo, AiModesDemo } from "./ai-roadmap-demos";
 
 const chapters = [
@@ -31,22 +31,7 @@ function Chapter({index,heading,highlight,description,children,visual}:{index:nu
 export function AiRoadmap(){
   return <div className="ai-roadmap" data-testid="ai-roadmap">
     <section className="section future-feature ai-hero-section" id="future-ai">
-      <div className="wrap ai-hero reveal">
-        <div className="ai-hero-heading">
-          <div className="future-kicker"><Sparkles size={16} aria-hidden="true"/>18.1 / MÈO AI · COMING SOON</div>
-          <p className="future-hand">Mèo nghĩ cùng cô ♡</p>
-          <h2>Cô cứ hỏi.<br/><span>Có Mèo đây!</span></h2>
-          <p>Không chỉ là chatbot. Mèo AI được định hướng trở thành người bạn đồng hành hiểu dữ liệu, hỗ trợ giảng dạy và giúp cô thực hiện nghiệp vụ.</p>
-        </div>
-        <div className="ai-orbit" aria-label="Bốn khả năng chính của Mèo AI">
-          <div className="ai-orbit-ring" aria-hidden="true"/>
-          <div className="ai-orbit-avatar"><Image src="/images/landing/ec5cce034e.svg" width={180} height={180} alt="Mascot Mèo Béo"/><Sparkles size={32} aria-hidden="true"/></div>
-          {([{t:"Hiểu dữ liệu",d:"Tra cứu nghiệp vụ",i:CalendarDays},{t:"Soạn bài",d:"Hỗ trợ giảng dạy",i:BookOpen},{t:"Hành động",d:"Cô xác nhận",i:CalendarCheck},{t:"Chủ động",d:"Gợi ý đúng lúc",i:MailOpen}]).map(({t,d,i:Icon},n)=><div className={"ai-orbit-card orbit-"+n} key={t}><Icon size={20} aria-hidden="true"/><b>{t}</b><small>{d}</small></div>)}
-        </div>
-        <div className="ai-hero-foot"><span><ShieldCheck size={19} aria-hidden="true"/>Admin Mèo là người hỗ trợ thật; Mèo AI là trợ lý tự động dự kiến.</span><a href="#chat">Chat hỗ trợ hiện tại ↗</a></div>
-        <nav className="ai-chapter-index" aria-label="Các khả năng dự kiến của Mèo AI">{chapters.map(({id,number,title,icon:Icon})=><a href={"#"+id} key={id}><Icon size={17} aria-hidden="true"/><small>{number}</small><b>{title}</b><ArrowDownRight size={15} aria-hidden="true"/></a>)}</nav>
-        <p className="ai-demo-note">Tất cả nội dung dưới đây là minh họa tính năng dự kiến, chưa phát hành.</p>
-      </div>
+      <AiInteractiveHero />
     </section>
     <Chapter index={0} heading="Hỏi một câu," highlight="nắm được mọi thông tin." description="Tra cứu học sinh, lịch dạy, lịch sử buổi học và tìm khung giờ trống bằng ngôn ngữ tự nhiên." visual={<AiDataDemo/>}>
       <div className="ai-copy-query"><span>“Hôm nay mình dạy ai?”</span><span>“An đã học bao nhiêu buổi?”</span><span>“Ngày mai còn giờ nào trống?”</span><p className="future-hand">Không cần mở từng trang để tìm.</p></div>
