@@ -449,6 +449,17 @@ test("future roadmap previews are local, clearly labeled and responsive", async 
   await library.getByRole("button",{name:/Đề kiểm tra/}).click();
   await expect(library.locator(".future-library-list")).toContainText("Đáp án.docx");
   await expect(page.getByTestId("ai-roadmap").locator("section")).toHaveCount(8);
+  const hero=page.getByTestId("ai-interactive-hero");
+  await expect(hero.locator(".ai-lab-option")).toHaveCount(7);
+  await hero.getByRole("button",{name:/Hành động/}).click();
+  await expect(hero.locator(".ai-lab-thread")).toContainText("150.000đ");
+  await hero.getByRole("button",{name:"Cô xác nhận"}).click();
+  await expect(hero.getByRole("status")).toContainText("Đã ghi nhận buổi học (minh họa)");
+  await hero.getByRole("button",{name:/Thử câu khác/}).click();
+  await expect(hero.locator(".ai-lab-thread")).toContainText("giáo án 30 phút");
+  await expect(hero.getByRole("link",{name:"Xem chi tiết"})).toHaveAttribute("href","#ai-teaching");
+  await hero.getByRole("button",{name:/Hiểu dữ liệu/}).click();
+  await expect(hero.locator(".ai-lab-thread")).toContainText("2 buổi");
   const data=page.getByTestId("ai-data-demo");
   await data.getByRole("button",{name:"Học sinh",exact:true}).click();
   await expect(data.locator(".ai-answer")).toContainText("8 buổi");
