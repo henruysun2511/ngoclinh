@@ -452,7 +452,7 @@ export function FeaturesSection() {
             </div>
           </div>
         </div>
-        <a className="future-index-link" href="#coming-soon"><span><strong>✦ Những điều Mèo Béo đang ấp ủ</strong><small>Điểm danh · Kho tài liệu · Mèo Gầy AI — tính năng dự kiến</small></span><span aria-hidden="true">↘</span></a>
+        <a className="future-index-link" href="#coming-soon"><span><strong>✦ Những điều Mèo Béo đang ấp ủ</strong><small>Điểm danh · Kho tài liệu · Sổ ghi chú · Mèo Gầy AI — tính năng dự kiến</small></span><span aria-hidden="true">↘</span></a>
       </div>
     </section>
   );

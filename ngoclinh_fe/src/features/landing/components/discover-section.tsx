@@ -7,7 +7,7 @@ export function DiscoverSection() {
     <section className="final creative-final" id="discover">
       <div className="wrap final-card reveal">
         <div>
-          <div className="eyebrow">{"19 / MỘT NGÀY THẬT NHẸ NHÀNG"}</div>
+          <div className="eyebrow">{"20 / MỘT NGÀY THẬT NHẸ NHÀNG"}</div>
           <span className="hand-kick">{"gửi bạn, từ Mèo Béo ♡"}</span>
           <h2>{"Dành thời gian cho việc bạn yêu."}</h2>
           <p>

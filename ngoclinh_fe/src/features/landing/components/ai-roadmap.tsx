@@ -4,13 +4,13 @@ import { BookOpen, CalendarDays, FileSearch, MailOpen, MessagesSquare, ShieldChe
 import { AiDataDemo, AiFinanceDemo, AiActionDemo, AiTeachingDemo, AiLibraryDemo, AiBriefingDemo, AiModesDemo } from "./ai-roadmap-demos";
 
 const chapters = [
-  {id:"ai-data",number:"18.2",title:"Hiểu dữ liệu",icon:CalendarDays},
-  {id:"ai-finance",number:"18.3",title:"Tài chính",icon:Wallet},
-  {id:"ai-actions",number:"18.4",title:"Hành động",icon:CalendarCheck},
-  {id:"ai-teaching",number:"18.5",title:"Giảng dạy",icon:BookOpen},
-  {id:"ai-library",number:"18.6",title:"Hiểu tài liệu",icon:FileSearch},
-  {id:"ai-proactive",number:"18.7",title:"Chủ động",icon:MailOpen},
-  {id:"ai-modes",number:"18.8",title:"Có Gầy ở mọi nơi",icon:MessagesSquare},
+  {id:"ai-data",number:"19.2",title:"Hiểu dữ liệu",icon:CalendarDays},
+  {id:"ai-finance",number:"19.3",title:"Tài chính",icon:Wallet},
+  {id:"ai-actions",number:"19.4",title:"Hành động",icon:CalendarCheck},
+  {id:"ai-teaching",number:"19.5",title:"Giảng dạy",icon:BookOpen},
+  {id:"ai-library",number:"19.6",title:"Hiểu tài liệu",icon:FileSearch},
+  {id:"ai-proactive",number:"19.7",title:"Chủ động",icon:MailOpen},
+  {id:"ai-modes",number:"19.8",title:"Có Gầy ở mọi nơi",icon:MessagesSquare},
 ];
 
 function Chapter({index,heading,highlight,description,children,visual}:{index:number;heading:string;highlight:string;description:string;children:ReactNode;visual:ReactNode}){
@@ -53,7 +53,7 @@ export function AiRoadmap(){
     </Chapter>
     <section className="section future-feature ai-modes-section" id="ai-modes">
       <div className="wrap">
-        <div className="ai-modes-heading reveal"><div className="future-kicker"><MessagesSquare size={16} aria-hidden="true"/>18.8 / CÓ GẦY Ở MỌI NƠI · DỰ KIẾN</div><h2>Không cần rời khỏi <span>công việc đang làm.</span></h2><p>Bốn cách gọi Mèo Gầy AI, một trải nghiệm liền mạch.</p></div>
+        <div className="ai-modes-heading reveal"><div className="future-kicker"><MessagesSquare size={16} aria-hidden="true"/>19.8 / CÓ GẦY Ở MỌI NƠI · DỰ KIẾN</div><h2>Không cần rời khỏi <span>công việc đang làm.</span></h2><p>Bốn cách gọi Mèo Gầy AI, một trải nghiệm liền mạch.</p></div>
         <AiModesDemo/>
         <div className="ai-trust-strip reveal">{[{t:"Hội thoại",d:"Lịch sử, tìm kiếm, streaming và đa phương tiện."},{t:"Cá nhân hóa",d:"Cách xưng hô, phong cách và ghi nhớ có kiểm soát."},{t:"Bảo mật",d:"Phân quyền, xác nhận thay đổi, nguồn dữ liệu và Audit Log."}].map(a=><div key={a.t}><ShieldCheck size={20} aria-hidden="true"/><b>{a.t}</b><span>{a.d}</span></div>)}</div>
         <p className="ai-demo-note">Các khả năng đang được lên kế hoạch; chưa có lịch phát hành cố định.</p>
