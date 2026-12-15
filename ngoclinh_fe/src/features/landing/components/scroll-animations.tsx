@@ -16,6 +16,7 @@ const revealTargets = [
   "#pinboard .board-layout",
   "#pinboard .pin-special",
   "#pinboard .pin-endnote",
+  ".future-intro",
   "#discover .final-card",
   ".footer-author-profile",
   ".footer-author-contacts > a",

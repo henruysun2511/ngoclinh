@@ -2,6 +2,7 @@ import "./landing.css";
 import "./features-v4.css";
 import "./showcase.css";
 import "./desk-showcases.css";
+import "./future-showcases.css";
 import { LandingHeader } from "./components/header";
 import { LandingFooter } from "./components/footer";
 import { HeroSection } from "./components/hero-section";
@@ -21,6 +22,7 @@ import { PinboardSection } from "./components/pinboard-section";
 import { ChatSection } from "./components/chat-section";
 import { SettingsSection } from "./components/settings-section";
 import { AdminSection } from "./components/admin-section";
+import { FutureSections } from "./components/future-sections";
 import { DiscoverSection } from "./components/discover-section";
 import { LandingScrollAnimations } from "./components/scroll-animations";
 
@@ -50,6 +52,7 @@ export function LandingPage() {
         <ChatSection />
         <SettingsSection />
         <AdminSection />
+        <FutureSections />
         <DiscoverSection />
       </main>
       <LandingFooter />
