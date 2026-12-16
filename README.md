@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌸 NGỌC LINH
+# 🌸 MÈO BÉO NGỌC LINH
 
 ### *A Smart & Personalized Tutor Management Platform*
 
