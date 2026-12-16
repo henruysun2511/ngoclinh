@@ -20,9 +20,9 @@ Bên cạnh giao diện dành cho gia sư, hệ thống cung cấp các chức n
 
 </div>
 
-<!-- Bổ sung ảnh banner tổng quan tại đường dẫn bên dưới. -->
+<!-- Ảnh chụp tổng quan ứng dụng với dữ liệu minh họa. -->
 <div align="center">
-  <img src="docs/images/overview.png" alt="NGỌC LINH — Tổng quan ứng dụng" width="85%">
+  <img src="ngoclinh_ui/images/overview.png" alt="NGỌC LINH — Tổng quan ứng dụng" width="85%">
 </div>
 
 ---
@@ -267,8 +267,8 @@ ngoclinh/
 ├── ngoclinh_be/
 ├── ngoclinh_docx/            # Đặc tả và tài liệu nghiệp vụ
 ├── docker-compose.yml
-├── docs/
-│   └── images/               # Bổ sung ảnh README tại đây
+├── ngoclinh_ui/
+│   └── images/               # Ảnh chụp các màn hình trong README
 └── README.md
 ```
 
@@ -441,10 +441,10 @@ Không commit .env thật, mật khẩu, JWT secret, storage key hoặc thông t
 | /admin/audit-logs | Nhật ký hoạt động |
 
 <div align="center">
-  <img src="docs/images/landing-page.png" alt="Landing Page Ngọc Linh" width="90%">
+  <img src="ngoclinh_ui/images/landing-page.png" alt="Landing Page Ngọc Linh" width="90%">
 </div>
 
-Các ảnh trong README sử dụng dữ liệu minh họa và được bổ sung vào docs/images/. Đường dẫn ảnh đã được chuẩn bị sẵn.
+Các ảnh trong README được chụp trực tiếp từ ứng dụng với dữ liệu minh họa và lưu tại `ngoclinh_ui/images/`.
 
 ---
 
@@ -472,8 +472,8 @@ JWT Auth Guard và Roles Guard được đăng ký toàn cục. Backend cung c�
 Hệ thống lưu phiên xác thực, token khôi phục và dữ liệu giới hạn tần suất xác thực. Các API nghiệp vụ phải kiểm tra quyền của tài khoản đang đăng nhập; dữ liệu gia sư không được lấy bằng cách thay ID tùy ý trên frontend.
 
 <div align="center">
-  <img src="docs/images/login.png" alt="Màn hình đăng nhập" width="48%">
-  <img src="docs/images/forgot-password.png" alt="Khôi phục mật khẩu" width="48%">
+  <img src="ngoclinh_ui/images/login.png" alt="Màn hình đăng nhập" width="48%">
+  <img src="ngoclinh_ui/images/forgot-password.png" alt="Khôi phục mật khẩu" width="48%">
 </div>
 
 ---
@@ -497,10 +497,10 @@ Dashboard tổng hợp dữ liệu phục vụ việc quản lý trong ngày và
 Dashboard không tự xác nhận đã dạy hoặc đã thu tiền. Dữ liệu hiển thị được tổng hợp từ các module nghiệp vụ; dự kiến, đã chốt và thực thu là các khái niệm khác nhau.
 
 <div align="center">
-  <img src="docs/images/dashboard-teaching.png" alt="Dashboard — tổng quan giảng dạy" width="90%">
+  <img src="ngoclinh_ui/images/dashboard-teaching.png" alt="Dashboard — tổng quan giảng dạy" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/dashboard-finance.png" alt="Dashboard — tổng quan tài chính" width="90%">
+  <img src="ngoclinh_ui/images/dashboard-finance.png" alt="Dashboard — tổng quan tài chính" width="90%">
 </div>
 
 ---
@@ -515,11 +515,11 @@ Gia sư quản lý danh sách học sinh thuộc tài khoản của mình: họ 
 Hệ thống hỗ trợ tra cứu, kiểm tra trùng, tạo/sửa hồ sơ và xem lịch sử trạng thái. Trạng thái tại một ngày cụ thể được xác định từ lịch sử thay đổi có hiệu lực; việc tạm nghỉ hoặc ngừng học không làm mất dữ liệu buổi học và công nợ trước đó.
 
 <div align="center">
-  <img src="docs/images/students.png" alt="Danh sách học sinh" width="90%">
+  <img src="ngoclinh_ui/images/students.png" alt="Danh sách học sinh" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/student-detail.png" alt="Chi tiết học sinh" width="48%">
-  <img src="docs/images/student-form.png" alt="Tạo và chỉnh sửa học sinh" width="48%">
+  <img src="ngoclinh_ui/images/student-detail.png" alt="Chi tiết học sinh" width="48%">
+  <img src="ngoclinh_ui/images/student-form.png" alt="Tạo và chỉnh sửa học sinh" width="48%">
 </div>
 
 ### Mức phí theo ngày hiệu lực
@@ -540,7 +540,7 @@ Mức phí áp dụng phải căn cứ theo ngày nghiệp vụ và dữ liệu 
 StudentsMonthlySheetService tổng hợp buổi học theo tháng, nội dung buổi học, ghi chú từng ngày, số buổi theo trạng thái, học phí, đã trả và còn nợ. Module có chức năng xuất Excel và gửi email cho phụ huynh khi SMTP và địa chỉ nhận được cấu hình.
 
 <div align="center">
-  <img src="docs/images/student-monthly-sheet.png" alt="Bảng học tập theo tháng và ghi chú hằng ngày" width="90%">
+  <img src="ngoclinh_ui/images/student-monthly-sheet.png" alt="Bảng học tập theo tháng và ghi chú hằng ngày" width="90%">
 </div>
 
 ---
@@ -560,11 +560,11 @@ StudentsMonthlySheetService tổng hợp buổi học theo tháng, nội dung bu
 LessonSource phân biệt RECURRING (từ lịch mẫu) và MANUAL (buổi phát sinh). Gia sư có thể tạo lịch cố định, xem trước và sinh lịch cho khoảng thời gian, thêm buổi thủ công, sửa, chuyển hoặc hủy lịch.
 
 <div align="center">
-  <img src="docs/images/schedule-calendar.png" alt="Lịch giảng dạy" width="90%">
+  <img src="ngoclinh_ui/images/schedule-calendar.png" alt="Lịch giảng dạy" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/recurring-schedule.png" alt="Lịch học cố định theo tuần" width="48%">
-  <img src="docs/images/schedule-generate.png" alt="Xem trước và sinh lịch học" width="48%">
+  <img src="ngoclinh_ui/images/recurring-schedule.png" alt="Lịch học cố định theo tuần" width="48%">
+  <img src="ngoclinh_ui/images/schedule-generate.png" alt="Xem trước và sinh lịch học" width="48%">
 </div>
 
 ### Sinh lịch và xử lý xung đột
@@ -592,7 +592,7 @@ flowchart TD
 Chuyển lịch cập nhật buổi hiện hữu thay vì coi là một buổi độc lập mới. Backend kiểm tra quyền sở hữu, khoảng thời gian, lịch xung đột và trạng thái trước khi lưu. Các thao tác thay đổi buổi sử dụng transaction và pessimistic write lock theo nhánh triển khai; lịch sử giúp truy vết.
 
 <div align="center">
-  <img src="docs/images/lesson-reschedule.png" alt="Chuyển lịch và kiểm tra xung đột" width="90%">
+  <img src="ngoclinh_ui/images/lesson-reschedule.png" alt="Chuyển lịch và kiểm tra xung đột" width="90%">
 </div>
 
 ---
@@ -612,11 +612,11 @@ Sau khi buổi học diễn ra, gia sư xác nhận kết quả hoặc xử lý 
 FeeSource phân biệt DEFAULT và OVERRIDE. Với điều chỉnh phí được hỗ trợ, giá trị ghi nhận có thể khác mức phí mặc định; không thể điều chỉnh phí cho buổi đã hủy.
 
 <div align="center">
-  <img src="docs/images/sessions.png" alt="Danh sách buổi học và xác nhận" width="90%">
+  <img src="ngoclinh_ui/images/sessions.png" alt="Danh sách buổi học và xác nhận" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/session-confirm.png" alt="Xác nhận kết quả buổi học" width="48%">
-  <img src="docs/images/session-detail.png" alt="Nội dung giảng dạy và điều chỉnh phí" width="48%">
+  <img src="ngoclinh_ui/images/session-confirm.png" alt="Xác nhận kết quả buổi học" width="48%">
+  <img src="ngoclinh_ui/images/session-detail.png" alt="Nội dung giảng dạy và điều chỉnh phí" width="48%">
 </div>
 
 ### Luồng xử lý
@@ -654,11 +654,11 @@ Mỗi học sinh có bảng học phí theo kỳ. Hệ thống tổng hợp bu�
 | TuitionStatementItem | Chi tiết buổi, điều chỉnh hoặc correction |
 
 <div align="center">
-  <img src="docs/images/tuition.png" alt="Tổng hợp học phí theo tháng" width="90%">
+  <img src="ngoclinh_ui/images/tuition.png" alt="Tổng hợp học phí theo tháng" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/tuition-detail.png" alt="Chi tiết học phí học sinh" width="48%">
-  <img src="docs/images/tuition-adjustment.png" alt="Khoản cộng và giảm học phí" width="48%">
+  <img src="ngoclinh_ui/images/tuition-detail.png" alt="Chi tiết học phí học sinh" width="48%">
+  <img src="ngoclinh_ui/images/tuition-adjustment.png" alt="Khoản cộng và giảm học phí" width="48%">
 </div>
 
 ### Công thức học phí
@@ -696,7 +696,7 @@ flowchart TD
 ```
 
 <div align="center">
-  <img src="docs/images/tuition-preview.png" alt="Xem trước và chốt bảng học phí" width="90%">
+  <img src="ngoclinh_ui/images/tuition-preview.png" alt="Xem trước và chốt bảng học phí" width="90%">
 </div>
 
 TuitionService kiểm tra các buổi PENDING, tổng phí, quyền sở hữu và preview_token trước khi chốt. Nếu dữ liệu thay đổi, hệ thống yêu cầu xem trước lại. Khi chốt, service dùng transaction và khóa bản ghi để lưu snapshot thông tin học sinh, giáo viên, buổi học và giá trị học phí.
@@ -726,11 +726,11 @@ Gia sư ghi nhận khoản tiền đã nhận từ học sinh hoặc phụ huynh
 | OTHER | Phương thức khác |
 
 <div align="center">
-  <img src="docs/images/payments.png" alt="Thanh toán và công nợ" width="90%">
+  <img src="ngoclinh_ui/images/payments.png" alt="Thanh toán và công nợ" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/payment-create.png" alt="Ghi nhận và phân bổ thanh toán" width="48%">
-  <img src="docs/images/debt-detail.png" alt="Chi tiết công nợ" width="48%">
+  <img src="ngoclinh_ui/images/payment-create.png" alt="Ghi nhận và phân bổ thanh toán" width="48%">
+  <img src="ngoclinh_ui/images/debt-detail.png" alt="Chi tiết công nợ" width="48%">
 </div>
 
 ### Tính số tiền còn nợ
@@ -785,11 +785,11 @@ Sổ công việc mở rộng Ngọc Linh thành không gian quản lý cá nhâ
 Gia sư có thể tạo công việc, quản lý checklist, hạn hoàn thành, nhắc nhở, ưu tiên và xem lịch sử.
 
 <div align="center">
-  <img src="docs/images/tasks.png" alt="Sổ công việc" width="90%">
+  <img src="ngoclinh_ui/images/tasks.png" alt="Sổ công việc" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/task-form.png" alt="Tạo công việc" width="48%">
-  <img src="docs/images/task-detail.png" alt="Checklist, deadline và trạng thái" width="48%">
+  <img src="ngoclinh_ui/images/task-form.png" alt="Tạo công việc" width="48%">
+  <img src="ngoclinh_ui/images/task-detail.png" alt="Checklist, deadline và trạng thái" width="48%">
 </div>
 
 ### Vòng đời công việc
@@ -823,7 +823,7 @@ TaskRemindersService kiểm tra nhắc đến hạn mỗi phút. Khi xử lý, s
 Pinboard là không gian ghi chú sáng tạo của Ngọc Linh, cho phép người dùng quản lý nhiều bảng và bố trí các đối tượng trên mặt bảng.
 
 <div align="center">
-  <img src="docs/images/pinboard.png" alt="Tổng quan góc ghi chú Pinboard" width="90%">
+  <img src="ngoclinh_ui/images/pinboard.png" alt="Tổng quan góc ghi chú Pinboard" width="90%">
 </div>
 
 ### Các đối tượng hỗ trợ
@@ -842,8 +842,8 @@ Pinboard là không gian ghi chú sáng tạo của Ngọc Linh, cho phép ngư�
 Các đối tượng có định danh, tọa độ, kích thước và dữ liệu tương ứng. Bảng còn lưu nét vẽ và kết nối giữa các đối tượng theo cấu trúc DTO. Pinboard hỗ trợ tạo, đổi tên, xóa và lưu nhiều bảng theo người dùng.
 
 <div align="center">
-  <img src="docs/images/pinboard-elements.png" alt="Đối tượng ghi chú và trang trí" width="48%">
-  <img src="docs/images/pinboard-reminder.png" alt="Ghim nghiệp vụ hoặc nhắc nhở" width="48%">
+  <img src="ngoclinh_ui/images/pinboard-elements.png" alt="Đối tượng ghi chú và trang trí" width="48%">
+  <img src="ngoclinh_ui/images/pinboard-reminder.png" alt="Ghim nghiệp vụ hoặc nhắc nhở" width="48%">
 </div>
 
 ### Lưu dữ liệu và đồng bộ phiên bản
@@ -883,8 +883,8 @@ flowchart TD
 NotificationsService cung cấp danh sách thông báo, số chưa đọc, chi tiết và đánh dấu từng thông báo hoặc tất cả đã đọc. Đánh dấu đã đọc không đồng nghĩa xác nhận buổi học hay ghi nhận thanh toán.
 
 <div align="center">
-  <img src="docs/images/notifications.png" alt="Trung tâm thông báo" width="48%">
-  <img src="docs/images/reminder-settings.png" alt="Cài đặt nhắc nhở" width="48%">
+  <img src="ngoclinh_ui/images/notifications.png" alt="Trung tâm thông báo" width="48%">
+  <img src="ngoclinh_ui/images/reminder-settings.png" alt="Cài đặt nhắc nhở" width="48%">
 </div>
 
 ---
@@ -931,8 +931,8 @@ sequenceDiagram
 Gateway xác thực kết nối, sử dụng room theo người dùng và phát sự kiện tới các tài khoản liên quan. Sơ đồ mô tả luồng nghiệp vụ tổng quát; frontend cũng có các API REST tương ứng để gửi, xem và đánh dấu đã đọc.
 
 <div align="center">
-  <img src="docs/images/chat.png" alt="Danh sách hội thoại" width="48%">
-  <img src="docs/images/chat-detail.png" alt="Chi tiết hội thoại và tin nhắn" width="48%">
+  <img src="ngoclinh_ui/images/chat.png" alt="Danh sách hội thoại" width="48%">
+  <img src="ngoclinh_ui/images/chat-detail.png" alt="Chi tiết hội thoại và tin nhắn" width="48%">
 </div>
 
 ---
@@ -952,11 +952,11 @@ ReportsView tổng hợp dữ liệu theo bộ lọc, thời gian và học sinh
 | Công nợ | Phải thu, đã thanh toán, còn nợ trong module Payments |
 
 <div align="center">
-  <img src="docs/images/report-lessons.png" alt="Báo cáo giảng dạy" width="90%">
+  <img src="ngoclinh_ui/images/report-lessons.png" alt="Báo cáo giảng dạy" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/report-tuition.png" alt="Báo cáo học phí phát sinh" width="48%">
-  <img src="docs/images/report-income.png" alt="Báo cáo thực thu" width="48%">
+  <img src="ngoclinh_ui/images/report-tuition.png" alt="Báo cáo học phí phát sinh" width="48%">
+  <img src="ngoclinh_ui/images/report-income.png" alt="Báo cáo thực thu" width="48%">
 </div>
 
 Học phí phát sinh, bảng đã chốt và tiền đã nhận cần được theo dõi riêng. Không coi học phí dự kiến là doanh thu tiền mặt đã nhận.
@@ -966,8 +966,8 @@ Học phí phát sinh, bảng đã chốt và tiền đã nhận cần được 
 Người dùng quản lý hồ sơ, đổi mật khẩu và các cài đặt nghiệp vụ. Settings module cung cấp cấu hình nhắc nhở, cấu hình kỳ học phí và mẫu học phí. Các thiết lập được lưu theo người dùng và áp dụng cho nghiệp vụ tương ứng.
 
 <div align="center">
-  <img src="docs/images/profile.png" alt="Hồ sơ cá nhân" width="48%">
-  <img src="docs/images/settings.png" alt="Cài đặt hệ thống" width="48%">
+  <img src="ngoclinh_ui/images/profile.png" alt="Hồ sơ cá nhân" width="48%">
+  <img src="ngoclinh_ui/images/settings.png" alt="Cài đặt hệ thống" width="48%">
 </div>
 
 ---
@@ -991,7 +991,7 @@ Admin sử dụng dashboard theo vai trò và các trang quản trị riêng đ�
 Admin có thể thực hiện thao tác quản lý tài khoản được backend cung cấp, bao gồm cập nhật vai trò, trạng thái và thông tin xác thực. Gateway có sự kiện account:locked để thông báo khi tài khoản bị khóa.
 
 <div align="center">
-  <img src="docs/images/admin-users.png" alt="Quản lý tài khoản" width="90%">
+  <img src="ngoclinh_ui/images/admin-users.png" alt="Quản lý tài khoản" width="90%">
 </div>
 
 ### Broadcast
@@ -1004,8 +1004,8 @@ BroadcastsService hỗ trợ chọn đối tượng Tutor, tạo thông báo, xe
 | MINI_MARQUEE | Thông báo nhỏ dạng chữ chạy |
 
 <div align="center">
-  <img src="docs/images/admin-broadcast.png" alt="Quản lý Popup Broadcast" width="48%">
-  <img src="docs/images/admin-mini-broadcast.png" alt="Quản lý Mini Broadcast" width="48%">
+  <img src="ngoclinh_ui/images/admin-broadcast.png" alt="Quản lý Popup Broadcast" width="48%">
+  <img src="ngoclinh_ui/images/admin-mini-broadcast.png" alt="Quản lý Mini Broadcast" width="48%">
 </div>
 
 ### Feedback và nhật ký hoạt động
@@ -1013,11 +1013,11 @@ BroadcastsService hỗ trợ chọn đối tượng Tutor, tạo thông báo, xe
 Feedback module cho phép gửi phản hồi và hỗ trợ Admin tra cứu chi tiết, cập nhật xử lý. Audit module cung cấp nhật ký hoạt động để theo dõi các thao tác được ghi nhận.
 
 <div align="center">
-  <img src="docs/images/feedback-form.png" alt="Gửi góp ý và phản hồi" width="90%">
+  <img src="ngoclinh_ui/images/feedback-form.png" alt="Gửi góp ý và phản hồi" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/admin-feedback.png" alt="Quản lý feedback" width="48%">
-  <img src="docs/images/admin-audit-logs.png" alt="Nhật ký hoạt động" width="48%">
+  <img src="ngoclinh_ui/images/admin-feedback.png" alt="Quản lý feedback" width="48%">
+  <img src="ngoclinh_ui/images/admin-audit-logs.png" alt="Nhật ký hoạt động" width="48%">
 </div>
 
 ---
