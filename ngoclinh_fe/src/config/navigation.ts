@@ -17,6 +17,8 @@ import {
   Pin,
   ScrollText,
   MessageSquarePlus,
+  Globe,
+  Inbox,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/features/users/types/user.types";
@@ -74,6 +76,20 @@ export const navigation: NavigationItem[] = [
     label: "Góc ghi chú",
     icon: Pin,
     group: "KHÔNG GIAN LÀM VIỆC",
+  },
+  {
+    href: "/intro-page",
+    label: "Trang giới thiệu",
+    icon: Globe,
+    group: "KHÔNG GIAN LÀM VIỆC",
+    roles: ["tutor"],
+  },
+  {
+    href: "/contacts",
+    label: "Liên hệ tư vấn",
+    icon: Inbox,
+    group: "KHÔNG GIAN LÀM VIỆC",
+    roles: ["tutor"],
   },
   {
     href: "/tuition",

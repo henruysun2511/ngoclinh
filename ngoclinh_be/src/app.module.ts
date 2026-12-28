@@ -22,6 +22,8 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { PinboardModule } from './modules/pinboard/pinboard.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
+import { TutorIntroModule } from './modules/tutor-intro/tutor-intro.module';
+import { TutorContactsModule } from './modules/tutor-contacts/tutor-contacts.module';
 
 @Module({
   imports: [
@@ -40,6 +42,8 @@ import { FeedbackModule } from './modules/feedback/feedback.module';
     ChatModule,
     TasksModule,
     PinboardModule,
+    TutorIntroModule,
+    TutorContactsModule,
     FeedbackModule,
     BroadcastsModule,
     AuditModule,

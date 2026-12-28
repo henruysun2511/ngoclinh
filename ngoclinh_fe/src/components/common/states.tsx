@@ -87,6 +87,7 @@ export function ErrorState({
   message,
   note = 'Thử tải lại một chút nhé!',
   badge = 'SỰ CỐ',
+  art = 'error',
   onRetry,
   action,
   framed = true,
@@ -95,6 +96,7 @@ export function ErrorState({
   message: string;
   note?: string;
   badge?: string;
+  art?: 'error' | '404';
   onRetry?: () => void;
   action?: React.ReactNode;
   framed?: boolean;
@@ -105,7 +107,7 @@ export function ErrorState({
       className="flex min-h-[380px] flex-col items-center justify-center gap-4 px-6 py-10 text-center"
     >
       {badge && <span className="state-code text-sm">{badge}</span>}
-      <StateArt kind="error" />
+      <StateArt kind={art} />
       <h2 className="text-[clamp(24px,3vw,34px)] font-extrabold">{title}</h2>
       <p className="max-w-[48ch] text-sm text-muted-foreground">{message}</p>
       {note && (
