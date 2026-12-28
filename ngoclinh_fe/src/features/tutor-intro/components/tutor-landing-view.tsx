@@ -161,6 +161,11 @@ const DEFAULT_FEEDBACK_AVATARS = [
   '/images/landing/student-avatar-2.jpg',
   '/images/landing/student-avatar-3.jpg',
 ];
+const DEFAULT_FEEDBACK_SHOTS: Array<string | null> = [
+  '/images/landing/feedback-shot-1.webp',
+  '/images/landing/feedback-shot-2.jpg',
+  null,
+];
 
 export function TutorLandingView({
   rawConfig,
@@ -1035,47 +1040,53 @@ export function TutorLandingView({
                 <p>{cfg.feedbackScreenshots.description}</p>
               </div>
               <div className="shot-grid">
-                {cfg.feedbackScreenshots.items.map((shot, idx) => (
-                  <article
-                    className="shot-card"
-                    key={`${shot.caption}-${idx}`}
-                  >
-                    {shot.imageUrl ? (
-                      <button
-                        type="button"
-                        className="shot-media"
-                        onClick={() =>
-                          setLightboxShot({
-                            url: shot.imageUrl as string,
-                            caption: shot.caption,
-                          })
-                        }
-                        title="Bấm để phóng to ảnh"
-                      >
-                        <img
-                          src={shot.imageUrl}
-                          alt={shot.caption || `Feedback ${idx + 1}`}
-                        />
-                      </button>
-                    ) : (
-                      <div className="shot-media">
-                        <div className="shot-placeholder" aria-hidden="true">
-                          <div className="shot-bubble">
-                            Cô ơi em vừa xem điểm HSK rồi ạ, mừng quá! 🎉
+                {cfg.feedbackScreenshots.items.map((shot, idx) => {
+                  const resolvedShotUrl =
+                    shot.imageUrl || DEFAULT_FEEDBACK_SHOTS[idx] || null;
+                  return (
+                    <article
+                      className="shot-card"
+                      key={`${shot.caption}-${idx}`}
+                    >
+                      {resolvedShotUrl ? (
+                        <button
+                          type="button"
+                          className="shot-media"
+                          onClick={() =>
+                            setLightboxShot({
+                              url: resolvedShotUrl,
+                              caption: shot.caption,
+                            })
+                          }
+                          title="Bấm để phóng to ảnh"
+                        >
+                          <img
+                            src={resolvedShotUrl}
+                            alt={shot.caption || `Feedback ${idx + 1}`}
+                          />
+                        </button>
+                      ) : (
+                        <div className="shot-media">
+                          <div className="shot-placeholder" aria-hidden="true">
+                            <div className="shot-bubble">
+                              Cô ơi em vừa xem điểm HSK rồi ạ, mừng quá! 🎉
+                            </div>
+                            <div className="shot-bubble reply">
+                              Chúc mừng em nha, cố gắng tiếp tục nhé! ♡
+                            </div>
+                            <span className="flow-shot-badge">ẢNH MẪU</span>
                           </div>
-                          <div className="shot-bubble reply">
-                            Chúc mừng em nha, cố gắng tiếp tục nhé! ♡
-                          </div>
-                          <span className="flow-shot-badge">ẢNH MẪU</span>
                         </div>
+                      )}
+                      <div className="shot-body">
+                        {shot.tag && (
+                          <span className="shot-tag">{shot.tag}</span>
+                        )}
+                        <p>{shot.caption}</p>
                       </div>
-                    )}
-                    <div className="shot-body">
-                      {shot.tag && <span className="shot-tag">{shot.tag}</span>}
-                      <p>{shot.caption}</p>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             </motion.div>
           </section>

@@ -1,4 +1,4 @@
-export type TutorContactStatus = 'NEW' | 'CONTACTED' | 'ARCHIVED';
+export type TutorContactStatus = 'NEW' | 'CONTACTED';
 
 export interface TutorContactItem {
   id: string;

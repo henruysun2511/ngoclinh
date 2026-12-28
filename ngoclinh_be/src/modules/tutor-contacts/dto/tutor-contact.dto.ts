@@ -12,11 +12,7 @@ import {
 } from 'class-validator';
 import type { TutorContactStatus } from '../entities/tutor-contact.entity';
 
-export const TUTOR_CONTACT_STATUSES = [
-  'NEW',
-  'CONTACTED',
-  'ARCHIVED',
-] as const;
+export const TUTOR_CONTACT_STATUSES = ['NEW', 'CONTACTED'] as const;
 
 export class CreateTutorContactDto {
   @ApiPropertyOptional()

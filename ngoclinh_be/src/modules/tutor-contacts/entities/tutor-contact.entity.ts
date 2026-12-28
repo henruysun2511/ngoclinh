@@ -1,7 +1,7 @@
 import { Column, Entity, Index } from 'typeorm';
 import { VersionedBaseEntity } from '../../../common/entities/base.entity';
 
-export type TutorContactStatus = 'NEW' | 'CONTACTED' | 'ARCHIVED';
+export type TutorContactStatus = 'NEW' | 'CONTACTED';
 
 @Entity('tutor_contacts')
 @Index('idx_tutor_contacts_tutor_created', ['tutor_user_id', 'created_at'])
