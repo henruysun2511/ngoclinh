@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
-import { Globe, Mail, Phone } from 'lucide-react';
+import { Globe, Mail, Phone, Volume2, VolumeX } from 'lucide-react';
+import { toast } from 'sonner';
+import { SelectDropdown } from '@/components/ui/select';
 import {
+  DEFAULT_CLASS_VIDEO_URL,
   DEFAULT_TUTOR_LANDING,
   mergeTutorLandingConfig,
   type TutorLandingConfig,
@@ -13,6 +16,49 @@ import {
 import { tutorContactsService } from '@/features/tutor-contacts/services/tutor-contacts.service';
 import { TutorChineseNotebook } from './tutor-chinese-notebook';
 import './tutor-landing.css';
+
+function ClassMomentVideoPlayer({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = isMuted;
+    el.play().catch(() => undefined);
+  }, [src, isMuted]);
+
+  return (
+    <div className="video-frame">
+      <video
+        ref={videoRef}
+        key={src}
+        src={src}
+        autoPlay
+        loop
+        muted={isMuted}
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
+      />
+      <button
+        type="button"
+        className="video-mute-btn"
+        aria-label={isMuted ? 'Bật tiếng video' : 'Tắt tiếng video'}
+        title={isMuted ? 'Bật tiếng' : 'Tắt tiếng'}
+        onClick={() => setIsMuted((prev) => !prev)}
+      >
+        {isMuted ? (
+          <VolumeX className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Volume2 className="h-4 w-4" aria-hidden="true" />
+        )}
+        <span>{isMuted ? 'Bật tiếng' : 'Tắt tiếng'}</span>
+      </button>
+    </div>
+  );
+}
 
 function LessonMockupFrame({
   item,
@@ -91,10 +137,15 @@ function LessonMockupFrame({
 
 const SPRING_TRANSITION = {
   type: 'spring' as const,
-  stiffness: 220,
-  damping: 16,
-  mass: 1,
+  stiffness: 260,
+  damping: 18,
+  mass: 0.85,
 };
+
+const REVEAL_VIEWPORT = {
+  once: false,
+  amount: 0.05,
+} as const;
 
 function SocialBrandIcon({ platform }: { platform: TutorSocialPlatform }) {
   switch (platform) {
@@ -189,9 +240,6 @@ export function TutorLandingView({
   const [selectedHskIdx, setSelectedHskIdx] = useState(0);
   const [hskAnswerIdx, setHskAnswerIdx] = useState<number | null>(null);
 
-  const [expandedResources, setExpandedResources] = useState<
-    Record<number, boolean>
-  >({});
   const [lightboxShot, setLightboxShot] = useState<{
     url: string;
     caption: string;
@@ -206,9 +254,6 @@ export function TutorLandingView({
   const [contactTarget, setContactTarget] = useState('');
   const [contactNote, setContactNote] = useState('');
   const [sendingContact, setSendingContact] = useState(false);
-  const [contactSent, setContactSent] = useState(false);
-  const [generatedNotice, setGeneratedNotice] = useState<string | null>(null);
-  const [copyBtnLabel, setCopyBtnLabel] = useState('Sao chép lời nhắn');
 
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -259,27 +304,12 @@ export function TutorLandingView({
     const n = contactName.trim();
     const c = contactInfo.trim();
     if (!n || !c) {
-      setContactSent(false);
-      setGeneratedNotice('Vui lòng điền tên và thông tin liên hệ.');
+      toast.error('Vui lòng điền tên và thông tin liên hệ.');
       return;
     }
-    const lines = [
-      cfg.contact.greetingPrefix,
-      `Tên: ${n}`,
-      `Liên hệ: ${c}`,
-      `Môn học: ${contactSubject}`,
-    ];
-    if (showTargetField) {
-      lines.push(`Mục tiêu: ${contactTarget || 'Chưa xác định'}`);
-    }
-    lines.push(
-      `Mong muốn: ${contactNote.trim() || 'Được tư vấn lộ trình phù hợp.'}`,
-    );
 
     if (preview) {
-      setContactSent(true);
-      setGeneratedNotice(lines.join('\n'));
-      setCopyBtnLabel('Sao chép lời nhắn');
+      toast.success('Xem trước: Form tư vấn hợp lệ.');
       return;
     }
 
@@ -293,31 +323,20 @@ export function TutorLandingView({
         target: showTargetField ? contactTarget : '',
         note: contactNote.trim(),
       });
-      setContactSent(true);
-      setGeneratedNotice(
-        '✓ Đã gửi thông tin tư vấn thành công! Cô sẽ liên hệ lại với bạn sớm nhất.',
+      toast.success(
+        'Đã gửi thông tin tư vấn thành công! Cô sẽ liên hệ lại sớm nhất.',
       );
       setContactName('');
       setContactInfo('');
       setContactNote('');
-    } catch {
-      setContactSent(false);
-      setGeneratedNotice(
-        `Không thể gửi trực tiếp lúc này, bạn hãy sao chép lời nhắn sau để gửi cho cô:\n\n${lines.join('\n')}`,
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Không thể gửi yêu cầu tư vấn lúc này, vui lòng thử lại sau.',
       );
-      setCopyBtnLabel('Sao chép lời nhắn');
     } finally {
       setSendingContact(false);
-    }
-  }
-
-  async function handleCopyNotice() {
-    if (!generatedNotice) return;
-    try {
-      await navigator.clipboard.writeText(generatedNotice);
-      setCopyBtnLabel('Đã sao chép ✓');
-    } catch {
-      setCopyBtnLabel('Hãy chọn và sao chép nội dung bên trên');
     }
   }
 
@@ -393,7 +412,8 @@ export function TutorLandingView({
             <motion.div
               className="hero-copy"
               initial={{ opacity: 0, x: -48, y: 24, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="eyebrow" data-han="学">
@@ -429,8 +449,9 @@ export function TutorLandingView({
             <motion.div
               className="art"
               initial={{ opacity: 0, x: 56, y: 32, scale: 0.88, rotate: 4 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
-              transition={{ ...SPRING_TRANSITION, delay: 0.08 }}
+              whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+              viewport={REVEAL_VIEWPORT}
+              transition={{ ...SPRING_TRANSITION, delay: 0.06 }}
             >
               <TutorChineseNotebook notebook={cfg.notebook} />
               <div className="sticky">{cfg.hero.stickyNote}</div>
@@ -468,48 +489,12 @@ export function TutorLandingView({
         {/* About */}
         {visibility.about && (
           <section className="section" id="about">
-            <div className="wrap two-col">
+            <div className="wrap">
               <motion.div
-                className="profile-stage"
-                initial={{ opacity: 0, x: -48, y: 24, rotate: -3 }}
-                whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={SPRING_TRANSITION}
-              >
-                <div className="profile">
-                  <div className="profile-top">
-                    <div
-                      className="portrait"
-                      aria-label={`Ảnh đại diện ${cfg.about.fullName}`}
-                    >
-                      <img
-                        src={cfg.about.avatarUrl || DEFAULT_CAT_MASCOT_URL}
-                        alt={cfg.about.fullName}
-                      />
-                    </div>
-                    <div>
-                      <h3>{cfg.about.fullName}</h3>
-                      <p>{cfg.about.roleSubtitle}</p>
-                      <div className="hand">{cfg.about.greeting}</div>
-                    </div>
-                  </div>
-                  {cfg.about.profileRows.map((row, idx) => (
-                    <div className="profile-row" key={`${row.label}-${idx}`}>
-                      <span>{row.label}</span>
-                      <b>{row.value}</b>
-                    </div>
-                  ))}
-                  {cfg.about.quote && (
-                    <div className="profile-quote">{cfg.about.quote}</div>
-                  )}
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="copy"
-                initial={{ opacity: 0, x: 48, y: 24 }}
-                whileInView={{ opacity: 1, x: 0, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                className="section-head center"
+                initial={{ opacity: 0, y: 32, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={REVEAL_VIEWPORT}
                 transition={SPRING_TRANSITION}
               >
                 <div className="eyebrow" data-han="师">
@@ -520,18 +505,111 @@ export function TutorLandingView({
                   <br />
                   <span className="highlight">{cfg.about.titleHighlight}</span>
                 </h2>
-                <p>{cfg.about.description}</p>
-                <ul className="checks">
-                  {cfg.about.checks.map((item, idx) => (
-                    <li key={`${item}-${idx}`}>
-                      <span className="mini-check">✓</span> {item}
-                    </li>
-                  ))}
-                </ul>
-                {cfg.about.noteSmall && (
-                  <p className="note-small">{cfg.about.noteSmall}</p>
-                )}
               </motion.div>
+
+              <div className="about-collage">
+                {/* Left Column: Note + Clipboard */}
+                <motion.div
+                  className="about-col"
+                  initial={{ opacity: 0, x: -42, y: 20 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  viewport={REVEAL_VIEWPORT}
+                  transition={SPRING_TRANSITION}
+                >
+                  <article className="about-note">
+                    <h3>Cách dạy</h3>
+                    <p>{cfg.about.description}</p>
+                  </article>
+
+                  <article className="about-clipboard">
+                    <div className="about-clip" aria-hidden="true" />
+                    <div className="about-clipboard-paper">
+                      <h3>Đồng hành</h3>
+                      <ul className="checks">
+                        {cfg.about.checks.map((item, idx) => (
+                          <li key={`${item}-${idx}`}>
+                            <span className="mini-check">✓</span> {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                </motion.div>
+
+                {/* Center Column: Polaroid Frame */}
+                <motion.div
+                  className="about-col-center"
+                  initial={{ opacity: 0, y: 36, scale: 0.94 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={REVEAL_VIEWPORT}
+                  transition={{ ...SPRING_TRANSITION, delay: 0.05 }}
+                >
+                  <article className="about-polaroid">
+                    <div
+                      className="about-polaroid-photo"
+                      aria-label={`Ảnh đại diện ${cfg.about.fullName}`}
+                    >
+                      <img
+                        src={cfg.about.avatarUrl || DEFAULT_CAT_MASCOT_URL}
+                        alt={cfg.about.fullName}
+                      />
+                    </div>
+                    <h3>{cfg.about.fullName}</h3>
+                    <div className="hand">{cfg.about.greeting}</div>
+                  </article>
+                </motion.div>
+
+                {/* Right Column: ID Card + Speech Bubble */}
+                <motion.div
+                  className="about-col"
+                  initial={{ opacity: 0, x: 42, y: 20 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  viewport={REVEAL_VIEWPORT}
+                  transition={{ ...SPRING_TRANSITION, delay: 0.08 }}
+                >
+                  <article className="about-idcard">
+                    <div className="about-idcard-clip" aria-hidden="true" />
+                    <div className="about-idcard-head">
+                      <span>THẺ GIA SƯ</span>
+                      <span className="zh" lang="zh">
+                        老师
+                      </span>
+                    </div>
+                    <div className="about-idcard-body">
+                      <h3>Chuyên môn</h3>
+                      {cfg.about.roleSubtitle && (
+                        <div className="profile-row">
+                          <span>Dạy</span>
+                          <b>{cfg.about.roleSubtitle}</b>
+                        </div>
+                      )}
+                      {cfg.about.profileRows.map((row, idx) => (
+                        <div
+                          className="profile-row"
+                          key={`${row.label}-${idx}`}
+                        >
+                          <span>{row.label}</span>
+                          <b>{row.value}</b>
+                        </div>
+                      ))}
+                      <div
+                        className="about-idcard-barcode"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </article>
+
+                  {cfg.about.quote && (
+                    <article className="about-bubble">
+                      <h3>Lời nhắn</h3>
+                      <p>{cfg.about.quote}</p>
+                      <span className="about-stamp" lang="zh">
+                        加油
+                      </span>
+                    </article>
+                  )}
+                </motion.div>
+              </div>
             </div>
           </section>
         )}
@@ -543,7 +621,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -608,7 +686,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -729,44 +807,55 @@ export function TutorLandingView({
           </section>
         )}
 
-        {/* Exams */}
-        {visibility.exams && (
-          <section className="section" id="exams">
+        {/* Achievements (Những cột mốc đáng ghi nhớ) */}
+        {visibility.achievements && (
+          <section className="section achievements" id="achievements">
             <motion.div
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
-                <div className="eyebrow" data-han="考">
-                  {cfg.exams.eyebrow}
+                <div className="eyebrow" data-han="奖">
+                  {cfg.achievements.eyebrow}
                 </div>
-                <h2>{cfg.exams.title}</h2>
-                <p>{cfg.exams.description}</p>
+                <h2>
+                  {cfg.achievements.titleLine1}
+                  <br />
+                  <span className="highlight">
+                    {cfg.achievements.titleHighlight}
+                  </span>
+                </h2>
+                <p>{cfg.achievements.description}</p>
               </div>
-              <ul className="exam-list">
-                {cfg.exams.items.map((item, idx) => (
-                  <li key={`${item.date}-${idx}`}>
-                    <b>{item.date}</b>
-                    <span>{item.deadline}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="note-small">
-                {cfg.exams.notePrefix}
-                {cfg.exams.linkUrl && (
-                  <a
-                    href={cfg.exams.linkUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+              <div className="achieve-grid">
+                {cfg.achievements.items.map((item, idx) => (
+                  <article
+                    className="achievement"
+                    key={`${item.title}-${idx}`}
                   >
-                    <u>{cfg.exams.linkLabel}</u>
-                  </a>
-                )}
-                {cfg.exams.noteSuffix}
-              </p>
+                    <div
+                      className={`certificate ${
+                        item.tone === 'cream' ? '' : item.tone
+                      }`}
+                    >
+                      {item.imageUrl ? (
+                        <img src={item.imageUrl} alt={item.title} />
+                      ) : (
+                        <div className="cert-inner">
+                          <b>{item.certTitle}</b>
+                          <span>{item.certSubtitle}</span>
+                        </div>
+                      )}
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    {item.badge && <span className="pending">{item.badge}</span>}
+                  </article>
+                ))}
+              </div>
             </motion.div>
           </section>
         )}
@@ -778,7 +867,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -815,7 +904,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -839,6 +928,61 @@ export function TutorLandingView({
           </section>
         )}
 
+        {/* Class Video */}
+        {visibility.classVideo && (
+          <section className="section class-video" id="class-video">
+            <motion.div
+              className="wrap class-video-grid"
+              initial={{ opacity: 0, y: 40, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={REVEAL_VIEWPORT}
+              transition={SPRING_TRANSITION}
+            >
+              <div className="class-video-copy">
+                <div className="section-head">
+                  <div className="eyebrow" data-han="影">
+                    {cfg.classVideo.eyebrow}
+                  </div>
+                  <h2>
+                    {cfg.classVideo.titleLine1}
+                    <br />
+                    <span className="highlight">
+                      {cfg.classVideo.titleHighlight}
+                    </span>
+                  </h2>
+                  <p>{cfg.classVideo.description}</p>
+                </div>
+                {cfg.classVideo.highlights.length > 0 && (
+                  <ul className="checks class-video-checks">
+                    {cfg.classVideo.highlights.map((item, idx) => (
+                      <li key={`${item}-${idx}`}>
+                        <span className="mini-check">✓</span> {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {(cfg.classVideo.noteTitle || cfg.classVideo.noteText) && (
+                  <aside className="class-video-note">
+                    {cfg.classVideo.noteTitle && (
+                      <strong>{cfg.classVideo.noteTitle}</strong>
+                    )}
+                    {cfg.classVideo.noteText && <p>{cfg.classVideo.noteText}</p>}
+                  </aside>
+                )}
+              </div>
+              <div className="video-card">
+                <div className="video-tape" aria-hidden="true" />
+                <ClassMomentVideoPlayer
+                  src={cfg.classVideo.videoUrl || DEFAULT_CLASS_VIDEO_URL}
+                />
+                {cfg.classVideo.caption && (
+                  <p className="video-caption">{cfg.classVideo.caption}</p>
+                )}
+              </div>
+            </motion.div>
+          </section>
+        )}
+
         {/* Results */}
         {visibility.results && (
           <section className="section results" id="results">
@@ -846,7 +990,7 @@ export function TutorLandingView({
               className="wrap result-grid"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="copy">
@@ -902,59 +1046,6 @@ export function TutorLandingView({
           </section>
         )}
 
-        {/* Achievements */}
-        {visibility.achievements && (
-          <section className="section achievements" id="achievements">
-            <motion.div
-              className="wrap"
-              initial={{ opacity: 0, y: 40, scale: 0.97 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={SPRING_TRANSITION}
-            >
-              <div className="section-head">
-                <div className="eyebrow" data-han="奖">
-                  {cfg.achievements.eyebrow}
-                </div>
-                <h2>
-                  {cfg.achievements.titleLine1}
-                  <br />
-                  <span className="highlight">
-                    {cfg.achievements.titleHighlight}
-                  </span>
-                </h2>
-                <p>{cfg.achievements.description}</p>
-              </div>
-              <div className="achieve-grid">
-                {cfg.achievements.items.map((item, idx) => (
-                  <article
-                    className="achievement"
-                    key={`${item.title}-${idx}`}
-                  >
-                    <div
-                      className={`certificate ${
-                        item.tone === 'cream' ? '' : item.tone
-                      }`}
-                    >
-                      {item.imageUrl ? (
-                        <img src={item.imageUrl} alt={item.title} />
-                      ) : (
-                        <div className="cert-inner">
-                          <b>{item.certTitle}</b>
-                          <span>{item.certSubtitle}</span>
-                        </div>
-                      )}
-                    </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
-                    {item.badge && <span className="pending">{item.badge}</span>}
-                  </article>
-                ))}
-              </div>
-            </motion.div>
-          </section>
-        )}
-
         {/* Feedback Wall */}
         {visibility.feedback && (
           <section className="section" id="feedback">
@@ -962,7 +1053,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -1023,7 +1114,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -1099,7 +1190,7 @@ export function TutorLandingView({
               className="wrap plan-grid"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div>
@@ -1189,7 +1280,7 @@ export function TutorLandingView({
               className="wrap"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="section-head">
@@ -1226,85 +1317,6 @@ export function TutorLandingView({
           </section>
         )}
 
-        {/* Resources */}
-        {visibility.resources && (
-          <section className="section solid" id="resources">
-            <motion.div
-              className="wrap"
-              initial={{ opacity: 0, y: 40, scale: 0.97 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={SPRING_TRANSITION}
-            >
-              <div className="section-head">
-                <div className="eyebrow" data-han="书">
-                  {cfg.resources.eyebrow}
-                </div>
-                <h2>
-                  {cfg.resources.titleLine1}
-                  <br />
-                  <span className="highlight">
-                    {cfg.resources.titleHighlight}
-                  </span>
-                </h2>
-                <p>{cfg.resources.description}</p>
-              </div>
-              <div className="resource-grid">
-                {cfg.resources.items.map((res, idx) => {
-                  const open = Boolean(expandedResources[idx]);
-                  return (
-                    <article
-                      className="resource"
-                      key={`${res.title}-${idx}`}
-                    >
-                      <div className="resource-art">
-                        <div className="mini-paper">
-                          <b lang="zh">{res.hanText}</b>
-                          <small>{res.subLabel}</small>
-                        </div>
-                      </div>
-                      <div className="resource-content">
-                        <h3>{res.title}</h3>
-                        <p>{res.description}</p>
-                        <button
-                          className="text-action"
-                          type="button"
-                          aria-expanded={open}
-                          onClick={() =>
-                            setExpandedResources((prev) => ({
-                              ...prev,
-                              [idx]: !open,
-                            }))
-                          }
-                        >
-                          {open ? 'Thu gọn ↑' : 'Xem ví dụ →'}
-                        </button>
-                        {open && (
-                          <div className="resource-expand">
-                            {res.examples.map((ex, exIdx) => (
-                              <div key={`${ex.zh}-${exIdx}`}>
-                                <b className="zh" lang="zh">
-                                  {ex.zh}
-                                </b>{' '}
-                                — {ex.meaning}
-                                {ex.note && (
-                                  <div style={{ color: '#a62b70' }}>
-                                    {ex.note}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </section>
-        )}
-
         {/* FAQ */}
         {visibility.faq && (
           <section className="section" id="faq">
@@ -1312,7 +1324,7 @@ export function TutorLandingView({
               className="wrap faq"
               initial={{ opacity: 0, y: 40, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div>
@@ -1341,7 +1353,7 @@ export function TutorLandingView({
               className="wrap contact-inner"
               initial={{ opacity: 0, y: 40, scale: 0.96 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.12 }}
+              viewport={REVEAL_VIEWPORT}
               transition={SPRING_TRANSITION}
             >
               <div className="contact-copy">
@@ -1394,33 +1406,31 @@ export function TutorLandingView({
                 </div>
                 <div className="field">
                   <label htmlFor="tl-subject">Môn học quan tâm</label>
-                  <select
+                  <SelectDropdown
                     id="tl-subject"
                     value={contactSubject}
-                    onChange={(e) => setContactSubject(e.target.value)}
-                  >
-                    {cfg.contact.subjectOptions.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setContactSubject}
+                    options={cfg.contact.subjectOptions.map((opt) => ({
+                      value: opt,
+                      label: opt,
+                    }))}
+                  />
                 </div>
                 {showTargetField && (
                   <div className="field">
                     <label htmlFor="tl-target">Mục tiêu tiếng Trung</label>
-                    <select
+                    <SelectDropdown
                       id="tl-target"
                       value={contactTarget}
-                      onChange={(e) => setContactTarget(e.target.value)}
-                    >
-                      <option value="">Chưa xác định</option>
-                      {cfg.contact.targetOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setContactTarget}
+                      options={[
+                        { value: '', label: 'Chưa xác định' },
+                        ...cfg.contact.targetOptions.map((opt) => ({
+                          value: opt,
+                          label: opt,
+                        })),
+                      ]}
+                    />
                   </div>
                 )}
                 <div className="field">
@@ -1437,20 +1447,6 @@ export function TutorLandingView({
                   {sendingContact ? 'Đang gửi thông tin...' : cfg.contact.submitLabel}
                 </button>
                 <p className="form-hint">{cfg.contact.formHint}</p>
-                {generatedNotice && (
-                  <div className="notice" role="status">
-                    <div>{generatedNotice}</div>
-                    {!contactSent && (
-                      <button
-                        type="button"
-                        className="btn alt"
-                        onClick={handleCopyNotice}
-                      >
-                        {copyBtnLabel}
-                      </button>
-                    )}
-                  </div>
-                )}
               </form>
             </motion.div>
           </section>

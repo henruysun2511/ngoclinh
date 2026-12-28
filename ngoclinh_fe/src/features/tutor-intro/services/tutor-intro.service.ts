@@ -65,6 +65,17 @@ export const tutorIntroService = {
     ).data.data;
   },
 
+  async uploadVideo(file: File): Promise<UploadedImageResult> {
+    const form = new FormData();
+    form.append('file', file);
+    return (
+      await apiClient.post<ApiResponse<UploadedImageResult>>(
+        '/media/upload-video',
+        form,
+      )
+    ).data.data;
+  },
+
   async deleteImage(key: string): Promise<void> {
     await apiClient.delete('/media', { params: { key } });
   },

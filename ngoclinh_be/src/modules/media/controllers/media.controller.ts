@@ -20,10 +20,11 @@ import { Roles } from '../../../common/decorators/roles.decorator';
 import { UserRole } from '../../../common/enums/user-role.enum';
 import { ApiResponse } from '../../../common/response/api-response';
 import { SwaggerDoc } from '../../../common/swagger/swagger-doc';
-import { MAX_IMAGE_SIZE } from '../constants/media.constant';
+import { MAX_IMAGE_SIZE, MAX_VIDEO_SIZE } from '../constants/media.constant';
 import { DeleteImageDto } from '../dto/request/delete-image.dto';
 import { ImageDto } from '../dto/response/image.dto';
 import { ImageFilePipe } from '../pipes/image-file.pipe';
+import { VideoFilePipe } from '../pipes/video-file.pipe';
 import { MediaService } from '../services/media.service';
 
 @ApiTags('Media')
@@ -67,6 +68,46 @@ export class MediaController {
     return ApiResponse.success(
       await this.media.upload(userId, file),
       'Tải ảnh lên thành công',
+      201,
+    );
+  }
+
+  @Post('upload-video')
+  @Roles(UserRole.ADMIN, UserRole.TUTOR)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: MAX_VIDEO_SIZE, files: 1, fields: 0 },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'MP4, WebM, MOV hoặc OGG, tối đa 50 MB',
+        },
+      },
+    },
+  })
+  @SwaggerResponse({ status: 413, description: 'Video vượt quá 50 MB' })
+  @SwaggerDoc({
+    summary: 'Tải video lên Cloudinary',
+    responseType: ImageDto,
+    status: 201,
+    bearerAuth: true,
+  })
+  async uploadVideo(
+    @CurrentUser('id') userId: string,
+    @UploadedFile(VideoFilePipe) file: Express.Multer.File,
+  ) {
+    return ApiResponse.success(
+      await this.media.uploadVideo(userId, file),
+      'Tải video lên thành công',
       201,
     );
   }

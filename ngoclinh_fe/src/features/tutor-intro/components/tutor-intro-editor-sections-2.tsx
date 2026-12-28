@@ -13,6 +13,7 @@ import {
   ImageUploadField,
   SectionAccordion,
   StringListEditor,
+  VideoUploadField,
 } from './tutor-intro-editor-sections';
 
 const SOCIAL_PLATFORM_OPTIONS: Array<{
@@ -48,19 +49,111 @@ export function MiddleAndBottomSections({
         }
       >
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field id="ed-about-name" label="Tên hiển thị">
+          <Field id="ed-about-eye" label="Nhãn nhỏ (Eyebrow)">
             <Input
-              id="ed-about-name"
-              value={cfg.about.fullName}
+              id="ed-about-eye"
+              value={cfg.about.eyebrow}
               onChange={(e) =>
                 setCfg((p) => ({
                   ...p,
-                  about: { ...p.about, fullName: e.target.value },
+                  about: { ...p.about, eyebrow: e.target.value },
                 }))
               }
             />
           </Field>
-          <Field id="ed-about-role" label="Chức danh">
+          <Field id="ed-about-t1" label="Tiêu đề dòng 1">
+            <Input
+              id="ed-about-t1"
+              value={cfg.about.titleLine1}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  about: { ...p.about, titleLine1: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-about-hl" label="Tiêu đề dòng 2 (Highlight)">
+            <Input
+              id="ed-about-hl"
+              value={cfg.about.titleHighlight}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  about: { ...p.about, titleHighlight: e.target.value },
+                }))
+              }
+            />
+          </Field>
+        </div>
+
+        <div className="grid gap-3 border-t pt-3 sm:grid-cols-2">
+          <Field id="ed-about-desc" label='Thẻ "Cách dạy" (cột trái)'>
+            <Textarea
+              id="ed-about-desc"
+              rows={4}
+              value={cfg.about.description}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  about: { ...p.about, description: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <StringListEditor
+            label='Bảng kẹp "Đồng hành" (cột trái)'
+            items={cfg.about.checks}
+            addLabel="Thêm ý"
+            onChange={(checks) =>
+              setCfg((p) => ({ ...p, about: { ...p.about, checks } }))
+            }
+          />
+        </div>
+
+        <div className="grid gap-3 border-t pt-3">
+          <ImageUploadField
+            label="Ảnh đại diện trên Polaroid (cột giữa)"
+            url={cfg.about.avatarUrl}
+            imageKey={cfg.about.avatarKey}
+            hint="Nếu chưa tải ảnh, mặc định hiển thị ảnh minh họa của cô."
+            onChange={({ url, key }) =>
+              setCfg((p) => ({
+                ...p,
+                about: { ...p.about, avatarUrl: url, avatarKey: key },
+              }))
+            }
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field id="ed-about-name" label="Tên dưới ảnh Polaroid">
+              <Input
+                id="ed-about-name"
+                value={cfg.about.fullName}
+                onChange={(e) =>
+                  setCfg((p) => ({
+                    ...p,
+                    about: { ...p.about, fullName: e.target.value },
+                  }))
+                }
+              />
+            </Field>
+            <Field id="ed-about-greet" label="Lời chào viết tay dưới tên">
+              <Input
+                id="ed-about-greet"
+                value={cfg.about.greeting}
+                onChange={(e) =>
+                  setCfg((p) => ({
+                    ...p,
+                    about: { ...p.about, greeting: e.target.value },
+                  }))
+                }
+              />
+            </Field>
+          </div>
+        </div>
+
+        <div className="grid gap-3 border-t pt-3">
+          <Field id="ed-about-role" label='Thẻ gia sư · Mục "Dạy" (cột phải)'>
             <Input
               id="ed-about-role"
               value={cfg.about.roleSubtitle}
@@ -72,50 +165,9 @@ export function MiddleAndBottomSections({
               }
             />
           </Field>
-          <Field id="ed-about-greet" label="Lời chào">
-            <Input
-              id="ed-about-greet"
-              value={cfg.about.greeting}
-              onChange={(e) =>
-                setCfg((p) => ({
-                  ...p,
-                  about: { ...p.about, greeting: e.target.value },
-                }))
-              }
-            />
-          </Field>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
-          <Field id="ed-about-letter" label="Chữ đại diện">
-            <Input
-              id="ed-about-letter"
-              value={cfg.about.avatarLetter}
-              onChange={(e) =>
-                setCfg((p) => ({
-                  ...p,
-                  about: { ...p.about, avatarLetter: e.target.value },
-                }))
-              }
-            />
-          </Field>
-          <ImageUploadField
-            label="Ảnh đại diện cô Linh"
-            url={cfg.about.avatarUrl}
-            imageKey={cfg.about.avatarKey}
-            onChange={({ url, key }) =>
-              setCfg((p) => ({
-                ...p,
-                about: { ...p.about, avatarUrl: url, avatarKey: key },
-              }))
-            }
-          />
-        </div>
-
-        <div className="grid gap-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase text-muted-foreground">
-              Thông tin tóm tắt trên thẻ hồ sơ ({cfg.about.profileRows.length})
+              Các dòng khác trên Thẻ gia sư ({cfg.about.profileRows.length})
             </span>
             <Button
               type="button"
@@ -193,80 +245,20 @@ export function MiddleAndBottomSections({
               </Button>
             </div>
           ))}
-        </div>
-
-        <Field id="ed-about-quote" label="Câu trích dẫn trên thẻ hồ sơ">
-          <Textarea
-            id="ed-about-quote"
-            rows={2}
-            value={cfg.about.quote}
-            onChange={(e) =>
-              setCfg((p) => ({
-                ...p,
-                about: { ...p.about, quote: e.target.value },
-              }))
-            }
-          />
-        </Field>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="ed-about-t1" label="Tiêu đề cột phải dòng 1">
-            <Input
-              id="ed-about-t1"
-              value={cfg.about.titleLine1}
+          <Field id="ed-about-quote" label='Bong bóng "Lời nhắn" (cột phải)'>
+            <Textarea
+              id="ed-about-quote"
+              rows={2}
+              value={cfg.about.quote}
               onChange={(e) =>
                 setCfg((p) => ({
                   ...p,
-                  about: { ...p.about, titleLine1: e.target.value },
-                }))
-              }
-            />
-          </Field>
-          <Field id="ed-about-hl" label="Tiêu đề highlight">
-            <Input
-              id="ed-about-hl"
-              value={cfg.about.titleHighlight}
-              onChange={(e) =>
-                setCfg((p) => ({
-                  ...p,
-                  about: { ...p.about, titleHighlight: e.target.value },
+                  about: { ...p.about, quote: e.target.value },
                 }))
               }
             />
           </Field>
         </div>
-        <Field id="ed-about-desc" label="Mô tả chi tiết">
-          <Textarea
-            id="ed-about-desc"
-            rows={3}
-            value={cfg.about.description}
-            onChange={(e) =>
-              setCfg((p) => ({
-                ...p,
-                about: { ...p.about, description: e.target.value },
-              }))
-            }
-          />
-        </Field>
-        <StringListEditor
-          label="Các điểm nổi bật (dấu tích)"
-          items={cfg.about.checks}
-          addLabel="Thêm ý"
-          onChange={(checks) =>
-            setCfg((p) => ({ ...p, about: { ...p.about, checks } }))
-          }
-        />
-        <Field id="ed-about-note" label="Ghi chú nhỏ bên dưới">
-          <Input
-            id="ed-about-note"
-            value={cfg.about.noteSmall}
-            onChange={(e) =>
-              setCfg((p) => ({
-                ...p,
-                about: { ...p.about, noteSmall: e.target.value },
-              }))
-            }
-          />
-        </Field>
       </SectionAccordion>
 
       {/* 5. Subjects / Courses */}
@@ -714,43 +706,73 @@ export function MiddleAndBottomSections({
         ))}
       </SectionAccordion>
 
-      {/* 7. Exams */}
+      {/* 7. Achievements (Những cột mốc đáng ghi nhớ) */}
       <SectionAccordion
-        title="7. Lịch thi HSK"
-        visible={cfg.visibility.exams}
+        title="7. Những cột mốc đáng ghi nhớ (Thành tích)"
+        visible={cfg.visibility.achievements}
         onToggleVisible={(v) =>
-          setCfg((p) => ({ ...p, visibility: { ...p.visibility, exams: v } }))
+          setCfg((p) => ({
+            ...p,
+            visibility: { ...p.visibility, achievements: v },
+          }))
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="ed-exam-t" label="Tiêu đề">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field id="ed-ach-eye" label="Nhãn nhỏ (Eyebrow)">
             <Input
-              id="ed-exam-t"
-              value={cfg.exams.title}
+              id="ed-ach-eye"
+              value={cfg.achievements.eyebrow}
               onChange={(e) =>
                 setCfg((p) => ({
                   ...p,
-                  exams: { ...p.exams, title: e.target.value },
+                  achievements: { ...p.achievements, eyebrow: e.target.value },
                 }))
               }
             />
           </Field>
-          <Field id="ed-exam-d" label="Mô tả">
+          <Field id="ed-ach-t1" label="Tiêu đề dòng 1">
             <Input
-              id="ed-exam-d"
-              value={cfg.exams.description}
+              id="ed-ach-t1"
+              value={cfg.achievements.titleLine1}
               onChange={(e) =>
                 setCfg((p) => ({
                   ...p,
-                  exams: { ...p.exams, description: e.target.value },
+                  achievements: { ...p.achievements, titleLine1: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-ach-hl" label="Tiêu đề dòng 2 (Highlight)">
+            <Input
+              id="ed-ach-hl"
+              value={cfg.achievements.titleHighlight}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  achievements: {
+                    ...p.achievements,
+                    titleHighlight: e.target.value,
+                  },
                 }))
               }
             />
           </Field>
         </div>
-        <div className="flex items-center justify-between">
+        <Field id="ed-ach-desc" label="Mô tả">
+          <Input
+            id="ed-ach-desc"
+            value={cfg.achievements.description}
+            onChange={(e) =>
+              setCfg((p) => ({
+                ...p,
+                achievements: { ...p.achievements, description: e.target.value },
+              }))
+            }
+          />
+        </Field>
+        <div className="flex items-center justify-between border-t pt-3">
           <span className="text-xs font-extrabold uppercase text-muted-foreground">
-            Các đợt thi ({cfg.exams.items.length})
+            Thẻ thành tích / chứng chỉ ({cfg.achievements.items.length})
           </span>
           <Button
             type="button"
@@ -759,51 +781,70 @@ export function MiddleAndBottomSections({
             onClick={() =>
               setCfg((p) => ({
                 ...p,
-                exams: {
-                  ...p.exams,
+                achievements: {
+                  ...p.achievements,
                   items: [
-                    ...p.exams.items,
-                    { date: '01/01', deadline: 'Hạn: --/--' },
+                    ...p.achievements.items,
+                    {
+                      certTitle: 'HSK',
+                      certSubtitle: 'Chứng nhận',
+                      tone: 'cream',
+                      title: 'Thành tích mới',
+                      description: 'Mô tả...',
+                      badge: 'Đã xác nhận',
+                    },
                   ],
                 },
               }))
             }
           >
             <Plus className="h-3.5 w-3.5" />
-            Thêm ngày thi
+            Thêm thẻ
           </Button>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {cfg.exams.items.map((item, idx) => (
-            <div
-              key={idx}
-              className="grid grid-cols-[80px_1fr_auto] items-center gap-2"
-            >
+        {cfg.achievements.items.map((ach, idx) => (
+          <div key={idx} className="grid gap-2 border bg-white p-3">
+            <div className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2">
               <Input
-                value={item.date}
-                placeholder="09/01"
+                value={ach.certTitle}
+                placeholder="Chữ trên chứng chỉ"
                 onChange={(e) =>
                   setCfg((p) => ({
                     ...p,
-                    exams: {
-                      ...p.exams,
-                      items: p.exams.items.map((it, k) =>
-                        k === idx ? { ...it, date: e.target.value } : it,
+                    achievements: {
+                      ...p.achievements,
+                      items: p.achievements.items.map((a, k) =>
+                        k === idx ? { ...a, certTitle: e.target.value } : a,
                       ),
                     },
                   }))
                 }
               />
               <Input
-                value={item.deadline}
-                placeholder="Hạn đăng ký"
+                value={ach.title}
+                placeholder="Tiêu đề thẻ"
                 onChange={(e) =>
                   setCfg((p) => ({
                     ...p,
-                    exams: {
-                      ...p.exams,
-                      items: p.exams.items.map((it, k) =>
-                        k === idx ? { ...it, deadline: e.target.value } : it,
+                    achievements: {
+                      ...p.achievements,
+                      items: p.achievements.items.map((a, k) =>
+                        k === idx ? { ...a, title: e.target.value } : a,
+                      ),
+                    },
+                  }))
+                }
+              />
+              <Input
+                value={ach.badge}
+                placeholder="Nhãn nhỏ"
+                onChange={(e) =>
+                  setCfg((p) => ({
+                    ...p,
+                    achievements: {
+                      ...p.achievements,
+                      items: p.achievements.items.map((a, k) =>
+                        k === idx ? { ...a, badge: e.target.value } : a,
                       ),
                     },
                   }))
@@ -813,21 +854,57 @@ export function MiddleAndBottomSections({
                 type="button"
                 size="icon"
                 variant="ghost"
-                onClick={() =>
+                onClick={() => {
+                  if (ach.imageKey) {
+                    void tutorIntroService
+                      .deleteImage(ach.imageKey)
+                      .catch(() => undefined);
+                  }
                   setCfg((p) => ({
                     ...p,
-                    exams: {
-                      ...p.exams,
-                      items: p.exams.items.filter((_, k) => k !== idx),
+                    achievements: {
+                      ...p.achievements,
+                      items: p.achievements.items.filter((_, k) => k !== idx),
                     },
-                  }))
-                }
+                  }));
+                }}
               >
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>
-          ))}
-        </div>
+            <Input
+              value={ach.description}
+              placeholder="Mô tả chi tiết"
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  achievements: {
+                    ...p.achievements,
+                    items: p.achievements.items.map((a, k) =>
+                      k === idx ? { ...a, description: e.target.value } : a,
+                    ),
+                  },
+                }))
+              }
+            />
+            <ImageUploadField
+              label="Ảnh chứng chỉ / minh chứng"
+              url={ach.imageUrl}
+              imageKey={ach.imageKey}
+              onChange={({ url, key }) =>
+                setCfg((p) => ({
+                  ...p,
+                  achievements: {
+                    ...p.achievements,
+                    items: p.achievements.items.map((a, k) =>
+                      k === idx ? { ...a, imageUrl: url, imageKey: key } : a,
+                    ),
+                  },
+                }))
+              }
+            />
+          </div>
+        ))}
       </SectionAccordion>
 
       {/* 8. Method & Lesson Flow */}
@@ -1045,14 +1122,142 @@ export function MiddleAndBottomSections({
         ))}
       </SectionAccordion>
 
-      {/* 9. Results & Achievements */}
+      {/* 8b. Class Video */}
       <SectionAccordion
-        title="9. Kết quả học viên & Thành tích"
-        visible={cfg.visibility.achievements}
+        title="8b. Video lớp học (Khoảnh khắc trong lớp)"
+        visible={cfg.visibility.classVideo}
         onToggleVisible={(v) =>
           setCfg((p) => ({
             ...p,
-            visibility: { ...p.visibility, achievements: v, results: v },
+            visibility: { ...p.visibility, classVideo: v },
+          }))
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field id="ed-vid-eye" label="Nhãn nhỏ (Eyebrow)">
+            <Input
+              id="ed-vid-eye"
+              value={cfg.classVideo.eyebrow}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  classVideo: { ...p.classVideo, eyebrow: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-vid-t1" label="Tiêu đề dòng 1">
+            <Input
+              id="ed-vid-t1"
+              value={cfg.classVideo.titleLine1}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  classVideo: { ...p.classVideo, titleLine1: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-vid-hl" label="Tiêu đề dòng 2 (Highlight)">
+            <Input
+              id="ed-vid-hl"
+              value={cfg.classVideo.titleHighlight}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  classVideo: {
+                    ...p.classVideo,
+                    titleHighlight: e.target.value,
+                  },
+                }))
+              }
+            />
+          </Field>
+        </div>
+        <Field id="ed-vid-desc" label="Mô tả">
+          <Textarea
+            id="ed-vid-desc"
+            rows={2}
+            value={cfg.classVideo.description}
+            onChange={(e) =>
+              setCfg((p) => ({
+                ...p,
+                classVideo: { ...p.classVideo, description: e.target.value },
+              }))
+            }
+          />
+        </Field>
+        <StringListEditor
+          label="Các điểm nổi bật (dấu tích)"
+          items={cfg.classVideo.highlights}
+          addLabel="Thêm ý"
+          onChange={(highlights) =>
+            setCfg((p) => ({
+              ...p,
+              classVideo: { ...p.classVideo, highlights },
+            }))
+          }
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="ed-vid-nt" label="Tiêu đề thẻ ghi chú">
+            <Input
+              id="ed-vid-nt"
+              value={cfg.classVideo.noteTitle}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  classVideo: { ...p.classVideo, noteTitle: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-vid-nx" label="Nội dung thẻ ghi chú">
+            <Input
+              id="ed-vid-nx"
+              value={cfg.classVideo.noteText}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  classVideo: { ...p.classVideo, noteText: e.target.value },
+                }))
+              }
+            />
+          </Field>
+        </div>
+        <VideoUploadField
+          label="Video buổi học"
+          url={cfg.classVideo.videoUrl}
+          videoKey={cfg.classVideo.videoKey}
+          hint="Nếu chưa tải video, mặc định hiển thị video mẫu của lớp."
+          onChange={({ url, key }) =>
+            setCfg((p) => ({
+              ...p,
+              classVideo: { ...p.classVideo, videoUrl: url, videoKey: key },
+            }))
+          }
+        />
+        <Field id="ed-vid-cap" label="Chú thích dưới video">
+          <Input
+            id="ed-vid-cap"
+            value={cfg.classVideo.caption}
+            onChange={(e) =>
+              setCfg((p) => ({
+                ...p,
+                classVideo: { ...p.classVideo, caption: e.target.value },
+              }))
+            }
+          />
+        </Field>
+      </SectionAccordion>
+
+      {/* 9. Results */}
+      <SectionAccordion
+        title="9. Kết quả học viên"
+        visible={cfg.visibility.results}
+        onToggleVisible={(v) =>
+          setCfg((p) => ({
+            ...p,
+            visibility: { ...p.visibility, results: v },
           }))
         }
       >
@@ -1071,141 +1276,6 @@ export function MiddleAndBottomSections({
             }))
           }
         />
-        <div className="flex items-center justify-between border-t pt-3">
-          <span className="text-xs font-extrabold uppercase text-muted-foreground">
-            Thẻ thành tích / chứng chỉ ({cfg.achievements.items.length})
-          </span>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() =>
-              setCfg((p) => ({
-                ...p,
-                achievements: {
-                  ...p.achievements,
-                  items: [
-                    ...p.achievements.items,
-                    {
-                      certTitle: 'HSK',
-                      certSubtitle: 'Chứng nhận',
-                      tone: 'cream',
-                      title: 'Thành tích mới',
-                      description: 'Mô tả...',
-                      badge: 'Đã xác nhận',
-                    },
-                  ],
-                },
-              }))
-            }
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Thêm thẻ
-          </Button>
-        </div>
-        {cfg.achievements.items.map((ach, idx) => (
-          <div key={idx} className="grid gap-2 border bg-white p-3">
-            <div className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2">
-              <Input
-                value={ach.certTitle}
-                placeholder="Chữ trên chứng chỉ"
-                onChange={(e) =>
-                  setCfg((p) => ({
-                    ...p,
-                    achievements: {
-                      ...p.achievements,
-                      items: p.achievements.items.map((a, k) =>
-                        k === idx ? { ...a, certTitle: e.target.value } : a,
-                      ),
-                    },
-                  }))
-                }
-              />
-              <Input
-                value={ach.title}
-                placeholder="Tiêu đề thẻ"
-                onChange={(e) =>
-                  setCfg((p) => ({
-                    ...p,
-                    achievements: {
-                      ...p.achievements,
-                      items: p.achievements.items.map((a, k) =>
-                        k === idx ? { ...a, title: e.target.value } : a,
-                      ),
-                    },
-                  }))
-                }
-              />
-              <Input
-                value={ach.badge}
-                placeholder="Nhãn nhỏ"
-                onChange={(e) =>
-                  setCfg((p) => ({
-                    ...p,
-                    achievements: {
-                      ...p.achievements,
-                      items: p.achievements.items.map((a, k) =>
-                        k === idx ? { ...a, badge: e.target.value } : a,
-                      ),
-                    },
-                  }))
-                }
-              />
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={() => {
-                  if (ach.imageKey) {
-                    void tutorIntroService
-                      .deleteImage(ach.imageKey)
-                      .catch(() => undefined);
-                  }
-                  setCfg((p) => ({
-                    ...p,
-                    achievements: {
-                      ...p.achievements,
-                      items: p.achievements.items.filter((_, k) => k !== idx),
-                    },
-                  }));
-                }}
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
-            </div>
-            <Input
-              value={ach.description}
-              placeholder="Mô tả chi tiết"
-              onChange={(e) =>
-                setCfg((p) => ({
-                  ...p,
-                  achievements: {
-                    ...p.achievements,
-                    items: p.achievements.items.map((a, k) =>
-                      k === idx ? { ...a, description: e.target.value } : a,
-                    ),
-                  },
-                }))
-              }
-            />
-            <ImageUploadField
-              label="Ảnh chứng chỉ / minh chứng"
-              url={ach.imageUrl}
-              imageKey={ach.imageKey}
-              onChange={({ url, key }) =>
-                setCfg((p) => ({
-                  ...p,
-                  achievements: {
-                    ...p.achievements,
-                    items: p.achievements.items.map((a, k) =>
-                      k === idx ? { ...a, imageUrl: url, imageKey: key } : a,
-                    ),
-                  },
-                }))
-              }
-            />
-          </div>
-        ))}
       </SectionAccordion>
 
       {/* 10. Feedback Wall */}
@@ -1216,7 +1286,45 @@ export function MiddleAndBottomSections({
           setCfg((p) => ({ ...p, visibility: { ...p.visibility, feedback: v } }))
         }
       >
-        <div className="flex items-center justify-between">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="ed-fb-t1" label="Tiêu đề dòng 1">
+            <Input
+              id="ed-fb-t1"
+              value={cfg.feedback.titleLine1}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  feedback: { ...p.feedback, titleLine1: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-fb-hl" label="Tiêu đề highlight">
+            <Input
+              id="ed-fb-hl"
+              value={cfg.feedback.titleHighlight}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  feedback: { ...p.feedback, titleHighlight: e.target.value },
+                }))
+              }
+            />
+          </Field>
+        </div>
+        <Field id="ed-fb-desc" label="Mô tả section">
+          <Input
+            id="ed-fb-desc"
+            value={cfg.feedback.description}
+            onChange={(e) =>
+              setCfg((p) => ({
+                ...p,
+                feedback: { ...p.feedback, description: e.target.value },
+              }))
+            }
+          />
+        </Field>
+        <div className="flex items-center justify-between border-t pt-3">
           <span className="text-xs font-extrabold uppercase text-muted-foreground">
             Tờ note phản hồi ({cfg.feedback.items.length})
           </span>
@@ -1361,9 +1469,9 @@ export function MiddleAndBottomSections({
         ))}
       </SectionAccordion>
 
-      {/* 10b. Feedback Screenshots */}
+      {/* 11. Feedback Screenshots */}
       <SectionAccordion
-        title="10b. Ảnh chụp màn hình Feedback"
+        title="11. Ảnh chụp màn hình Feedback"
         visible={cfg.visibility.feedbackScreenshots}
         onToggleVisible={(v) =>
           setCfg((p) => ({
@@ -1527,9 +1635,9 @@ export function MiddleAndBottomSections({
         ))}
       </SectionAccordion>
 
-      {/* 11. Weekly Schedule */}
+      {/* 12. Weekly Schedule */}
       <SectionAccordion
-        title="11. Lịch học trong tuần (T2–CN)"
+        title="12. Lịch học trong tuần (T2–CN)"
         visible={cfg.visibility.schedule}
         onToggleVisible={(v) =>
           setCfg((p) => ({ ...p, visibility: { ...p.visibility, schedule: v } }))
@@ -1698,9 +1806,9 @@ export function MiddleAndBottomSections({
         </div>
       </SectionAccordion>
 
-      {/* 12. Tuition */}
+      {/* 13. Tuition */}
       <SectionAccordion
-        title="12. Học phí & Thông tin lớp học"
+        title="13. Học phí & Thông tin lớp học"
         visible={cfg.visibility.tuition}
         onToggleVisible={(v) =>
           setCfg((p) => ({ ...p, visibility: { ...p.visibility, tuition: v } }))
@@ -1810,117 +1918,6 @@ export function MiddleAndBottomSections({
         </div>
       </SectionAccordion>
 
-      {/* 13. Resources */}
-      <SectionAccordion
-        title="13. Góc học liệu"
-        visible={cfg.visibility.resources}
-        onToggleVisible={(v) =>
-          setCfg((p) => ({
-            ...p,
-            visibility: { ...p.visibility, resources: v },
-          }))
-        }
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold uppercase text-muted-foreground">
-            Thẻ học liệu ({cfg.resources.items.length})
-          </span>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() =>
-              setCfg((p) => ({
-                ...p,
-                resources: {
-                  ...p.resources,
-                  items: [
-                    ...p.resources.items,
-                    {
-                      hanText: '中文',
-                      subLabel: 'Study note',
-                      title: 'Học liệu mới',
-                      description: 'Mô tả...',
-                      examples: [{ zh: '你好', meaning: 'xin chào' }],
-                    },
-                  ],
-                },
-              }))
-            }
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Thêm thẻ học liệu
-          </Button>
-        </div>
-        {cfg.resources.items.map((res, idx) => (
-          <div key={idx} className="grid gap-2 border bg-white p-3">
-            <div className="grid grid-cols-[90px_1fr_auto] items-center gap-2">
-              <Input
-                value={res.hanText}
-                placeholder="Chữ Hán"
-                onChange={(e) =>
-                  setCfg((p) => ({
-                    ...p,
-                    resources: {
-                      ...p.resources,
-                      items: p.resources.items.map((r, k) =>
-                        k === idx ? { ...r, hanText: e.target.value } : r,
-                      ),
-                    },
-                  }))
-                }
-              />
-              <Input
-                value={res.title}
-                placeholder="Tiêu đề"
-                onChange={(e) =>
-                  setCfg((p) => ({
-                    ...p,
-                    resources: {
-                      ...p.resources,
-                      items: p.resources.items.map((r, k) =>
-                        k === idx ? { ...r, title: e.target.value } : r,
-                      ),
-                    },
-                  }))
-                }
-              />
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={() =>
-                  setCfg((p) => ({
-                    ...p,
-                    resources: {
-                      ...p.resources,
-                      items: p.resources.items.filter((_, k) => k !== idx),
-                    },
-                  }))
-                }
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
-            </div>
-            <Input
-              value={res.description}
-              placeholder="Mô tả"
-              onChange={(e) =>
-                setCfg((p) => ({
-                  ...p,
-                  resources: {
-                    ...p.resources,
-                    items: p.resources.items.map((r, k) =>
-                      k === idx ? { ...r, description: e.target.value } : r,
-                    ),
-                  },
-                }))
-              }
-            />
-          </div>
-        ))}
-      </SectionAccordion>
-
       {/* 14. FAQ */}
       <SectionAccordion
         title="14. Hỏi đáp (FAQ)"
@@ -1929,7 +1926,33 @@ export function MiddleAndBottomSections({
           setCfg((p) => ({ ...p, visibility: { ...p.visibility, faq: v } }))
         }
       >
-        <div className="flex items-center justify-between">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="ed-faq-t" label="Tiêu đề">
+            <Input
+              id="ed-faq-t"
+              value={cfg.faq.title}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  faq: { ...p.faq, title: e.target.value },
+                }))
+              }
+            />
+          </Field>
+          <Field id="ed-faq-d" label="Mô tả">
+            <Input
+              id="ed-faq-d"
+              value={cfg.faq.description}
+              onChange={(e) =>
+                setCfg((p) => ({
+                  ...p,
+                  faq: { ...p.faq, description: e.target.value },
+                }))
+              }
+            />
+          </Field>
+        </div>
+        <div className="flex items-center justify-between border-t pt-3">
           <span className="text-xs font-extrabold uppercase text-muted-foreground">
             Câu hỏi thường gặp ({cfg.faq.items.length})
           </span>

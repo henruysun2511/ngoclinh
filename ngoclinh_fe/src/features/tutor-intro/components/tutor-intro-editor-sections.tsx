@@ -8,6 +8,7 @@ import {
   Loader2,
   Plus,
   Trash2,
+  Video,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -109,6 +110,108 @@ export function ImageUploadField({
             >
               <Trash2 className="h-3.5 w-3.5" />
               Xóa ảnh
+            </Button>
+          )}
+        </div>
+      </div>
+      {!url && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+    </div>
+  );
+}
+
+export function VideoUploadField({
+  label,
+  url,
+  videoKey,
+  onChange,
+  hint = 'Tối đa 50 MB (MP4, WebM, MOV, OGG)',
+}: {
+  label: string;
+  url?: string | null;
+  videoKey?: string | null;
+  onChange: (next: { url: string | null; key: string | null }) => void;
+  hint?: string;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    try {
+      const oldKey = videoKey;
+      const uploaded = await tutorIntroService.uploadVideo(file);
+      onChange({ url: uploaded.url, key: uploaded.key });
+      if (oldKey && oldKey !== uploaded.key) {
+        void tutorIntroService.deleteImage(oldKey).catch(() => undefined);
+      }
+      toast.success('Đã tải video lên');
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Không thể tải video lên.',
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function handleDelete() {
+    const oldKey = videoKey;
+    onChange({ url: null, key: null });
+    if (oldKey) {
+      void tutorIntroService.deleteImage(oldKey).catch(() => undefined);
+    }
+    toast.success('Đã xóa video');
+  }
+
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-xs font-extrabold uppercase text-muted-foreground">
+        {label}
+      </span>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="video/mp4,video/webm,video/quicktime,video/ogg"
+        hidden
+        onChange={handleFileChange}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        {url && (
+          <video
+            src={url}
+            controls
+            preload="metadata"
+            className="h-40 w-24 rounded-lg border-2 border-border bg-black object-cover"
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+          >
+            {uploading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Video className="h-3.5 w-3.5" />
+            )}
+            {uploading ? 'Đang tải...' : url ? 'Đổi video' : 'Tải video lên'}
+          </Button>
+          {url && (
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              disabled={uploading}
+              onClick={handleDelete}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Xóa video
             </Button>
           )}
         </div>

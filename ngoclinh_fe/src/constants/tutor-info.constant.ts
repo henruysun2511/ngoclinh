@@ -1,3 +1,6 @@
+export const DEFAULT_CLASS_VIDEO_URL =
+  '/videos/landing/class-moment-default.mp4';
+
 export interface TutorNavLinkItem {
   label: string;
   href: string;
@@ -50,11 +53,6 @@ export interface TutorHskLevelItem {
   correctIndex: number;
   explanation: string;
   sampleFoot: string;
-}
-
-export interface TutorExamDateItem {
-  date: string;
-  deadline: string;
 }
 
 export interface TutorMethodStep {
@@ -158,9 +156,9 @@ export interface TutorSectionVisibility {
   about: boolean;
   subjects: boolean;
   hsk: boolean;
-  exams: boolean;
   method: boolean;
   lesson: boolean;
+  classVideo: boolean;
   results: boolean;
   achievements: boolean;
   feedback: boolean;
@@ -260,16 +258,6 @@ export interface TutorLandingConfig {
     description: string;
     levels: TutorHskLevelItem[];
   };
-  exams: {
-    eyebrow: string;
-    title: string;
-    description: string;
-    items: TutorExamDateItem[];
-    notePrefix: string;
-    linkLabel: string;
-    linkUrl: string;
-    noteSuffix: string;
-  };
   method: {
     eyebrow: string;
     titleLine1: string;
@@ -282,6 +270,18 @@ export interface TutorLandingConfig {
     title: string;
     description: string;
     items: TutorLessonFlowItem[];
+  };
+  classVideo: {
+    eyebrow: string;
+    titleLine1: string;
+    titleHighlight: string;
+    description: string;
+    highlights: string[];
+    noteTitle: string;
+    noteText: string;
+    videoUrl: string | null;
+    videoKey: string | null;
+    caption: string;
   };
   results: {
     eyebrow: string;
@@ -390,16 +390,16 @@ export const DEFAULT_TUTOR_LANDING: TutorLandingConfig = {
     about: true,
     subjects: true,
     hsk: true,
-    exams: true,
     method: true,
     lesson: true,
+    classVideo: true,
     results: true,
     achievements: true,
     feedback: true,
     feedbackScreenshots: true,
     schedule: true,
     tuition: true,
-    resources: true,
+    resources: false,
     faq: true,
     contact: true,
   },
@@ -415,7 +415,6 @@ export const DEFAULT_TUTOR_LANDING: TutorLandingConfig = {
       { label: 'Thành tích', href: '#achievements' },
       { label: 'Feedback', href: '#feedback' },
       { label: 'Lịch học', href: '#schedule' },
-      { label: 'Học liệu', href: '#resources' },
     ],
   },
   hero: {
@@ -626,30 +625,6 @@ export const DEFAULT_TUTOR_LANDING: TutorLandingConfig = {
       },
     ],
   },
-  exams: {
-    eyebrow: 'Lịch thi',
-    title: 'Lịch thi HSK 2027',
-    description:
-      'Các đợt HSK 1–6. Hạn dưới đây là hạn đăng ký thi trên máy; thi giấy đóng sớm hơn.',
-    items: [
-      { date: '09/01', deadline: 'Hạn: 30/12/2026' },
-      { date: '14/03', deadline: 'Hạn: 04/03' },
-      { date: '10/04', deadline: 'Hạn: 31/03' },
-      { date: '16/05', deadline: 'Hạn: 06/05' },
-      { date: '26/06', deadline: 'Hạn: 16/06' },
-      { date: '18/07', deadline: 'Hạn: 08/07' },
-      { date: '21/08', deadline: 'Hạn: 11/08' },
-      { date: '12/09', deadline: 'Hạn: 02/09' },
-      { date: '16/10', deadline: 'Hạn: 06/10' },
-      { date: '07/11', deadline: 'Hạn: 28/10' },
-      { date: '11/12', deadline: 'Hạn: 01/12' },
-    ],
-    notePrefix:
-      'Tra cứu ngày 28/12/2026. Không phải điểm thi nào cũng tổ chức đủ các đợt. Hãy kiểm tra tại ',
-    linkLabel: 'chinesetest.cn',
-    linkUrl: 'https://www.chinesetest.cn/test-dates',
-    noteSuffix: ' trước khi đăng ký.',
-  },
   method: {
     eyebrow: '♡   PHƯƠNG PHÁP HỌC',
     titleLine1: 'Học có mục tiêu,',
@@ -717,6 +692,24 @@ export const DEFAULT_TUTOR_LANDING: TutorLandingConfig = {
         imageKey: null,
       },
     ],
+  },
+  classVideo: {
+    eyebrow: 'Video lớp học',
+    titleLine1: 'Khoảnh khắc',
+    titleHighlight: 'trong lớp.',
+    description:
+      'Những đoạn ngắn ghi lại không khí học tập thực tế: từ luyện thanh điệu, sửa phát âm đến tập viết chữ Hán và phản xạ giao tiếp cùng cô.',
+    highlights: [
+      'Chỉnh phát âm và thanh điệu trực tiếp ngay trong lúc nói.',
+      'Giải thích ngữ pháp bằng ví dụ gần gũi, dễ áp dụng.',
+      'Không khí thoải mái, khuyến khích học viên chủ động đặt câu.',
+    ],
+    noteTitle: 'Nhịp học tự nhiên',
+    noteText:
+      'Không áp lực học thuộc máy móc — mỗi buổi đều có thời gian luyện nói và sửa lỗi chi tiết theo tốc độ riêng của bạn.',
+    videoUrl: null,
+    videoKey: null,
+    caption: 'Video mẫu · thay bằng video buổi học thật',
   },
   results: {
     eyebrow: '✦   KẾT QUẢ HỌC VIÊN',
@@ -1138,11 +1131,6 @@ export function mergeTutorLandingConfig(
       ...src.hsk,
       levels: src.hsk?.levels ?? DEFAULT_TUTOR_LANDING.hsk.levels,
     },
-    exams: {
-      ...DEFAULT_TUTOR_LANDING.exams,
-      ...src.exams,
-      items: src.exams?.items ?? DEFAULT_TUTOR_LANDING.exams.items,
-    },
     method: {
       ...DEFAULT_TUTOR_LANDING.method,
       ...src.method,
@@ -1152,6 +1140,13 @@ export function mergeTutorLandingConfig(
       ...DEFAULT_TUTOR_LANDING.lesson,
       ...src.lesson,
       items: src.lesson?.items ?? DEFAULT_TUTOR_LANDING.lesson.items,
+    },
+    classVideo: {
+      ...DEFAULT_TUTOR_LANDING.classVideo,
+      ...src.classVideo,
+      highlights:
+        src.classVideo?.highlights ??
+        DEFAULT_TUTOR_LANDING.classVideo.highlights,
     },
     results: {
       ...DEFAULT_TUTOR_LANDING.results,

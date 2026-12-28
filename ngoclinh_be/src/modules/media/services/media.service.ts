@@ -29,18 +29,46 @@ export class MediaService {
     }
   }
 
+  async uploadVideo(
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<ImageDto> {
+    try {
+      const video = await this.storage.uploadVideo(file, userId);
+      return {
+        key: video.key,
+        url: video.url,
+        size: video.size,
+        mime_type: video.mimeType || file.mimetype,
+        original_name: video.originalName,
+      };
+    } catch {
+      this.logger.error('Không thể tải video lên Cloudinary');
+      throw new MediaStorageException();
+    }
+  }
+
   async delete(userId: string, dto: DeleteImageDto): Promise<void> {
-    if (
-      !userId ||
-      !dto.key.startsWith(`ngoclinh/images/${userId}/`) ||
-      dto.key.slice(`ngoclinh/images/${userId}/`.length).includes('/')
-    ) {
+    const imagePrefix = `ngoclinh/images/${userId}/`;
+    const videoPrefix = `ngoclinh/videos/${userId}/`;
+    const isImage =
+      dto.key.startsWith(imagePrefix) &&
+      !dto.key.slice(imagePrefix.length).includes('/');
+    const isVideo =
+      dto.key.startsWith(videoPrefix) &&
+      !dto.key.slice(videoPrefix.length).includes('/');
+
+    if (!userId || (!isImage && !isVideo)) {
       throw new MediaForbiddenException();
     }
     try {
-      await this.storage.deleteImage(dto.key);
+      if (isVideo) {
+        await this.storage.deleteVideo(dto.key);
+      } else {
+        await this.storage.deleteImage(dto.key);
+      }
     } catch {
-      this.logger.error('Không thể xóa ảnh khỏi Cloudinary');
+      this.logger.error('Không thể xóa media khỏi Cloudinary');
       throw new MediaStorageException();
     }
   }

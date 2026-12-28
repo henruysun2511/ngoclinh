@@ -125,6 +125,36 @@ export class StorageService implements OnModuleInit {
     }
   }
 
+  async uploadVideo(
+    file: Express.Multer.File,
+    userId: string,
+  ): Promise<UploadResult> {
+    this.ensureCloudinaryDriver();
+    return this.uploadToCloudinary(
+      file,
+      `ngoclinh/videos/${userId}`,
+      'upload',
+      {
+        resource_type: 'video',
+        allowed_formats: ['mp4', 'webm', 'mov', 'm4v', 'ogg'],
+        public_id: randomUUID(),
+        overwrite: false,
+      },
+    );
+  }
+
+  async deleteVideo(key: string): Promise<void> {
+    this.ensureCloudinaryDriver();
+    const result = await cloudinary.uploader.destroy(key, {
+      resource_type: 'video',
+      type: 'upload',
+      invalidate: true,
+    });
+    if (!result || !['ok', 'not found'].includes(result.result)) {
+      throw new Error('Cloudinary không xác nhận xóa video');
+    }
+  }
+
   async uploadAudio(
     file: Express.Multer.File,
     userId: string,

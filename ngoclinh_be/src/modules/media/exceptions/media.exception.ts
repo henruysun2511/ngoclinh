@@ -13,6 +13,18 @@ export class InvalidImageException extends AppError {
     });
   }
 }
+
+export class InvalidVideoException extends AppError {
+  constructor(
+    message = 'Chỉ chấp nhận video MP4, WebM, MOV hoặc OGG hợp lệ, tối đa 50 MB',
+  ) {
+    super({
+      code: MEDIA_ERRORS.INVALID_VIDEO,
+      message,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
 export class MediaForbiddenException extends AppError {
   constructor() {
     super({

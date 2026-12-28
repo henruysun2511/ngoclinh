@@ -10,8 +10,8 @@ export class DeleteImageDto {
   @IsString({ message: 'Key ảnh phải là chuỗi' })
   @MaxLength(200, { message: 'Key ảnh tối đa 200 ký tự' })
   @Matches(
-    /^ngoclinh\/images\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
-    { message: 'Key ảnh không hợp lệ' },
+    /^ngoclinh\/(images|videos)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    { message: 'Key media không hợp lệ' },
   )
   key: string;
 }

@@ -1,26 +1,46 @@
 import type { Metadata } from 'next';
-import {
-  DEFAULT_TUTOR_LANDING,
-  mergeTutorLandingConfig,
-} from '@/constants/tutor-info.constant';
-import { TutorLandingView } from '@/features/tutor-intro/components/tutor-landing-view';
-import { fetchDefaultPublicTutorIntro } from '@/features/tutor-intro/services/tutor-intro.service';
+import { LandingPage } from '@/features/landing/landing-page';
+import { siteUrl } from '@/config/site';
 
-export const dynamic = 'force-dynamic';
+const title = 'Mèo Béo · Sổ tay gia sư';
+const description =
+  'Học sinh, lịch dạy, học phí và những điều nhỏ bé mỗi ngày. Mèo Béo giữ phần nhớ, cô có thêm thời gian cho việc mình yêu.';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const remote = await fetchDefaultPublicTutorIntro();
-  const cfg = mergeTutorLandingConfig(remote?.landing_config);
-  const title = `${cfg.brand.name} · ${cfg.footer.summary}`;
-  const description = cfg.hero.description;
-  return {
-    title: { absolute: title },
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  robots: { index: true, follow: true },
+  ...(siteUrl ? { metadataBase: siteUrl, alternates: { canonical: '/' } } : {}),
+  openGraph: {
+    title,
     description,
-    robots: { index: true, follow: true },
-  };
-}
+    type: 'website',
+    locale: 'vi_VN',
+    siteName: 'Mèo Béo',
+    ...(siteUrl
+      ? {
+          url: '/',
+          images: [
+            {
+              url: '/images/landing/share.png',
+              width: 1200,
+              height: 630,
+              alt: title,
+            },
+          ],
+        }
+      : {}),
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    ...(siteUrl
+      ? { images: [new URL('/images/landing/share.png', siteUrl).href] }
+      : {}),
+  },
+};
 
-export default async function HomePage() {
-  const remote = await fetchDefaultPublicTutorIntro();
-  return <TutorLandingView rawConfig={remote?.landing_config ?? DEFAULT_TUTOR_LANDING} />;
+export default function HomePage() {
+  return <LandingPage />;
 }
