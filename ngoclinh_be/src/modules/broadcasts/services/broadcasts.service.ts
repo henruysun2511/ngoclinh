@@ -1,39 +1,45 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
-import { UserRole } from '../../../common/enums/user-role.enum';
-import { User } from '../../users/entities/user.entity';
-import { CreateBroadcastDto } from '../dto/broadcast.dto';
+import { Injectable } from '@nestjs/common';
 import {
   AuditAction,
   AuditModuleName,
 } from '../../audit/constants/audit.constant';
 import { AuditService } from '../../audit/services/audit.service';
+import { User } from '../../users/entities/user.entity';
+import { UsersService } from '../../users/services/users.service';
+import { CreateBroadcastDto } from '../dto/broadcast.dto';
 import { AdminBroadcastRecipient } from '../entities/admin-broadcast-recipient.entity';
-import { AdminBroadcast } from '../entities/admin-broadcast.entity';
+import {
+  BroadcastBlockingAcknowledgeException,
+  BroadcastNotFoundException,
+  BroadcastRecipientNotFoundException,
+  EmptyBroadcastRecipientsException,
+  InvalidBroadcastRecipientsException,
+} from '../exceptions/broadcast.exception';
+import { BroadcastRepository } from '../repositories/broadcast.repository';
 
 @Injectable()
 export class BroadcastsService {
   constructor(
-    @InjectRepository(AdminBroadcast)
-    private readonly broadcastRepo: Repository<AdminBroadcast>,
-    @InjectRepository(AdminBroadcastRecipient)
-    private readonly recipientRepo: Repository<AdminBroadcastRecipient>,
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
+    private readonly repo: BroadcastRepository,
+    private readonly usersService: UsersService,
     private readonly auditService: AuditService,
   ) {}
 
+  private async resolveTargetUsers(dto: CreateBroadcastDto): Promise<User[]> {
+    let targetUsers: User[];
+    if (dto.target_scope === 'ALL_TUTORS') {
+      targetUsers = await this.usersService.listActiveTutors();
+    } else {
+      const ids = dto.recipient_ids ?? [];
+      if (!ids.length) throw new EmptyBroadcastRecipientsException();
+      targetUsers = await this.usersService.findActiveByIds(ids);
+    }
+    if (!targetUsers.length) throw new InvalidBroadcastRecipientsException();
+    return targetUsers;
+  }
+
   async listTargetTutors() {
-    const tutors = await this.userRepo.find({
-      where: { role: UserRole.TUTOR, is_active: true },
-      order: { full_name: 'ASC' },
-    });
+    const tutors = await this.usersService.listActiveTutors();
     return tutors.map((t) => ({
       id: t.id,
       full_name: t.full_name,
@@ -44,29 +50,10 @@ export class BroadcastsService {
   }
 
   async createBroadcast(adminId: string, dto: CreateBroadcastDto) {
-    let targetUsers: User[];
-    if (dto.target_scope === 'ALL_TUTORS') {
-      targetUsers = await this.userRepo.find({
-        where: { role: UserRole.TUTOR, is_active: true },
-      });
-    } else {
-      const ids = dto.recipient_ids ?? [];
-      if (!ids.length) {
-        throw new BadRequestException(
-          'Vui lòng chọn ít nhất một tài khoản nhận thông điệp',
-        );
-      }
-      targetUsers = await this.userRepo.find({
-        where: { id: In(ids), is_active: true },
-      });
-    }
+    const targetUsers = await this.resolveTargetUsers(dto);
 
-    if (!targetUsers.length) {
-      throw new BadRequestException('Không có tài khoản nhận hợp lệ');
-    }
-
-    const broadcast = await this.broadcastRepo.save(
-      this.broadcastRepo.create({
+    const broadcast = await this.repo.saveBroadcast(
+      this.repo.createBroadcast({
         created_by: adminId,
         tone: dto.tone,
         kind: dto.kind,
@@ -86,14 +73,15 @@ export class BroadcastsService {
       }),
     );
 
-    const recipients = targetUsers.map((u) =>
-      this.recipientRepo.create({
-        broadcast_id: broadcast.id,
-        user_id: u.id,
-        acknowledged_at: null,
-      }),
+    await this.repo.saveRecipients(
+      targetUsers.map((u) =>
+        this.repo.createRecipient({
+          broadcast_id: broadcast.id,
+          user_id: u.id,
+          acknowledged_at: null,
+        }),
+      ),
     );
-    await this.recipientRepo.save(recipients);
 
     await this.auditService.record({
       actor_id: adminId,
@@ -117,19 +105,14 @@ export class BroadcastsService {
   }
 
   async listHistory(displayStyle?: 'POPUP' | 'MINI_MARQUEE') {
-    const broadcasts = await this.broadcastRepo.find({
-      where: displayStyle ? { display_style: displayStyle } : undefined,
-      order: { created_at: 'DESC' },
-    });
+    const broadcasts = await this.repo.findAllBroadcasts(displayStyle);
     if (!broadcasts.length) return [];
 
-    const recRows = await this.recipientRepo.find({
-      where: { broadcast_id: In(broadcasts.map((b) => b.id)) },
-    });
+    const recRows = await this.repo.findRecipientsByBroadcastIds(
+      broadcasts.map((b) => b.id),
+    );
     const userIds = Array.from(new Set(recRows.map((r) => r.user_id)));
-    const users = userIds.length
-      ? await this.userRepo.find({ where: { id: In(userIds) } })
-      : [];
+    const users = await this.usersService.findByIds(userIds);
     const userMap = new Map(users.map((u) => [u.id, u]));
 
     const recByBroadcast = new Map<string, AdminBroadcastRecipient[]>();
@@ -158,36 +141,11 @@ export class BroadcastsService {
     });
   }
 
-  async updateAndResend(
-    id: string,
-    adminId: string,
-    dto: CreateBroadcastDto,
-  ) {
-    const broadcast = await this.broadcastRepo.findOne({ where: { id } });
-    if (!broadcast) {
-      throw new NotFoundException('Không tìm thấy thông điệp');
-    }
+  async updateAndResend(id: string, adminId: string, dto: CreateBroadcastDto) {
+    const broadcast = await this.repo.findBroadcastById(id);
+    if (!broadcast) throw new BroadcastNotFoundException();
 
-    let targetUsers: User[];
-    if (dto.target_scope === 'ALL_TUTORS') {
-      targetUsers = await this.userRepo.find({
-        where: { role: UserRole.TUTOR, is_active: true },
-      });
-    } else {
-      const ids = dto.recipient_ids ?? [];
-      if (!ids.length) {
-        throw new BadRequestException(
-          'Vui lòng chọn ít nhất một tài khoản nhận thông điệp',
-        );
-      }
-      targetUsers = await this.userRepo.find({
-        where: { id: In(ids), is_active: true },
-      });
-    }
-
-    if (!targetUsers.length) {
-      throw new BadRequestException('Không có tài khoản nhận hợp lệ');
-    }
+    const targetUsers = await this.resolveTargetUsers(dto);
 
     Object.assign(broadcast, {
       tone: dto.tone,
@@ -206,17 +164,18 @@ export class BroadcastsService {
       image_key: dto.image_key ?? null,
       is_active: true,
     });
-    const saved = await this.broadcastRepo.save(broadcast);
+    const saved = await this.repo.saveBroadcast(broadcast);
 
-    await this.recipientRepo.delete({ broadcast_id: id });
-    const recipients = targetUsers.map((u) =>
-      this.recipientRepo.create({
-        broadcast_id: saved.id,
-        user_id: u.id,
-        acknowledged_at: null,
-      }),
+    await this.repo.deleteRecipientsByBroadcastId(id);
+    await this.repo.saveRecipients(
+      targetUsers.map((u) =>
+        this.repo.createRecipient({
+          broadcast_id: saved.id,
+          user_id: u.id,
+          acknowledged_at: null,
+        }),
+      ),
     );
-    await this.recipientRepo.save(recipients);
 
     await this.auditService.record({
       actor_id: adminId,
@@ -240,17 +199,12 @@ export class BroadcastsService {
   }
 
   async toggleActive(id: string, isActive: boolean) {
-    const broadcast = await this.broadcastRepo.findOne({ where: { id } });
-    if (!broadcast) {
-      throw new NotFoundException('Không tìm thấy thông điệp');
-    }
+    const broadcast = await this.repo.findBroadcastById(id);
+    if (!broadcast) throw new BroadcastNotFoundException();
     broadcast.is_active = isActive;
-    const saved = await this.broadcastRepo.save(broadcast);
+    const saved = await this.repo.saveBroadcast(broadcast);
 
-    const recs = await this.recipientRepo.find({
-      where: { broadcast_id: id },
-      select: ['user_id'],
-    });
+    const recs = await this.repo.findRecipientsByBroadcastId(id);
 
     await this.auditService.record({
       actor_id: broadcast.created_by,
@@ -270,18 +224,12 @@ export class BroadcastsService {
   }
 
   async listActiveForUser(userId: string) {
-    const pendingRecs = await this.recipientRepo.find({
-      where: { user_id: userId, acknowledged_at: IsNull() },
-      order: { created_at: 'DESC' },
-    });
+    const pendingRecs = await this.repo.findPendingRecipientsForUser(userId);
     if (!pendingRecs.length) return [];
 
-    const broadcasts = await this.broadcastRepo.find({
-      where: {
-        id: In(pendingRecs.map((r) => r.broadcast_id)),
-        is_active: true,
-      },
-    });
+    const broadcasts = await this.repo.findActiveBroadcastsByIds(
+      pendingRecs.map((r) => r.broadcast_id),
+    );
 
     broadcasts.sort((a, b) => {
       if (a.blocking_mode !== b.blocking_mode) {
@@ -296,29 +244,19 @@ export class BroadcastsService {
   }
 
   async acknowledge(broadcastId: string, userId: string) {
-    const broadcast = await this.broadcastRepo.findOne({
-      where: { id: broadcastId },
-    });
-    if (!broadcast) {
-      throw new NotFoundException('Không tìm thấy thông điệp');
-    }
+    const broadcast = await this.repo.findBroadcastById(broadcastId);
+    if (!broadcast) throw new BroadcastNotFoundException();
 
     if (broadcast.blocking_mode === 'BLOCKING' && broadcast.is_active) {
-      throw new ForbiddenException(
-        'Thông điệp bắt buộc này chỉ có thể được gỡ bởi Quản trị viên',
-      );
+      throw new BroadcastBlockingAcknowledgeException();
     }
 
-    const rec = await this.recipientRepo.findOne({
-      where: { broadcast_id: broadcastId, user_id: userId },
-    });
-    if (!rec) {
-      throw new NotFoundException('Bạn không thuộc danh sách nhận thông điệp');
-    }
+    const rec = await this.repo.findRecipient(broadcastId, userId);
+    if (!rec) throw new BroadcastRecipientNotFoundException();
 
     if (!rec.acknowledged_at) {
       rec.acknowledged_at = new Date();
-      await this.recipientRepo.save(rec);
+      await this.repo.saveRecipient(rec);
     }
 
     return { acknowledged: true, acknowledged_at: rec.acknowledged_at };

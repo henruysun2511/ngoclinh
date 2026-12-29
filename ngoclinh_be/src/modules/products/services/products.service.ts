@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ProductRepository } from '../repositories/product.repository';
 import { ProductMapper } from '../mapper/product.mapper';
-import { UserRepository } from '../../users/repositories/user.repository';
+import { UsersService } from '../../users/services/users.service';
 import { UserRole } from '../../../common/enums/user-role.enum';
 import { AdminProductQueryDto } from '../dto/request/admin-product-query.dto';
 import {
@@ -29,7 +29,7 @@ export class ProductsService {
   constructor(
     private readonly products: ProductRepository,
     private readonly mapper: ProductMapper,
-    private readonly users: UserRepository,
+    private readonly users: UsersService,
   ) {}
 
   async findAll(

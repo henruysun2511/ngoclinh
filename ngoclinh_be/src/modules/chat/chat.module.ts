@@ -2,7 +2,6 @@ import { forwardRef, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppConfig } from '../../config/app.config';
-import { User } from '../users/entities/user.entity';
 import { UsersModule } from '../users/users.module';
 import { ChatController } from './controllers/chat.controller';
 import { ChatConversation } from './entities/chat-conversation.entity';
@@ -12,7 +11,7 @@ import { ChatService } from './services/chat.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChatConversation, ChatMessage, User]),
+    TypeOrmModule.forFeature([ChatConversation, ChatMessage]),
     forwardRef(() => UsersModule),
     JwtModule.registerAsync({
       useFactory: () => ({

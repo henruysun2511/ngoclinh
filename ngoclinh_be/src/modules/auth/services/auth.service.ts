@@ -9,7 +9,7 @@ import { UserRole } from '../../../common/enums/user-role.enum';
 import { AppConfig } from '../../../config/app.config';
 import { MailerService } from '../../../infrastructures/mailer/mailer.service';
 import { User } from '../../users/entities/user.entity';
-import { UserRepository } from '../../users/repositories/user.repository';
+import { UsersService } from '../../users/services/users.service';
 import { UserMapper } from '../../users/mapper/user.mapper';
 import { AuthSession } from '../entities/auth-session.entity';
 import { LoginDto } from '../dto/request/login.dto';
@@ -57,7 +57,7 @@ export class AuthService {
 
   constructor(
     private readonly dataSource: DataSource,
-    private readonly users: UserRepository,
+    private readonly users: UsersService,
     private readonly sessions: AuthSessionRepository,
     private readonly resetTokens: PasswordResetTokenRepository,
     private readonly userMapper: UserMapper,

@@ -319,4 +319,92 @@ export class UsersService {
     });
     return rows.map((r) => r.id);
   }
+
+  findById(id: string): Promise<User | null> {
+    return this.users.findById(id);
+  }
+
+  findForLogin(loginEmail: string): Promise<User | null> {
+    return this.users.findForLogin(loginEmail);
+  }
+
+  findForUpdate(id: string, manager: EntityManager): Promise<User | null> {
+    return this.users.findForUpdate(id, manager);
+  }
+
+  findActiveByEmail(email: string): Promise<User | null> {
+    return this.users.findActiveByEmail(email);
+  }
+
+  updatePassword(
+    userId: string,
+    passwordHash: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    return this.users.updatePassword(userId, passwordHash, manager);
+  }
+
+  findActorSummary(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<Pick<User, 'id' | 'full_name' | 'role'> | null> {
+    const repo = manager
+      ? manager.getRepository(User)
+      : this.dataSource.getRepository(User);
+    return repo.findOne({
+      where: { id },
+      select: ['id', 'full_name', 'role'],
+    });
+  }
+
+  listActorSummaries(): Promise<
+    Pick<User, 'id' | 'full_name' | 'username' | 'role'>[]
+  > {
+    return this.dataSource.getRepository(User).find({
+      select: ['id', 'full_name', 'username', 'role'],
+      order: { full_name: 'ASC' },
+    });
+  }
+
+  async findFirstActiveTutorId(): Promise<string | null> {
+    const tutor = await this.dataSource.getRepository(User).findOne({
+      where: { role: UserRole.TUTOR, is_active: true },
+      order: { created_at: 'ASC' },
+      select: ['id'],
+    });
+    return tutor?.id ?? null;
+  }
+
+  listActiveTutors(): Promise<User[]> {
+    return this.dataSource.getRepository(User).find({
+      where: { role: UserRole.TUTOR, is_active: true },
+      order: { full_name: 'ASC' },
+    });
+  }
+
+  findActiveByIds(ids: string[]): Promise<User[]> {
+    if (!ids.length) return Promise.resolve([]);
+    return this.dataSource
+      .getRepository(User)
+      .createQueryBuilder('u')
+      .where('u.id IN (:...ids)', { ids })
+      .andWhere('u.is_active = true')
+      .getMany();
+  }
+
+  findByIds(ids: string[]): Promise<User[]> {
+    if (!ids.length) return Promise.resolve([]);
+    return this.dataSource
+      .getRepository(User)
+      .createQueryBuilder('u')
+      .where('u.id IN (:...ids)', { ids })
+      .getMany();
+  }
+
+  listActiveByRole(role: UserRole): Promise<User[]> {
+    return this.dataSource.getRepository(User).find({
+      where: { role, is_active: true },
+      order: { full_name: 'ASC' },
+    });
+  }
 }

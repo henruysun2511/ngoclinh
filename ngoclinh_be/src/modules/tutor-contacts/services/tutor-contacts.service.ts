@@ -1,49 +1,26 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { UserRole } from '../../../common/enums/user-role.enum';
-import { TutorIntroPage } from '../../tutor-intro/entities/tutor-intro-page.entity';
-import { User } from '../../users/entities/user.entity';
+import { Injectable } from '@nestjs/common';
+import { TutorIntroService } from '../../tutor-intro/services/tutor-intro.service';
+import { UsersService } from '../../users/services/users.service';
 import {
   CreateTutorContactDto,
   TutorContactQueryDto,
   UpdateTutorContactDto,
 } from '../dto/tutor-contact.dto';
-import { TutorContact } from '../entities/tutor-contact.entity';
+import { TutorContactNotFoundException } from '../exceptions/tutor-contact.exception';
+import { TutorContactRepository } from '../repositories/tutor-contact.repository';
 
 @Injectable()
 export class TutorContactsService {
   constructor(
-    @InjectRepository(TutorContact)
-    private readonly contactRepo: Repository<TutorContact>,
-    @InjectRepository(TutorIntroPage)
-    private readonly introRepo: Repository<TutorIntroPage>,
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
+    private readonly contactRepo: TutorContactRepository,
+    private readonly tutorIntroService: TutorIntroService,
+    private readonly usersService: UsersService,
   ) {}
 
   private async resolveTutorUserId(slug?: string): Promise<string | null> {
-    if (slug?.trim()) {
-      const page = await this.introRepo.findOne({
-        where: { slug: slug.trim().toLowerCase(), is_published: true },
-        select: ['user_id'],
-      });
-      if (page?.user_id) return page.user_id;
-    }
-
-    const published = await this.introRepo.findOne({
-      where: { is_published: true },
-      order: { updated_at: 'DESC' },
-      select: ['user_id'],
-    });
-    if (published?.user_id) return published.user_id;
-
-    const firstTutor = await this.userRepo.findOne({
-      where: { role: UserRole.TUTOR, is_active: true },
-      order: { created_at: 'ASC' },
-      select: ['id'],
-    });
-    return firstTutor?.id ?? null;
+    const fromIntro = await this.tutorIntroService.resolvePublishedUserId(slug);
+    if (fromIntro) return fromIntro;
+    return this.usersService.findFirstActiveTutorId();
   }
 
   async submitPublic(dto: CreateTutorContactDto) {
@@ -69,30 +46,8 @@ export class TutorContactsService {
   async listMine(tutorUserId: string, query: TutorContactQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 15;
-
-    const qb = this.contactRepo
-      .createQueryBuilder('c')
-      .where('c.tutor_user_id = :tutorUserId', { tutorUserId });
-
-    if (query.status) {
-      qb.andWhere('c.status = :status', { status: query.status });
-    }
-    if (query.search?.trim()) {
-      const q = `%${query.search.trim()}%`;
-      qb.andWhere(
-        '(c.sender_name ILIKE :q OR c.contact_info ILIKE :q OR c.subject ILIKE :q)',
-        { q },
-      );
-    }
-
-    qb.orderBy('c.created_at', 'DESC')
-      .skip((page - 1) * limit)
-      .take(limit);
-
-    const [items, total] = await qb.getManyAndCount();
-    const newCount = await this.contactRepo.count({
-      where: { tutor_user_id: tutorUserId, status: 'NEW' },
-    });
+    const { items, total, newCount } =
+      await this.contactRepo.findListForTutor(tutorUserId, query);
 
     return {
       items,
@@ -109,12 +64,8 @@ export class TutorContactsService {
     id: string,
     dto: UpdateTutorContactDto,
   ) {
-    const contact = await this.contactRepo.findOne({
-      where: { id, tutor_user_id: tutorUserId },
-    });
-    if (!contact) {
-      throw new NotFoundException('Không tìm thấy liên hệ.');
-    }
+    const contact = await this.contactRepo.findOneForTutor(id, tutorUserId);
+    if (!contact) throw new TutorContactNotFoundException();
     contact.status = dto.status;
     if (typeof dto.tutor_note === 'string') {
       contact.tutor_note = dto.tutor_note.trim();
@@ -123,12 +74,8 @@ export class TutorContactsService {
   }
 
   async deleteMine(tutorUserId: string, id: string) {
-    const contact = await this.contactRepo.findOne({
-      where: { id, tutor_user_id: tutorUserId },
-    });
-    if (!contact) {
-      throw new NotFoundException('Không tìm thấy liên hệ.');
-    }
+    const contact = await this.contactRepo.findOneForTutor(id, tutorUserId);
+    if (!contact) throw new TutorContactNotFoundException();
     await this.contactRepo.remove(contact);
     return { deleted: true, id };
   }

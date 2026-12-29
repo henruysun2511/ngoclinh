@@ -47,3 +47,25 @@ export class StudentFeeRangeOverlapException extends AppError {
     });
   }
 }
+
+export class MissingGuardianEmailException extends AppError {
+  constructor() {
+    super({
+      code: 'STUDENT_MISSING_RECIPIENT_EMAIL',
+      message:
+        'Học sinh chưa có email phụ huynh. Vui lòng nhập email người nhận.',
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
+export class MonthlySheetEmailSendFailedException extends AppError {
+  constructor() {
+    super({
+      code: 'STUDENT_EMAIL_SEND_FAILED',
+      message:
+        'Không thể gửi email lúc này. Vui lòng kiểm tra cấu hình SMTP của hệ thống.',
+      statusCode: HttpStatus.BAD_GATEWAY,
+    });
+  }
+}

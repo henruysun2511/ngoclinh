@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
 import { DataSource } from 'typeorm';
 import { MailerService } from '../../../infrastructures/mailer/mailer.service';
@@ -10,7 +10,11 @@ import {
   UpsertDailyNoteDto,
 } from '../dto/request/students.dto';
 import { StudentDailyNote } from '../entities/student-daily-note.entity';
-import { StudentNotFoundException } from '../exceptions/student.exception';
+import {
+  MissingGuardianEmailException,
+  MonthlySheetEmailSendFailedException,
+  StudentNotFoundException,
+} from '../exceptions/student.exception';
 import { StudentRepository } from '../repositories/student.repository';
 
 export interface MonthlySheetLessonRow {
@@ -615,9 +619,7 @@ export class StudentsMonthlySheetService {
     const recipient =
       dto.recipient_email?.trim() || sheetData.student.guardian_email?.trim();
     if (!recipient) {
-      throw new BadRequestException(
-        'Học sinh chưa có email phụ huynh. Vui lòng nhập email người nhận.',
-      );
+      throw new MissingGuardianEmailException();
     }
 
     const rows = this.buildRows(sheetData);
@@ -701,9 +703,7 @@ export class StudentsMonthlySheetService {
     });
 
     if (!sent) {
-      throw new BadRequestException(
-        'Không thể gửi email lúc này. Vui lòng kiểm tra cấu hình SMTP của hệ thống.',
-      );
+      throw new MonthlySheetEmailSendFailedException();
     }
 
     return {

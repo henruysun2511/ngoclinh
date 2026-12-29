@@ -1,28 +1,29 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { Injectable } from '@nestjs/common';
 import { UserRole } from '../../../common/enums/user-role.enum';
 import { StorageService } from '../../../infrastructures/storage/storage.service';
 import { User } from '../../users/entities/user.entity';
+import { UsersService } from '../../users/services/users.service';
 import {
   RESERVED_SLUGS,
   SLUG_REGEX,
 } from '../constants/tutor-intro.constant';
 import { SaveTutorIntroDto } from '../dto/tutor-intro.dto';
 import { TutorIntroPage } from '../entities/tutor-intro-page.entity';
+import {
+  InvalidTutorSlugException,
+  ReservedTutorSlugException,
+  TutorAccountNotFoundException,
+  TutorIntroNotFoundException,
+  TutorIntroVersionConflictException,
+  TutorSlugConflictException,
+} from '../exceptions/tutor-intro.exception';
+import { TutorIntroRepository } from '../repositories/tutor-intro.repository';
 
 @Injectable()
 export class TutorIntroService {
   constructor(
-    @InjectRepository(TutorIntroPage)
-    private readonly introRepo: Repository<TutorIntroPage>,
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
+    private readonly introRepo: TutorIntroRepository,
+    private readonly usersService: UsersService,
     private readonly storage: StorageService,
   ) {}
 
@@ -41,14 +42,10 @@ export class TutorIntroService {
 
   private assertValidSlug(slug: string): void {
     if (!slug || slug.length < 3 || slug.length > 80 || !SLUG_REGEX.test(slug)) {
-      throw new BadRequestException(
-        'Đường dẫn chỉ được chứa chữ thường, số và dấu gạch ngang (tối thiểu 3 ký tự).',
-      );
+      throw new InvalidTutorSlugException();
     }
     if (RESERVED_SLUGS.has(slug)) {
-      throw new BadRequestException(
-        'Đường dẫn này trùng với từ khóa hệ thống, vui lòng chọn tên khác.',
-      );
+      throw new ReservedTutorSlugException();
     }
   }
 
@@ -62,7 +59,11 @@ export class TutorIntroService {
     return base;
   }
 
-  private collectImageKeys(value: unknown, prefix: string, out = new Set<string>()): Set<string> {
+  private collectImageKeys(
+    value: unknown,
+    prefix: string,
+    out = new Set<string>(),
+  ): Set<string> {
     if (typeof value === 'string') {
       if (value.startsWith(prefix) && !value.slice(prefix.length).includes('/')) {
         out.add(value);
@@ -74,7 +75,9 @@ export class TutorIntroService {
       return out;
     }
     if (value && typeof value === 'object') {
-      for (const v of Object.values(value)) this.collectImageKeys(v, prefix, out);
+      for (const v of Object.values(value)) {
+        this.collectImageKeys(v, prefix, out);
+      }
     }
     return out;
   }
@@ -111,10 +114,21 @@ export class TutorIntroService {
     };
   }
 
+  async resolvePublishedUserId(slug?: string): Promise<string | null> {
+    if (slug?.trim()) {
+      const page = await this.introRepo.findPublishedBySlug(
+        slug.trim().toLowerCase(),
+      );
+      if (page?.user_id) return page.user_id;
+    }
+    const [latest] = await this.introRepo.findLatestPublished(1);
+    return latest?.user_id ?? null;
+  }
+
   async getMine(userId: string) {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException('Không tìm thấy tài khoản.');
-    const page = await this.introRepo.findOne({ where: { user_id: userId } });
+    const user = await this.usersService.findById(userId);
+    if (!user) throw new TutorAccountNotFoundException();
+    const page = await this.introRepo.findByUserId(userId);
     return this.toAdminResponse(user, page);
   }
 
@@ -134,10 +148,7 @@ export class TutorIntroService {
         reason: 'Đường dẫn này trùng với từ khóa hệ thống.',
       };
     }
-    const taken = await this.introRepo.findOne({
-      where: { slug, user_id: Not(userId) },
-      select: ['id'],
-    });
+    const taken = await this.introRepo.findSlugTaken(slug, userId);
     return {
       slug,
       available: !taken,
@@ -146,23 +157,18 @@ export class TutorIntroService {
   }
 
   async saveMine(userId: string, dto: SaveTutorIntroDto) {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException('Không tìm thấy tài khoản.');
+    const user = await this.usersService.findById(userId);
+    if (!user) throw new TutorAccountNotFoundException();
 
     const slug = this.normalizeSlug(dto.slug);
     this.assertValidSlug(slug);
 
-    const taken = await this.introRepo.findOne({
-      where: { slug, user_id: Not(userId) },
-      select: ['id'],
-    });
+    const taken = await this.introRepo.findSlugTaken(slug, userId);
     if (taken) {
-      throw new ConflictException('Đường dẫn này đã có gia sư khác sử dụng.');
+      throw new TutorSlugConflictException();
     }
 
-    const existing = await this.introRepo.findOne({
-      where: { user_id: userId },
-    });
+    const existing = await this.introRepo.findByUserId(userId);
 
     if (
       existing &&
@@ -170,9 +176,7 @@ export class TutorIntroService {
       dto.row_version > 0 &&
       dto.row_version !== existing.row_version
     ) {
-      throw new ConflictException(
-        'Trang giới thiệu đã được cập nhật ở phiên khác, vui lòng tải lại.',
-      );
+      throw new TutorIntroVersionConflictException();
     }
 
     const prefix = `ngoclinh/images/${userId}/`;
@@ -196,46 +200,28 @@ export class TutorIntroService {
 
   async getPublicBySlug(rawSlug: string) {
     const slug = this.normalizeSlug(rawSlug);
-    if (!slug) throw new NotFoundException('Không tìm thấy trang gia sư.');
+    if (!slug) throw new TutorIntroNotFoundException();
 
-    const page = await this.introRepo.findOne({
-      where: { slug, is_published: true },
-    });
-    if (!page) throw new NotFoundException('Không tìm thấy trang gia sư.');
+    const page = await this.introRepo.findPublishedBySlug(slug);
+    if (!page) throw new TutorIntroNotFoundException();
 
-    const user = await this.userRepo.findOne({
-      where: {
-        id: page.user_id,
-        is_active: true,
-        role: UserRole.TUTOR,
-      },
-    });
-    if (!user) throw new NotFoundException('Không tìm thấy trang gia sư.');
+    const user = await this.usersService.findById(page.user_id);
+    if (!user?.is_active || user.role !== UserRole.TUTOR) {
+      throw new TutorIntroNotFoundException();
+    }
 
-    void this.introRepo
-      .increment({ id: page.id }, 'view_count', 1)
-      .catch(() => undefined);
+    void this.introRepo.incrementViewCount(page.id).catch(() => undefined);
 
     return this.toPublicResponse(user, page);
   }
 
   async getDefaultPublic() {
-    const pages = await this.introRepo.find({
-      where: { is_published: true },
-      order: { updated_at: 'DESC' },
-      take: 10,
-    });
+    const pages = await this.introRepo.findLatestPublished(10);
     if (pages.length === 0) return null;
 
     for (const page of pages) {
-      const user = await this.userRepo.findOne({
-        where: {
-          id: page.user_id,
-          is_active: true,
-          role: UserRole.TUTOR,
-        },
-      });
-      if (user) {
+      const user = await this.usersService.findById(page.user_id);
+      if (user?.is_active && user.role === UserRole.TUTOR) {
         return this.toPublicResponse(user, page);
       }
     }

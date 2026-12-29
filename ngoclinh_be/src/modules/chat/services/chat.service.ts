@@ -1,17 +1,19 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Not, Repository } from 'typeorm';
 import { PaginatedResponse } from '../../../common/response/paginated-response';
 import { UserRole } from '../../../common/enums/user-role.enum';
-import { User } from '../../users/entities/user.entity';
+import { UsersService } from '../../users/services/users.service';
 import { ChatMessagesQueryDto, SendChatMessageDto } from '../dto/chat.dto';
 import { ChatConversation } from '../entities/chat-conversation.entity';
 import { ChatMessage } from '../entities/chat-message.entity';
+import {
+  ChatConversationCreateException,
+  ChatPeerNotFoundException,
+  ChatRoleForbiddenException,
+  EmptyChatMessageException,
+  SelfChatException,
+} from '../exceptions/chat.exception';
 
 export interface ChatUserContext {
   id: string;
@@ -26,8 +28,8 @@ export class ChatService {
     private readonly convRepo: Repository<ChatConversation>,
     @InjectRepository(ChatMessage)
     private readonly msgRepo: Repository<ChatMessage>,
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
+    @Inject(forwardRef(() => UsersService))
+    private readonly usersService: UsersService,
   ) {}
 
   async listContacts(
@@ -37,10 +39,7 @@ export class ChatService {
     const targetRole =
       currentUser.role === UserRole.TUTOR ? UserRole.ADMIN : UserRole.TUTOR;
 
-    const peers = await this.userRepo.find({
-      where: { role: targetRole, is_active: true },
-      order: { full_name: 'ASC' },
-    });
+    const peers = await this.usersService.listActiveByRole(targetRole);
 
     if (!peers.length) return [];
 
@@ -124,20 +123,16 @@ export class ChatService {
 
   private async resolvePair(currentUser: ChatUserContext, peerId: string) {
     if (currentUser.id === peerId) {
-      throw new BadRequestException('Không thể nhắn tin cho chính mình');
+      throw new SelfChatException();
     }
 
-    const peer = await this.userRepo.findOne({
-      where: { id: peerId, is_active: true },
-    });
-    if (!peer) {
-      throw new NotFoundException('Không tìm thấy người nhận');
+    const peer = await this.usersService.findById(peerId);
+    if (!peer?.is_active) {
+      throw new ChatPeerNotFoundException();
     }
 
     if (currentUser.role === peer.role) {
-      throw new ForbiddenException(
-        'Chỉ hỗ trợ trò chuyện 1:1 giữa Gia sư và Quản trị viên',
-      );
+      throw new ChatRoleForbiddenException();
     }
 
     const tutorId =
@@ -167,7 +162,7 @@ export class ChatService {
         where: { tutor_id: tutorId, admin_id: adminId },
       });
       if (retry) return retry;
-      throw new BadRequestException('Không thể khởi tạo cuộc trò chuyện');
+      throw new ChatConversationCreateException();
     }
   }
 
@@ -222,9 +217,7 @@ export class ChatService {
     const hasAttachment = Boolean(dto.attachment_url);
 
     if (!content && !hasAttachment) {
-      throw new BadRequestException(
-        'Vui lòng nhập nội dung hoặc đính kèm tệp',
-      );
+      throw new EmptyChatMessageException();
     }
 
     const { tutorId, adminId } = await this.resolvePair(currentUser, peerId);

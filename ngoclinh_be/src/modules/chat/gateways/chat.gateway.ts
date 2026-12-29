@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { forwardRef, Inject, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
@@ -12,7 +12,7 @@ import {
 import { Server, Socket } from 'socket.io';
 import { isAllowedOrigin } from '../../../common/utils/origin.util';
 import { UserRole } from '../../../common/enums/user-role.enum';
-import { UserRepository } from '../../users/repositories/user.repository';
+import { UsersService } from '../../users/services/users.service';
 import { SendChatMessageDto } from '../dto/chat.dto';
 import { ChatService, type ChatUserContext } from '../services/chat.service';
 
@@ -46,7 +46,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private readonly jwtService: JwtService,
-    private readonly userRepo: UserRepository,
+    @Inject(forwardRef(() => UsersService))
+    private readonly usersService: UsersService,
     private readonly chatService: ChatService,
   ) {}
 
@@ -75,7 +76,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
 
       const payload = await this.jwtService.verifyAsync<{ sub: string }>(token);
-      const user = await this.userRepo.findById(payload.sub);
+      const user = await this.usersService.findById(payload.sub);
       if (!user || !user.is_active) {
         client.disconnect(true);
         return;

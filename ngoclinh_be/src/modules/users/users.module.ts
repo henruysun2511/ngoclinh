@@ -12,6 +12,6 @@ import { UserMapper } from './mapper/user.mapper';
   imports: [TypeOrmModule.forFeature([User]), forwardRef(() => ChatModule)],
   controllers: [UsersController, ProfileController],
   providers: [UserRepository, UsersService, UserMapper],
-  exports: [UserRepository, UsersService, UserMapper],
+  exports: [UsersService, UserMapper],
 })
 export class UsersModule {}
